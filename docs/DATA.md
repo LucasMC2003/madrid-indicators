@@ -62,3 +62,8 @@ attribution: check each publisher's current terms before redistributing any file
   Carabaña has 1,741 residential units (dwellings) in 1,260 parcels.
 - Madrid (28900U, 6.6 GB, 2.28 M units) parses in ~11 s with ~4.9 GB peak memory (records 01/11/15 only).
 - The legacy parser read wrong offsets (refcat `596S      28Madrid`); see ADR-0004.
+### Boundaries (`engine.sources.boundaries`)
+- `muni2024`/`secc2024`: UTF-8 (`.cpg`), EPSG:25830, Polygon + MultiPolygon. 179 municipalities, 4,480 sections.
+- `CMUN` is the 3-digit INE code; `CMUN4` adds the check digit. Section id = `28` + CMUN + CDDISTRITO(2) + CDSECCION(3).
+- Some geometries are invalid (GDAL warns "organizePolygons() received an unexpected geometry"); they are
+  repaired with `make_valid`, keeping polygonal parts only.

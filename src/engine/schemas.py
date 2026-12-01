@@ -33,6 +33,12 @@ class GeoModel(pa.DataFrameModel):
         crs = getattr(df, "crs", None)
         return crs is not None and crs.to_epsg() == TARGET_EPSG
 
+    @pa.dataframe_check(error="geometries must be valid and non-empty")
+    @classmethod
+    def geometries_are_valid(cls, df: pd.DataFrame) -> bool:
+        geometry = df.geometry
+        return bool(geometry.is_valid.all() and not geometry.is_empty.any())
+
     class Config:
         strict = "filter"
         coerce = True
@@ -132,3 +138,23 @@ class ParcelAttributes(pa.DataFrameModel):
 register(TableSpec("cadastral_parcels", CadastralParcels, "cmun"))
 register(TableSpec("cadastral_units", CadastralUnits, "cmun"))
 register(TableSpec("parcel_attributes", ParcelAttributes, "cmun"))
+
+
+# --- Administrative boundaries (plan S4a) ----------------------------------------------------
+
+DISTRICT_PATTERN = r"^28\d{5}$"
+
+
+class Municipalities(GeoModel):
+    cmun: Series[str] = pa.Field(str_matches=CMUN_PATTERN, unique=True)
+    name: Series[str] = pa.Field(str_length={"min_value": 1})
+
+
+class CensusSections(GeoModel):
+    section_id: Series[str] = pa.Field(str_matches=SECTION_PATTERN, unique=True)
+    cmun: Series[str] = pa.Field(str_matches=CMUN_PATTERN)
+    district_id: Series[str] = pa.Field(str_matches=DISTRICT_PATTERN)
+
+
+register(TableSpec("municipalities", Municipalities, "region"))
+register(TableSpec("census_sections", CensusSections, "region"))

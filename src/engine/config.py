@@ -1,12 +1,14 @@
 """Runtime settings, read from environment variables prefixed with ``ENGINE_``."""
 
+from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# Engine/src/engine/config.py -> Engine/.. is the project folder that holds data/
-_PROJECT_ROOT = Path(__file__).resolve().parents[3]
+# Engine/src/engine/config.py -> parents[2] is the repository, parents[3] the folder that holds data/
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_PROJECT_ROOT = _REPO_ROOT.parent
 TARGET_EPSG = 25830
 TARGET_CRS = f"EPSG:{TARGET_EPSG}"
 
@@ -15,16 +17,36 @@ class DataDirError(FileNotFoundError):
     """Raised when the configured raw data directory is missing."""
 
 
+@dataclass(frozen=True)
+class SourceLayout:
+    """Canonical location of each raw source, relative to ``raw/`` (one tree per source)."""
+
+    cat_urban: str = "28_U_17012025_CAT_descomprimidos"
+    cat_rustic: str = "28_R_17012025_CAT_descomprimidos"
+    parcels_shp: str = "28_UA_17012025_SHP"
+    municipalities: str = "muni2024/muni2024.shp"
+    census_sections: str = "secc2024/secc2024.shp"
+    censo: str = "Censo_2021.csv"
+    padron: str = "ine_poblacion_municipal/poblacion.csv"
+    hospitals: str = "hospital/hospital.shp"
+    health_centres: str = "centrossalud/centrosalud.shp"
+    pharmacies: str = "farmacias/farmacias.shp"
+    public_schools: str = "ceduca_t/educapu/educapu.shp"
+    private_schools: str = "ceduca_t/educapr/educapr.shp"
+
+
 class Settings(BaseSettings):
     """Locations of the data layers.
 
     ``ENGINE_DATA_DIR`` overrides the default ``<project>/data`` folder, which contains
     ``raw/`` (immutable downloads), ``silver/`` (canonical tables) and ``manifests/``.
+    Curated reference files live in the repository (``reference/``).
     """
 
     model_config = SettingsConfigDict(env_prefix="ENGINE_")
 
     data_dir: Path = _PROJECT_ROOT / "data"
+    reference_dir: Path = _REPO_ROOT / "reference"
 
     @cached_property
     def raw_dir(self) -> Path:
@@ -37,6 +59,14 @@ class Settings(BaseSettings):
     @cached_property
     def manifest_dir(self) -> Path:
         return self.data_dir / "manifests"
+
+    @cached_property
+    def sources(self) -> SourceLayout:
+        return SourceLayout()
+
+    def raw(self, relative: str) -> Path:
+        """Absolute path of a raw source given its layout entry."""
+        return self.raw_dir / relative
 
     def require_raw_dir(self) -> Path:
         """Return the raw data directory or fail with an actionable message."""

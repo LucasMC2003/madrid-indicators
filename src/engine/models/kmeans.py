@@ -12,7 +12,6 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 from shapely.geometry import Point
-from sklearn.preprocessing import StandardScaler
 
 from engine.models._voronoi import voronoi_regions
 from engine.models.base import NODE_COLUMNS, ModelInputs, ModelOutput
@@ -68,10 +67,23 @@ class _Fit:
 # --- preprocessing -----------------------------------------------------------------------------
 
 
-def _scale(points: Array) -> tuple[Array, StandardScaler]:
-    """Standardise each axis separately (legacy behaviour)."""
-    scaler = StandardScaler()
-    return scaler.fit_transform(points), scaler
+@dataclass(frozen=True)
+class _Frame:
+    """Isotropic affine map of metres to working units: one centre, one scale for both axes."""
+
+    center: Array
+    scale: float
+
+    def transform(self, points: Array) -> Array:
+        return (points - self.center) / self.scale
+
+
+def _scale(points: Array) -> tuple[Array, _Frame]:
+    """Centre on the mean and divide by one common spread, so distances stay Euclidean in metres."""
+    center = points.mean(axis=0)
+    spread = float(np.sqrt(points.var(axis=0).mean()))
+    frame = _Frame(center, spread if spread > 0 else 1.0)
+    return frame.transform(points), frame
 
 
 # --- initialisation ----------------------------------------------------------------------------
@@ -244,7 +256,7 @@ class KMeansModel:
         if eligible.sum() < 2:
             raise ValueError("K-means needs at least 2 fine nodes above min_population_threshold")
         points = coordinates(fine)
-        scaled, scaler = _scale(points[eligible])
+        scaled, frame = _scale(points[eligible])
         weights = population[eligible] if p.use_population_weights else None
 
         rng = np.random.default_rng(p.random_state)
@@ -255,7 +267,7 @@ class KMeansModel:
         labels = np.empty(len(fine), dtype=int)
         labels[eligible] = fit.labels
         if not eligible.all():
-            labels[~eligible] = _distances(scaler.transform(points[~eligible]), fit.centroids).argmin(axis=1)
+            labels[~eligible] = _distances(frame.transform(points[~eligible]), fit.centroids).argmin(axis=1)
         return self._build_output(inputs, fine, points, population, labels)
 
     def _build_output(

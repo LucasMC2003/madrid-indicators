@@ -75,3 +75,6 @@ attribution: check each publisher's current terms before redistributing any file
 - `poblacion.csv` (padrón): years 1996-2024 except 1997 (blank `""`), a province row `28 Madrid`, sex
   breakdown (only `Total` is kept), `.` as thousands separator.
 - Reference years differ by source: Censo 2021, padrón up to 2024, boundaries 2024, Catastro 2025-01-17.
+- Section vintage: 41 Censo 2021 sections (31,335 people, 0.47 %) have no geometry in `secc2024`, mostly
+  Madrid (27), Las Rozas (4), Alcalá (2), Leganés (2). Carabaña and El Álamo match fully. Reported by
+  `checks.section_vintage`; a 2021↔2024 crosswalk is needed before validating those municipalities.

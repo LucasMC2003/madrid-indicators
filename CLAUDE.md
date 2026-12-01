@@ -5,6 +5,7 @@ Bachelor thesis engine: population models (dasymetric, K-means, SCHAC2) and heal
 
 - Current state: `docs/ONBOARDING.md`
 - Target state, journeys and test plan: `docs/REFACTOR_SPEC.md` (update its status table as tests land)
+- Raw data inventory and sources: `docs/DATA.md`
 
 ## Tech Stack
 Python 3.12, uv, geopandas/shapely/pyproj, pandas 3, numpy, scikit-learn, scipy, scikit-image, matplotlib.

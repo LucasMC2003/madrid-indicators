@@ -206,3 +206,17 @@ commercial use); Dagster; `n_services` as a capacity metric (deferred).
   M1 frozen legacy expectations and delta summaries; M2 budgets, `slow`, determinism; M3 S1/S8 split, TOML
   in S0; M4 `d0_m`/`beta_m`. Kept elbow/silhouette and weighted centroid (both in the thesis). Rejected:
   "Engine is not a git repository" (it is; the reviewer looked at its parent folder).
+- 2026-12-02 — S0 done (contracts, protocol, interfaces, split golden masters). A unit test depended on the
+  `Raw-data` symlink and failed in worktrees; fixed before launching sub-agents.
+- 2026-12-02 — S1a deviations: (1) the 41 sections without 2024 geometry are reported `no_geometry` and stay
+  unallocated (assigning CAT points to a section without geometry is not determinable); (2) the
+  `allocation_report` balance is checked per run and municipality, because the thesis land-use method only
+  matches the municipal total; (3) land use of a parcel = `V` if it has any dwelling, else dominant use
+  (otherwise mixed buildings with garages get weight 0); (4) dasymetric totals use the sum of sections
+  (Carabaña 2,166), not the municipal row (2,169) — INE perturbation, see DATA.md.
+- 2026-12-02 — S4, S5, S6, S7 merged (sub-agents, lead review of every diff; no forbidden files touched).
+  Decisions recorded by the agents: centroid of the section clipped to the boundary; hospital class bonus
+  matched exactly against CNH class names; masked SSIM averages only windows fully inside the mask; KDE
+  kernels are 1σ SDE ellipses floored at `min_bandwidth_m`; indicator ratios are fractions (0-1), r² is NaN
+  for a constant reference, range ratio = p90/p10. `tests/fixtures/access/make_legacy_fixture.py` imports
+  legacy and must be removed or frozen in S11.

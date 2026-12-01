@@ -1,8 +1,8 @@
 # ADR-0006: Reproduce the thesis benchmarks and add a census hold-out validation
 
 **Date**: 2026-12-01
-**Status**: proposed
-**Deciders**: Claude (pending author review)
+**Status**: accepted
+**Deciders**: Claude; accepted by the author on 2026-12-02
 
 ## Context
 The thesis model benchmark (§4.3.5) compares population surfaces with a POI-proximity "ground truth";

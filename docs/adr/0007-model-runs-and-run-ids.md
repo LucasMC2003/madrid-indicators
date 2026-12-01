@@ -1,8 +1,8 @@
 # ADR-0007: Model outputs are keyed by run_id, with a model_runs registry
 
 **Date**: 2026-12-01
-**Status**: proposed
-**Deciders**: Claude (pending author review)
+**Status**: accepted
+**Deciders**: Claude; accepted by the author on 2026-12-02
 
 ## Context
 The thesis compares models and parameterizations (k-selection variants, SCHAC2 thresholds). Keys of

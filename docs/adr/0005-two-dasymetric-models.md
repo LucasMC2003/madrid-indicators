@@ -1,8 +1,8 @@
 # ADR-0005: Keep the thesis land-use dasymetric and add a dwellings dasymetric
 
 **Date**: 2026-12-01
-**Status**: proposed
-**Deciders**: Claude (pending author review)
+**Status**: accepted
+**Deciders**: Claude; accepted by the author on 2026-12-02
 
 ## Context
 The thesis dasymetric (`parcel_based_dasymetric.py`) spreads the municipal population over parcels by a

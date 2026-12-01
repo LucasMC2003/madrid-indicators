@@ -1,8 +1,8 @@
 # ADR-0008: Accessibility uses Euclidean distance in metres (travel times deferred)
 
 **Date**: 2026-12-01
-**Status**: proposed
-**Deciders**: Claude (pending author review)
+**Status**: accepted
+**Deciders**: Claude; accepted by the author on 2026-12-02
 
 ## Context
 Thesis §4.4 describes catchments and decay in minutes of travel time, but the implementation used

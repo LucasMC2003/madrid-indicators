@@ -6,7 +6,7 @@
 | [0002](0002-canonical-tables-geoparquet.md) | Canonical data model as validated GeoParquet tables, not class instances | accepted | 2026-12-01 |
 | [0003](0003-defer-orchestrator.md) | Asset-shaped pipeline functions; defer Dagster | proposed | 2026-12-01 |
 | [0004](0004-cat-parser-from-spec.md) | Rewrite the Catastro CAT parser from the official spec | accepted | 2026-12-01 |
-| [0005](0005-two-dasymetric-models.md) | Keep the thesis land-use dasymetric and add a dwellings dasymetric | proposed | 2026-12-01 |
-| [0006](0006-evaluation-thesis-plus-holdout.md) | Reproduce the thesis benchmarks and add a census hold-out validation | proposed | 2026-12-01 |
-| [0007](0007-model-runs-and-run-ids.md) | Model outputs are keyed by run_id, with a model_runs registry | proposed | 2026-12-01 |
-| [0008](0008-euclidean-metres.md) | Accessibility uses Euclidean distance in metres (travel times deferred) | proposed | 2026-12-01 |
+| [0005](0005-two-dasymetric-models.md) | Keep the thesis land-use dasymetric and add a dwellings dasymetric | accepted | 2026-12-01 |
+| [0006](0006-evaluation-thesis-plus-holdout.md) | Reproduce the thesis benchmarks and add a census hold-out validation | accepted | 2026-12-01 |
+| [0007](0007-model-runs-and-run-ids.md) | Model outputs are keyed by run_id, with a model_runs registry | accepted | 2026-12-01 |
+| [0008](0008-euclidean-metres.md) | Accessibility uses Euclidean distance in metres (travel times deferred) | accepted | 2026-12-01 |

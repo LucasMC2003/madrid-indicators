@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from engine.config import Settings
+from engine.models.base import ModelInputs
 
 
 @pytest.fixture(scope="session")
@@ -58,3 +59,90 @@ def _copy_shapefile(stem: Path, target: Path) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     for part in stem.parent.glob(stem.name + ".*"):
         shutil.copy(part, target.with_suffix(part.suffix))
+
+
+# --- stage 2 shared fixtures (S0): every model step uses these, none redefines them ---------------
+
+CARABANA = FIXTURES.parent / "carabana"
+
+
+def legacy_dasymetric_inputs() -> ModelInputs:
+    """Carabaña ``ModelInputs`` built from the legacy dasymetric CSV that the golden masters use.
+
+    Columns map as: ``node_id`` → node_id, ``population``, ``terrain`` → land_use,
+    ``area_km2`` × 1e6 → area_m2, (``nucleus_x``, ``nucleus_y``) → Point geometry. Carabaña has a single
+    census section (2803501001). Row order is the CSV order (legacy algorithms depend on it).
+    """
+    import geopandas as gpd
+    import pandas as pd
+
+    from engine.sources.boundaries import read_census_sections, read_municipalities
+
+    raw = pd.read_csv(CARABANA / "dasymetric_nodes.csv")
+    fine = gpd.GeoDataFrame(
+        {
+            "node_id": raw["node_id"].astype(str),
+            "section_id": "2803501001",
+            "land_use": raw["terrain"].astype(str),
+            "population": raw["population"].astype(int),
+            "area_m2": raw["area_km2"].astype(float) * 1e6,
+        },
+        geometry=gpd.points_from_xy(raw["nucleus_x"], raw["nucleus_y"]),
+        crs="EPSG:25830",
+    )
+    munis = read_municipalities(FIXTURES / "boundaries" / "muni2024.shp")
+    sections = read_census_sections(FIXTURES / "boundaries" / "secc2024.shp")
+    return ModelInputs(
+        cmun="28035",
+        fine_nodes=fine,
+        sections=sections[sections["cmun"] == "28035"].reset_index(drop=True),
+        boundary=munis.loc[munis["cmun"] == "28035", "geometry"].iloc[0],
+    )
+
+
+@pytest.fixture(scope="session")
+def carabana_inputs():
+    """Real Carabaña fine nodes (legacy dasymetric output, 1,508 nodes, 1,615 people)."""
+    return legacy_dasymetric_inputs()
+
+
+@pytest.fixture
+def synthetic_inputs():
+    """Tiny deterministic case: two dense blobs (V) and a sparse industrial strip (I) in a 1 km square."""
+    import geopandas as gpd
+    import numpy as np
+    from shapely.geometry import box
+
+    rng = np.random.default_rng(7)
+    blob_a = rng.normal([200, 200], 30, size=(20, 2))
+    blob_b = rng.normal([800, 700], 30, size=(20, 2))
+    strip = np.column_stack([np.linspace(100, 900, 10), np.full(10, 950.0)])
+    xy = np.vstack([blob_a, blob_b, strip])
+    fine = gpd.GeoDataFrame(
+        {
+            "node_id": [f"p{i:03d}" for i in range(len(xy))],
+            "section_id": "2803501001",
+            "land_use": ["V"] * 40 + ["I"] * 10,
+            "population": [5] * 40 + [0] * 10,
+            "area_m2": 400.0,
+        },
+        geometry=gpd.points_from_xy(xy[:, 0], xy[:, 1]),
+        crs="EPSG:25830",
+    )
+    boundary = box(0, 0, 1000, 1000)
+    sections = gpd.GeoDataFrame(
+        {"section_id": ["2803501001"], "cmun": ["28035"], "district_id": ["2803501"]},
+        geometry=[boundary],
+        crs="EPSG:25830",
+    )
+    return ModelInputs(cmun="28035", fine_nodes=fine, sections=sections, boundary=boundary)
+
+
+@pytest.fixture
+def masked_grid():
+    """100 m grid over a 1 km × 0.8 km rectangle with the north-east corner masked out."""
+    from shapely.geometry import Polygon
+
+    from engine.evaluation.surfaces import make_grid
+
+    return make_grid(Polygon([(0, 0), (1000, 0), (1000, 400), (600, 800), (0, 800)]), cell_m=100)

@@ -97,3 +97,21 @@ def test_membership_must_cover_every_fine_node() -> None:
 
     with pytest.raises(ValueError, match="membership"):
         finalize_nodes(inputs(), output, run_id="0123456789ab")
+
+
+def test_shared_carabana_inputs_match_the_legacy_csv(carabana_inputs) -> None:
+    assert len(carabana_inputs.fine_nodes) == 1508
+    assert carabana_inputs.fine_nodes["population"].sum() == 1615
+    assert carabana_inputs.boundary.contains(carabana_inputs.fine_nodes.geometry.union_all().centroid)
+
+
+def test_synthetic_inputs_are_deterministic(synthetic_inputs, request) -> None:
+    again = request.getfixturevalue("synthetic_inputs")
+
+    assert synthetic_inputs.fine_nodes.geometry.equals(again.fine_nodes.geometry)
+    assert synthetic_inputs.fine_nodes["population"].sum() == 200
+
+
+def test_masked_grid_excludes_the_cut_corner(masked_grid) -> None:
+    assert masked_grid.mask[0, 0]
+    assert not masked_grid.mask[-1, -1]

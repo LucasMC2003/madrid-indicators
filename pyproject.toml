@@ -37,12 +37,17 @@ packages = ["src/engine"]
 testpaths = ["tests"]
 # `engine` is installed; frozen legacy packages are imported by the golden masters (ADR-0001).
 pythonpath = ["legacy/src"]
-markers = ["data: needs the raw data directory (skipped when missing)"]
+markers = [
+    "data: needs the raw data directory (skipped when missing)",
+    "slow: long-running performance tests",
+]
+addopts = "--import-mode=importlib"
 filterwarnings = ["ignore::UserWarning:pyogrio"]
 
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.4",
 ]
 

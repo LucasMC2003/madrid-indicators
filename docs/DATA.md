@@ -99,3 +99,14 @@ attribution: check each publisher's current terms before redistributing any file
   `001200100VK85E`, `28004A00900006`) have no geometry in the urban cartography. Carabaña: 225 of 1,741
   dwellings (171 parcels), El Álamo: 75 of 4,216. All but 3 have CAT coordinates (rec. 11 X/Y).
   Stage 2 options: download the rustic cartography (`28_RA_...`) or use the CAT point as fallback.
+
+## Hospital capacity — candidate sources (researched 2026-12-01, nothing downloaded yet)
+| Source | What it adds | Join to Nomecalles hospitals | Licence |
+|---|---|---|---|
+| Comunidad de Madrid, *Centros, servicios y establecimientos sanitarios* (datos.comunidad.madrid, CSV/CKAN, daily) | hospital type (`centro_tipo`), public/private (`dependecia_funcional`), services offered (→ specialty count), coordinates | exact: `CODIGO` = `centro_nro_registro` (e.g. CH0086); spatial for the 5 without code | CC BY 4.0 |
+| Ministerio de Sanidad, *Catálogo Nacional de Hospitales* 2025 (`CNH_2025.xlsx`, ~0.5 MB, data at 31-12-2024) | installed beds, dependency, purpose, high-tech units, Concierto SNS | name + municipality (no shared code); REGCESS may give a code crosswalk | not explicit on the page |
+| REGCESS hospital list (C1, monthly Excel) | possibly both national (CCN) and regional codes | to verify | to verify |
+| Observatorio de Resultados del SERMAS | public centres only; per health centre: assigned population (primary-care capacity proxy) | name, to verify | to verify |
+
+Not usable per hospital: SIAE (microdata anonymised), Instituto de Estadística datasets (aggregates).
+Gaps: no open per-hospital ICU beds, operating rooms or physicians; CNH omits hospitals with ≤ 10 beds.

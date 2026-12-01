@@ -26,9 +26,7 @@ DISTANCES = np.array(
 POPULATION = np.array([100.0, 200.0, 300.0, 400.0])
 CAPACITY = np.array([10.0, 20.0, 30.0])
 EXPECTED_RATIOS = np.array([10 / 300, 20 / 400, 30 / 500])
-EXPECTED_ACCESS = np.array(
-    [10 / 300 + 20 / 400, 10 / 300 + 30 / 500, 20 / 400 + 30 / 500, 0.0]
-)
+EXPECTED_ACCESS = np.array([10 / 300 + 20 / 400, 10 / 300 + 30 / 500, 20 / 400 + 30 / 500, 0.0])
 FIXTURE = Path(__file__).parents[2] / "fixtures" / "access" / "legacy_50x10.npz"
 
 

@@ -1,8 +1,12 @@
 """Unit tests of the K-means model (stage 2 S2)."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
+from shapely.geometry import box
 
+from engine.models.base import NODE_COLUMNS, finalize_nodes
 from engine.models.kmeans import KMeansModel, KMeansParams
 
 SYNTHETIC_PARAMS = KMeansParams(k=2, min_population_threshold=1.0)
@@ -100,3 +104,194 @@ def test_convergence_is_tested_on_the_current_update() -> None:
     assert fit.converged
     assert fit.iterations == 1
     assert fit.centroids.tolist() == fixed_point.tolist()
+
+
+# --- configuration -----------------------------------------------------------------------------
+
+
+def test_default_config_file_equals_the_dataclass_defaults() -> None:
+    from engine.models.base import load_params
+
+    assert load_params(KMeansParams) == KMeansParams()
+
+
+def test_carabana_override_reproduces_the_thesis_configuration() -> None:
+    from engine.models.base import load_params
+
+    params = load_params(KMeansParams, cmun="28035")
+
+    assert params == KMeansParams(
+        k=None,
+        k_range=(2, 8),
+        k_selection_method="silhouette",
+        initialization_method="kmeans++",
+        max_iterations=300,
+        tolerance=1e-4,
+        use_population_weights=True,
+        min_population_threshold=1.0,
+        n_trials=3,
+        random_state=42,
+        voronoi_buffer_factor=0.1,
+    )
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"k_selection_method": "gap"},
+        {"initialization_method": "furthest"},
+        {"k": 0},
+        {"k_range": (1, 5)},
+        {"k_range": (6, 3)},
+    ],
+)
+def test_invalid_parameters_are_rejected(kwargs) -> None:
+    with pytest.raises(ValueError):
+        KMeansParams(**kwargs)
+
+
+# --- model behaviour ---------------------------------------------------------------------------
+
+
+def _check_contract(inputs, output) -> None:
+    nodes = finalize_nodes(inputs, output, run_id="t")
+    assert nodes["population"].sum() == inputs.fine_nodes["population"].sum()
+    assert set(output.membership["fine_node_id"]) == set(inputs.fine_nodes["node_id"])
+    assert set(output.membership["node_id"]) == set(output.nodes["node_id"])
+
+
+def test_two_blobs_select_two_or_three_clusters_by_silhouette(synthetic_inputs) -> None:
+    out = KMeansModel(KMeansParams(k_range=(2, 6), min_population_threshold=1.0)).run(synthetic_inputs)
+
+    assert len(out.nodes) in (2, 3)
+    _check_contract(synthetic_inputs, out)
+
+
+def test_elbow_selection_returns_a_k_inside_the_range(synthetic_inputs) -> None:
+    params = KMeansParams(k_range=(2, 6), k_selection_method="elbow", min_population_threshold=1.0)
+
+    out = KMeansModel(params).run(synthetic_inputs)
+
+    assert 2 <= len(out.nodes) <= 6
+    _check_contract(synthetic_inputs, out)
+
+
+def test_elbow_falls_back_to_the_middle_of_a_two_value_range(synthetic_inputs) -> None:
+    params = KMeansParams(k_range=(2, 3), k_selection_method="elbow", min_population_threshold=1.0)
+
+    out = KMeansModel(params).run(synthetic_inputs)
+
+    assert len(out.nodes) == 2  # (2 + 3) // 2
+
+
+@pytest.mark.parametrize("method", ["kmeans++", "population_weighted", "random"])
+def test_every_initialization_method_conserves_population(synthetic_inputs, method) -> None:
+    params = KMeansParams(k=3, initialization_method=method, min_population_threshold=1.0)
+
+    out = KMeansModel(params).run(synthetic_inputs)
+
+    _check_contract(synthetic_inputs, out)
+
+
+def test_unweighted_clustering_is_supported(synthetic_inputs) -> None:
+    params = KMeansParams(k=2, use_population_weights=False, min_population_threshold=1.0)
+
+    _check_contract(synthetic_inputs, KMeansModel(params).run(synthetic_inputs))
+
+
+def test_population_weighted_initialization_needs_weights(synthetic_inputs) -> None:
+    params = KMeansParams(k=2, initialization_method="population_weighted", use_population_weights=False)
+
+    with pytest.raises(ValueError, match="weights"):
+        KMeansModel(params).run(synthetic_inputs)
+
+
+def test_two_runs_are_identical(carabana_inputs) -> None:
+    params = KMeansParams(k_range=(2, 5), min_population_threshold=1.0)
+
+    first = KMeansModel(params).run(carabana_inputs)
+    second = KMeansModel(params).run(carabana_inputs)
+
+    assert first.nodes.equals(second.nodes)
+    assert first.membership.equals(second.membership)
+    assert first.regions.geometry.equals(second.regions.geometry)
+
+
+def test_nodes_below_the_threshold_still_get_a_membership_and_keep_their_population(
+    synthetic_inputs,
+) -> None:
+    fine = synthetic_inputs.fine_nodes.copy()
+    fine.loc[fine.index[:5], "population"] = 1  # below the threshold of 3
+    fine.loc[fine.index[5:40], "population"] = 5
+    inputs = replace(synthetic_inputs, fine_nodes=fine)
+
+    out = KMeansModel(KMeansParams(k=2, min_population_threshold=3.0)).run(inputs)
+
+    _check_contract(inputs, out)
+    assert out.nodes["population"].sum() == fine["population"].sum()
+
+
+def test_regions_lie_inside_the_boundary_and_areas_match(carabana_inputs) -> None:
+    out = KMeansModel(KMeansParams(k=4, min_population_threshold=1.0)).run(carabana_inputs)
+
+    boundary = carabana_inputs.boundary
+    assert all(boundary.buffer(1e-6).contains(region) for region in out.regions.geometry)
+    assert out.nodes["area_m2"].tolist() == pytest.approx(out.regions.geometry.area.tolist())
+    assert out.nodes["area_m2"].sum() == pytest.approx(boundary.area, rel=1e-6)
+
+
+def test_nodes_follow_the_contract_columns(synthetic_inputs) -> None:
+    out = KMeansModel(SYNTHETIC_PARAMS).run(synthetic_inputs)
+
+    assert list(out.nodes.columns) == NODE_COLUMNS
+    assert out.nodes["node_id"].str.startswith("kmeans-").all()
+    assert out.nodes["land_use"].isna().all()
+    assert (out.nodes["section_id"] == "2803501001").all()
+    assert (out.nodes.geometry.geom_type == "Point").all()
+
+
+def test_nucleus_is_the_population_weighted_centroid_of_its_members(synthetic_inputs) -> None:
+    out = KMeansModel(SYNTHETIC_PARAMS).run(synthetic_inputs)
+    fine = synthetic_inputs.fine_nodes.merge(out.membership, left_on="node_id", right_on="fine_node_id")
+
+    for node in out.nodes.itertuples():
+        members = fine[fine["node_id_y"] == node.node_id]
+        x = np.average(members.geometry.x, weights=members["population"])
+        assert node.geometry.x == pytest.approx(x)
+
+
+def test_nucleus_outside_every_section_has_no_section(synthetic_inputs) -> None:
+    far = synthetic_inputs.sections.copy()
+    far["geometry"] = [box(5000, 5000, 6000, 6000)]
+    inputs = replace(synthetic_inputs, sections=far)
+
+    out = KMeansModel(SYNTHETIC_PARAMS).run(inputs)
+
+    assert out.nodes["section_id"].isna().all()
+
+
+def test_single_cluster_owns_the_whole_boundary(synthetic_inputs) -> None:
+    out = KMeansModel(KMeansParams(k=1, min_population_threshold=1.0)).run(synthetic_inputs)
+
+    assert out.nodes["area_m2"].tolist() == [pytest.approx(synthetic_inputs.boundary.area)]
+
+
+def test_too_few_populated_nodes_raise(synthetic_inputs) -> None:
+    with pytest.raises(ValueError, match="at least 2"):
+        KMeansModel(KMeansParams(k=2, min_population_threshold=100.0)).run(synthetic_inputs)
+
+
+def test_silhouette_of_a_single_cluster_is_zero() -> None:
+    from engine.models.kmeans import _weighted_silhouette
+
+    assert _weighted_silhouette(np.zeros((3, 2)), np.zeros(3, dtype=int), None) == 0.0
+
+
+def test_silhouette_is_high_for_well_separated_clusters() -> None:
+    from engine.models.kmeans import _weighted_silhouette
+
+    data = np.array([[0.0, 0], [1, 0], [100, 0], [101, 0]])
+
+    score = _weighted_silhouette(data, np.array([0, 0, 1, 1]), np.ones(4))
+
+    assert score > 0.95

@@ -187,11 +187,9 @@ class EnhancedTwoStepFCA:
             distances = cost_matrix.cost_matrix[i, :]
             
             # Find k nearest facilities (indices)
-            k_actual = min(self.k_facilities, len(supply_facilities))
-            nearest_indices = np.argpartition(distances, k_actual)[:k_actual]
-            
-            # Sort by distance (closest first)
-            nearest_indices = nearest_indices[np.argsort(distances[nearest_indices])]
+            # (argpartition with kth == n fails when k equals the number of facilities)
+            k_actual = min(self.k_facilities, len(distances))
+            nearest_indices = np.argsort(distances, kind="stable")[:k_actual]
             
             # Map indices to facility IDs
             nearest_facility_ids = [cost_matrix.supply_ids[idx] for idx in nearest_indices]

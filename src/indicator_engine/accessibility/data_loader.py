@@ -25,6 +25,7 @@ class HealthcareFacility:
     capacity: float
     geometry: any  # Point geometry
     coordinates: Tuple[float, float]  # UTM coordinates
+    ownership_type: str = "default"  # e.g. "Público (SERMAS)", "Privado" (factor f_t, thesis §4.4)
 
 
 class HealthcareDataLoader:
@@ -240,15 +241,18 @@ class HealthcareDataLoader:
                 # Default capacity for health centers
                 capacity = 10 if facility_type == "health_center" else 100
             
-            # Create facility object
+            # Hospital type and ownership come from the capacity table when matched
+            tipo_centro = row.get('tipo_centro', 'Unknown')
+            titularidad = row.get('titularidad', 'Unknown')
             facility = HealthcareFacility(
                 facility_id=str(row.get('CODIGO', idx)),
                 name=row.get('DESCR', f"Facility_{idx}"),
                 municipality=row.get('MUNICIPIO', 'Unknown'),
-                facility_type=facility_type,
+                facility_type=tipo_centro if tipo_centro != 'Unknown' else facility_type,
                 capacity=float(capacity),
                 geometry=point,
-                coordinates=coords
+                coordinates=coords,
+                ownership_type=titularidad if titularidad != 'Unknown' else 'default',
             )
             
             facilities.append(facility)

@@ -14,7 +14,7 @@ from pathlib import Path
 import pandas as pd
 
 from engine import checks
-from engine.config import Settings
+from engine.config import DataDirError, Settings
 from engine.io import write_table
 from engine.manifest import Manifest
 from engine.schemas import Partitioning, get_spec
@@ -46,12 +46,11 @@ class Context:
     def cat_files(self) -> pd.DataFrame:
         """DGC ↔ INE index of every CAT file (urban and rustic)."""
         layout = self.settings.sources
-        frames = [
-            cadastre_cat.municipality_codes(self.settings.raw(folder))
-            for folder in (layout.cat_urban, layout.cat_rustic)
-            if self.settings.raw(folder).is_dir()
-        ]
-        return pd.concat(frames, ignore_index=True)
+        folders = [self.settings.raw(folder) for folder in (layout.cat_urban, layout.cat_rustic)]
+        missing = [folder for folder in folders if not folder.is_dir()]
+        if missing:
+            raise DataDirError(f"CAT folder not found: {', '.join(map(str, missing))} (see docs/DATA.md)")
+        return pd.concat([cadastre_cat.municipality_codes(f) for f in folders], ignore_index=True)
 
     def cat_files_for(self, cmun: str) -> pd.DataFrame:
         files = self.cat_files[self.cat_files["ine"] == cmun]
@@ -179,7 +178,11 @@ ASSETS: tuple[Asset, ...] = (
 
 
 def run_ingest(cmuns: Iterable[str], settings: Settings | None = None) -> Path:
-    """Build region tables and the municipal tables of ``cmuns``; return the manifest path."""
+    """Build region tables and the municipal tables of ``cmuns``; return the manifest path.
+
+    The manifest is always written: ``status`` is ``complete`` or ``failed`` (with the error and the
+    tables written before the failure), so stage 2 can tell which runs produced consistent tables.
+    """
     settings = settings or Settings()
     settings.require_raw_dir()
     cmuns = sorted(set(cmuns))
@@ -187,15 +190,33 @@ def run_ingest(cmuns: Iterable[str], settings: Settings | None = None) -> Path:
     for cmun in cmuns:
         ctx.cat_files_for(cmun)  # fail on unknown municipalities before writing anything
 
-    for asset in ASSETS:
-        partitions = [None] if asset.partitioning == "region" else cmuns
-        for cmun in partitions:
-            _materialize(ctx, asset, cmun)
-
-    ctx.manifest.checks.extend(_run_checks(ctx, cmuns))
-    path = ctx.manifest.write()
-    logger.info("Manifest written to %s", path)
+    try:
+        for asset in ASSETS:
+            if asset.partitioning == "region":
+                _materialize(ctx, asset, None)
+        ctx.manifest.checks.extend(_region_checks(ctx, cmuns))
+        for cmun in cmuns:
+            ctx.manifest.checks.extend(_ingest_municipality(ctx, cmun))
+        ctx.manifest.status = "complete"
+    except Exception as error:
+        ctx.manifest.status = "failed"
+        ctx.manifest.error = f"{type(error).__name__}: {error}"
+        raise
+    finally:
+        path = ctx.manifest.write()
+        logger.info("Manifest (%s) written to %s", ctx.manifest.status, path)
     return path
+
+
+def _ingest_municipality(ctx: Context, cmun: str) -> list[checks.CheckResult]:
+    """Build, write and check one municipality, then release its frames (bounded memory)."""
+    for asset in ASSETS:
+        if asset.partitioning == "cmun":
+            _materialize(ctx, asset, cmun)
+    results = _municipal_checks(ctx, cmun)
+    for key in [key for key in ctx.built if key[1] == cmun]:
+        del ctx.built[key]
+    return results
 
 
 def _materialize(ctx: Context, asset: Asset, cmun: str | None) -> None:
@@ -207,19 +228,30 @@ def _materialize(ctx: Context, asset: Asset, cmun: str | None) -> None:
     ctx.manifest.add_table(spec, cmun, len(frame), path)
 
 
-def _run_checks(ctx: Context, cmuns: list[str]) -> list[checks.CheckResult]:
-    results = [
-        checks.section_vintage(ctx.table("section_population"), ctx.table("census_sections"), cmuns=cmuns),
-        checks.facility_municipalities(ctx.table("facilities"), ctx.table("municipalities")),
-    ]
-    for cmun in cmuns:
-        parcels, cat = ctx.table("parcels", cmun), ctx.table("cadastral_parcels", cmun)
-        results += [
+def _region_checks(ctx: Context, cmuns: list[str]) -> list[checks.CheckResult]:
+    return _logged(
+        [
+            checks.section_vintage(
+                ctx.table("section_population"), ctx.table("census_sections"), cmuns=cmuns
+            ),
+            checks.facility_municipalities(ctx.table("facilities"), ctx.table("municipalities")),
+        ]
+    )
+
+
+def _municipal_checks(ctx: Context, cmun: str) -> list[checks.CheckResult]:
+    parcels, cat = ctx.table("parcels", cmun), ctx.table("cadastral_parcels", cmun)
+    return _logged(
+        [
             checks.refcat_match(cmun, parcels, cat),
             checks.cat_point_in_parcel(cmun, parcels, cat),
             checks.dwellings_with_geometry(cmun, ctx.table("parcel_attributes", cmun), parcels),
             checks.parcel_section_coverage(cmun, parcels, ctx.table("parcel_sections", cmun)),
         ]
+    )
+
+
+def _logged(results: list[checks.CheckResult]) -> list[checks.CheckResult]:
     for result in results:
         log = logger.info if result.ok else logger.warning
         log("Check %s: %s %s", result.name, "ok" if result.ok else "ATTENTION", result.metrics)

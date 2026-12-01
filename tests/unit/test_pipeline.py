@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 
 from engine import manifest as manifest_module
-from engine.config import Settings
+from engine import pipeline
+from engine.config import DataDirError, Settings
 from engine.io import read_table
 from engine.pipeline import ASSETS, run_ingest
 from engine.schemas import get_spec
@@ -93,3 +94,59 @@ def test_unknown_municipality_fails_before_writing(settings: Settings) -> None:
         run_ingest(["28999"], settings=settings)
 
     assert not settings.silver_dir.exists()
+
+
+# --- review fixes (S6) -------------------------------------------------------------------------
+
+
+def test_failed_run_still_writes_a_manifest_marked_failed(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(ctx, cmun):
+        raise RuntimeError("boom")
+
+    assets = tuple(a if a.name != "parcels" else pipeline.Asset("parcels", "cmun", broken) for a in ASSETS)
+    monkeypatch.setattr(pipeline, "ASSETS", assets)
+
+    with pytest.raises(RuntimeError, match="boom"):
+        run_ingest(["28035"], settings=settings)
+
+    [path] = settings.manifest_dir.glob("2*.json")
+    manifest = json.loads(path.read_text())
+    assert manifest["status"] == "failed"
+    assert "boom" in manifest["error"]
+    assert ("cadastral_units", "28035") in {(t["table"], t["cmun"]) for t in manifest["tables"]}
+
+
+def test_successful_run_is_marked_complete(settings: Settings) -> None:
+    manifest = json.loads(run_ingest(["28035"], settings=settings).read_text())
+
+    assert manifest["status"] == "complete"
+
+
+def test_municipal_frames_are_released_after_each_municipality(settings: Settings) -> None:
+    ctx = pipeline.Context(settings=settings, manifest=pipeline.Manifest(settings=settings, cmuns=["28035"]))
+    for asset in ASSETS:
+        if asset.partitioning == "region":
+            pipeline._materialize(ctx, asset, None)
+
+    results = pipeline._ingest_municipality(ctx, "28035")
+
+    assert {r.name for r in results} >= {"refcat_match:28035", "parcel_section_coverage:28035"}
+    assert not [key for key in ctx.built if key[1] == "28035"]
+
+
+def test_missing_cat_folder_is_an_actionable_error(settings: Settings) -> None:
+    (settings.raw_dir / settings.sources.cat_rustic).rmdir()
+
+    with pytest.raises(DataDirError, match="28_R_17012025_CAT"):
+        run_ingest(["28035"], settings=settings)
+
+
+def test_corrupt_hash_cache_is_ignored(settings: Settings) -> None:
+    settings.manifest_dir.mkdir(parents=True)
+    (settings.manifest_dir / "hash_cache.json").write_text("{not json")
+
+    manifest = json.loads(run_ingest(["28035"], settings=settings).read_text())
+
+    assert manifest["status"] == "complete"

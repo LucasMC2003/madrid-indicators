@@ -121,3 +121,9 @@ def test_municipal_table_requires_cmun_matching_its_rows(settings: Settings) -> 
 def test_table_path_rejects_cmun_for_region_tables(settings: Settings) -> None:
     with pytest.raises(ValueError):
         table_path(REGION_SPEC, settings, cmun="28035")
+
+
+@pytest.mark.parametrize("cmun", ["../x", "28", "2803X", "38035"])
+def test_table_path_rejects_malformed_cmun(settings: Settings, cmun: str) -> None:
+    with pytest.raises(ValueError, match="cmun"):
+        table_path(CMUN_SPEC, settings, cmun=cmun)

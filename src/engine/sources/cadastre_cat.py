@@ -66,7 +66,12 @@ def derive_parcel_attributes(parcels: pd.DataFrame, units: pd.DataFrame) -> pd.D
     dwellings = units[is_residential].groupby("refcat").size()
     residential_area = units[is_residential].groupby("refcat")["built_area_m2"].sum()
     area_by_use = units.dropna(subset=["use_code"]).groupby(["refcat", "use_code"])["built_area_m2"].sum()
-    dominant = area_by_use.sort_values(ascending=False).reset_index().drop_duplicates("refcat")
+    dominant = (
+        area_by_use.rename("area")
+        .reset_index()
+        .sort_values(["refcat", "area", "use_code"], ascending=[True, False, True], kind="stable")
+        .drop_duplicates("refcat")
+    )
 
     base = parcels.drop_duplicates("refcat")[["refcat", "cmun"]].set_index("refcat")
     return base.assign(

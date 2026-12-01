@@ -8,7 +8,7 @@ import pyarrow.parquet as pq
 import typer
 
 from engine import __version__
-from engine.config import Settings
+from engine.config import DataDirError, Settings
 from engine.manifest import Manifest
 from engine.pipeline import Context, run_ingest
 
@@ -44,16 +44,18 @@ def ingest(
 ) -> None:
     """Build the canonical tables (stage 1) for the selected municipalities."""
     settings = Settings()
-    if all_municipalities:
-        context = Context(settings=settings, manifest=Manifest(settings=settings, cmuns=[]))
-        muni = sorted(set(context.cat_files["ine"]))
-    if not muni:
-        raise typer.BadParameter("pass --muni <INE code> (repeatable) or --all", param_hint="--muni")
-
     try:
+        if all_municipalities:
+            context = Context(settings=settings, manifest=Manifest(settings=settings, cmuns=[]))
+            muni = sorted(set(context.cat_files["ine"]))
+        if not muni:
+            raise typer.BadParameter("pass --muni <INE code> (repeatable) or --all", param_hint="--muni")
         manifest_path = run_ingest(muni, settings=settings)
-    except KeyError as error:
-        typer.echo(f"error: {error.args[0]}", err=True)
+    except (KeyError, DataDirError, ValueError) as error:
+        if isinstance(error, typer.BadParameter):
+            raise
+        message = error.args[0] if error.args else str(error)
+        typer.echo(f"error: {message}", err=True)
         raise typer.Exit(code=1) from error
 
     manifest = json.loads(manifest_path.read_text())

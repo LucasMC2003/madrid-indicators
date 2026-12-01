@@ -6,6 +6,7 @@ Layout under ``silver_dir``:
 
 import logging
 import os
+import re
 import tempfile
 from pathlib import Path
 
@@ -15,7 +16,7 @@ import pandera.errors
 import pyarrow.parquet as pq
 
 from engine.config import Settings
-from engine.schemas import TableSpec
+from engine.schemas import CMUN_PATTERN, TableSpec
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +35,8 @@ def table_path(spec: TableSpec, settings: Settings, cmun: str | None = None) -> 
         return settings.silver_dir / spec.name / "region" / PART_FILE
     if cmun is None:
         raise ValueError(f"{spec.name} is partitioned by cmun; pass cmun")
+    if not re.fullmatch(CMUN_PATTERN, cmun):
+        raise ValueError(f"invalid cmun {cmun!r}: expected a 5-digit INE code of Madrid (28xxx)")
     return settings.silver_dir / spec.name / f"cmun={cmun}" / PART_FILE
 
 

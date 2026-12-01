@@ -111,3 +111,14 @@ def test_municipality_codes_map_dgc_file_codes_to_ine(tmp_path: Path) -> None:
     assert codes.to_dict("records") == [
         {"dgc": "28035", "ine": "28035", "path": tmp_path / "28035U_17012025.CAT", "source": "U"}
     ]
+
+
+def test_dominant_use_ties_are_broken_by_use_code() -> None:
+    parcels = pd.DataFrame({"refcat": ["AAAAAAAAAAAAAA"], "cmun": ["28035"]})
+    units = pd.DataFrame(
+        {"refcat": ["AAAAAAAAAAAAAA"] * 2, "use_code": ["V", "A"], "built_area_m2": [50.0, 50.0]}
+    )
+
+    attrs = derive_parcel_attributes(parcels, units)
+
+    assert attrs["dominant_use"].item() == "A"

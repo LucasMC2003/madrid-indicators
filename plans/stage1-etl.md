@@ -174,3 +174,18 @@ the dasymetric model needs them. Stage 3: PostGIS, PMTiles, API, web.
   L3 CONSTRU dropped; L4 CLAUDE.md legacy wording (S0); L5 count provenance recorded.
 - 2026-12-01 — S4b: the gap between municipal and section totals is INE confidentiality perturbation (multiples
   of 3, both signs), not unassigned people. Renamed `unassigned` → `section_gap`, no sign constraint.
+- 2026-12-01 — S6 code review (`ecc:python-reviewer`): no CRITICAL. Fixed both HIGH: (1) municipalities are
+  built, checked and released one at a time (bounded memory for `--all`); (2) the manifest is always
+  written with `status` complete/failed and the error. Also fixed: missing CAT folder → `DataDirError`,
+  deterministic `dominant_use`, `cmun` validated before building paths, unreadable hash cache ignored,
+  clean CLI errors. Rejected #11: the dwellings without geometry are urban (`U`) *diseminados*, not rustic.
+
+## Follow-ups (stage 1 backlog, from the code review)
+- CAT parsing in chunks / typed columns (Madrid peaks at ~4.9 GB; fine on 16 GB, not on smaller machines).
+- Staging directory + atomic swap per run, instead of status-marked manifests.
+- `valid_polygons`: drop and report non-polygonal results of `make_valid`.
+- Facility ids: add coordinates/ordinal to name-based ids; report dropped duplicates with geometry equality.
+- `read_table`: check `engine.schema_version`, accept several cmuns and column selection.
+- Index only the CAT files of the requested municipalities; wrap `BadZipFile`; numeric `CMUN`/`CODIGO` safety.
+- Unit tests for the failure branches of every cross-table check; a reverse check (sections without people).
+- Rustic cartography (`28_RA_...`) or CAT-point fallback for *diseminados* (stage 2 decision).

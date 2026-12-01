@@ -61,3 +61,13 @@ def test_failed_checks_are_summarized(env: Settings) -> None:
     result = runner.invoke(app, ["ingest", "--muni", "28035"])
 
     assert "facility_municipalities" in result.output
+
+
+def test_missing_data_folder_is_a_clean_error(env: Settings) -> None:
+    (env.raw_dir / env.sources.cat_rustic).rmdir()
+
+    result = runner.invoke(app, ["ingest", "--all"])
+
+    assert result.exit_code == 1
+    assert "CAT folder not found" in result.output
+    assert "Traceback" not in result.output

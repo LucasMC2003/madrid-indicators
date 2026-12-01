@@ -1,0 +1,38 @@
+# --- Python / tooling ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.env
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.ipynb_checkpoints/
+
+# --- Editors / OS ---
+.idea/
+.vscode/
+*.swp
+.DS_Store
+._*
+
+# --- Data and outputs: never committed ---
+# Raw inputs live outside the repo (../data/raw, ENGINE_DATA_DIR).
+Raw-data
+data/
+results/
+*.log
+# Legacy outputs written next to the source code
+src/**/results*/
+src/**/result_*/
+src/**/*_results/
+alcorcon_evaluation_results.json
+
+# --- Test fixtures ARE committed (small CSV/JSON extracts only) ---
+!tests/fixtures/**

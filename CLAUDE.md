@@ -1,0 +1,33 @@
+# Project Instructions — Geospatial Indicator Engine (TFG)
+
+Bachelor thesis engine: population models (dasymetric, K-means, SCHAC2) and healthcare accessibility
+(2SFCA) for the Community of Madrid. Methodology spec: `../Memoria final/Development of life quality indicators on Madrid.pdf`.
+
+- Current state: `docs/ONBOARDING.md`
+- Target state, journeys and test plan: `docs/REFACTOR_SPEC.md` (update its status table as tests land)
+
+## Tech Stack
+Python 3.12, uv, geopandas/shapely/pyproj, pandas 3, numpy, scikit-learn, scipy, scikit-image, matplotlib.
+All geometry in EPSG:25830 (ETRS89 / UTM 30N).
+
+## Rules for this refactor
+- Characterize before changing: a golden-master test must pin a behaviour before it is refactored.
+- A suspected bug gets a RED test for the correct behaviour, then a separate fix commit.
+- Never change numbers reported in the thesis silently; record them in `docs/CHANGELOG.md`.
+- Raw data lives outside the repo (`../data/raw`, `ENGINE_DATA_DIR`); never commit data or results.
+- Code, docstrings and docs in English; conversation with the user in Spanish.
+
+## Testing
+- Run: `uv run pytest`
+- Coverage: `uv run pytest --cov=src --cov-report=term-missing`
+- Layout: `tests/unit`, `tests/integration`, `tests/fixtures` (small CSV extracts only).
+
+## Build & Run
+- Setup: `uv sync`
+- Lint: `uv run ruff check .`
+- Legacy pipeline (until the CLI exists): `uv run python <script>.py` from `Engine/` (root scripts move to `archive/` in phase 3).
+
+## Conventions
+- snake_case modules, PascalCase classes, `@dataclass` configs, Google-style docstrings, type hints.
+- Use `logging`, not `print`; catch specific exceptions, never bare `except:`.
+- Commits: Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `chore:`, `docs:`).

@@ -1,0 +1,180 @@
+municipality_code,municipality_name,population,full_code
+001,"Acebeda, La",54,28001
+002,Ajalvir,4794,28002
+003,Alameda del Valle,246,28003
+004,"Álamo, El",9945,28004
+005,Alcalá de Henares,195570,28005
+006,Alcobendas,116895,28006
+007,Alcorcón,171576,28007
+008,Aldea del Fresno,3078,28008
+009,Algete,20703,28009
+010,Alpedrete,15177,28010
+011,Ambite,663,28011
+012,Anchuelo,1365,28012
+013,Aranjuez,60156,28013
+014,Arganda del Rey,56313,28014
+015,Arroyomolinos,33756,28015
+016,"Atazar, El",111,28016
+017,Batres,1818,28017
+018,Becerril de la Sierra,6096,28018
+019,Belmonte de Tajo,1749,28019
+021,"Berrueco, El",810,28021
+020,Berzosa del Lozoya,213,28020
+022,Boadilla del Monte,59001,28022
+023,"Boalo, El",8007,28023
+024,Braojos,216,28024
+025,Brea de Tajo,528,28025
+026,Brunete,10698,28026
+027,Buitrago del Lozoya,1941,28027
+028,Bustarviejo,2706,28028
+029,Cabanillas de la Sierra,840,28029
+030,"Cabrera, La",2778,28030
+031,Cadalso de los Vidrios,3228,28031
+032,Camarma de Esteruelas,7536,28032
+033,Campo Real,6435,28033
+034,Canencia,459,28034
+035,Carabaña,2169,28035
+036,Casarrubuelos,3951,28036
+037,Cenicientos,2079,28037
+038,Cercedilla,7317,28038
+039,Cervera de Buitrago,156,28039
+051,Chapinería,2493,28051
+052,Chinchón,5544,28052
+040,Ciempozuelos,25068,28040
+041,Cobeña,7422,28041
+046,Collado Mediano,7350,28046
+047,Collado Villalba,64296,28047
+043,Colmenar de Oreja,8421,28043
+042,Colmenar del Arroyo,1881,28042
+045,Colmenar Viejo,52464,28045
+044,Colmenarejo,9414,28044
+048,Corpa,741,28048
+049,Coslada,81387,28049
+050,Cubas de la Sagra,6609,28050
+053,Daganzo de Arriba,10527,28053
+054,"Escorial, El",16683,28054
+055,Estremera,1377,28055
+056,Fresnedillas de la Oliva,1734,28056
+057,Fresno de Torote,2412,28057
+058,Fuenlabrada,192612,28058
+059,Fuente el Saz de Jarama,6867,28059
+060,Fuentidueña de Tajo,2223,28060
+061,Galapagar,34653,28061
+062,Garganta de los Montes,411,28062
+063,Gargantilla del Lozoya y Pinilla de Buitrago,348,28063
+064,Gascones,192,28064
+065,Getafe,183870,28065
+066,Griñón,10488,28066
+067,Guadalix de la Sierra,6597,28067
+068,Guadarrama,16584,28068
+069,"Hiruela, La",72,28069
+070,Horcajo de la Sierra-Aoslos,168,28070
+071,Horcajuelo de la Sierra,105,28071
+072,Hoyo de Manzanares,8667,28072
+073,Humanes de Madrid,19686,28073
+074,Leganés,188685,28074
+075,Loeches,8916,28075
+076,Lozoya,600,28076
+901,Lozoyuela-Navas-Sieteiglesias,1413,28901
+078,Madarcos,57,28078
+079,Madrid,3277452,28079
+080,Majadahonda,72171,28080
+082,Manzanares el Real,9222,28082
+083,Meco,14961,28083
+084,Mejorada del Campo,23673,28084
+085,Miraflores de la Sierra,6588,28085
+086,"Molar, El",9306,28086
+087,"Molinos, Los",4599,28087
+088,Montejo de la Sierra,354,28088
+089,Moraleja de Enmedio,5334,28089
+090,Moralzarzal,13596,28090
+091,Morata de Tajuña,7908,28091
+092,Móstoles,208632,28092
+093,Navacerrada,3231,28093
+094,Navalafuente,1587,28094
+095,Navalagamella,2712,28095
+096,Navalcarnero,30696,28096
+097,Navarredonda y San Mamés,141,28097
+099,Navas del Rey,3057,28099
+100,Nuevo Baztán,6678,28100
+101,Olmeda de las Fuentes,366,28101
+102,Orusco de Tajuña,1293,28102
+104,Paracuellos de Jarama,26292,28104
+106,Parla,130551,28106
+107,Patones,525,28107
+108,Pedrezuela,6168,28108
+109,Pelayos de la Presa,2814,28109
+110,Perales de Tajuña,3036,28110
+111,Pezuela de las Torres,927,28111
+112,Pinilla del Valle,195,28112
+113,Pinto,53625,28113
+114,Piñuécar-Gandullas,186,28114
+115,Pozuelo de Alarcón,87078,28115
+116,Pozuelo del Rey,1215,28116
+117,Prádena del Rincón,147,28117
+118,Puebla de la Sierra,75,28118
+902,Puentes Viejas,717,28902
+119,Quijorna,3588,28119
+120,Rascafría,1761,28120
+121,Redueña,294,28121
+122,Ribatejada,861,28122
+123,Rivas-Vaciamadrid,93273,28123
+124,Robledillo de la Jara,96,28124
+125,Robledo de Chavela,4485,28125
+126,Robregordo,69,28126
+127,"Rozas de Madrid, Las",95295,28127
+128,Rozas de Puerto Real,579,28128
+129,San Agustín del Guadalix,13626,28129
+130,San Fernando de Henares,39285,28130
+131,San Lorenzo de El Escorial,18432,28131
+132,San Martín de la Vega,19788,28132
+133,San Martín de Valdeiglesias,8724,28133
+134,San Sebastián de los Reyes,90960,28134
+135,Santa María de la Alameda,1422,28135
+136,Santorcaz,924,28136
+137,"Santos de la Humosa, Los",2742,28137
+138,"Serna del Monte, La",93,28138
+140,Serranillos del Valle,4434,28140
+141,Sevilla la Nueva,9387,28141
+143,Somosierra,87,28143
+144,Soto del Real,9075,28144
+145,Talamanca de Jarama,4113,28145
+146,Tielmes,2766,28146
+147,Titulcia,1368,28147
+148,Torrejón de Ardoz,133377,28148
+149,Torrejón de la Calzada,9537,28149
+150,Torrejón de Velasco,4584,28150
+151,Torrelaguna,4902,28151
+152,Torrelodones,24057,28152
+153,Torremocha de Jarama,1065,28153
+154,Torres de la Alameda,7707,28154
+903,Tres Cantos,48726,28903
+155,Valdaracete,615,28155
+156,Valdeavero,1668,28156
+157,Valdelaguna,1023,28157
+158,Valdemanco,1023,28158
+159,Valdemaqueda,792,28159
+160,Valdemorillo,13254,28160
+161,Valdemoro,77931,28161
+162,Valdeolmos-Alalpardo,4308,28162
+163,Valdepiélagos,621,28163
+164,Valdetorres de Jarama,4707,28164
+165,Valdilecha,3066,28165
+166,Valverde de Alcalá,513,28166
+167,Velilla de San Antonio,12543,28167
+168,"Vellón, El",2085,28168
+169,Venturada,2391,28169
+171,Villa del Prado,6774,28171
+170,Villaconejos,3438,28170
+172,Villalbilla,15045,28172
+173,Villamanrique de Tajo,768,28173
+174,Villamanta,2649,28174
+175,Villamantilla,1515,28175
+176,Villanueva de la Cañada,22452,28176
+178,Villanueva de Perales,1608,28178
+177,Villanueva del Pardillo,17265,28177
+179,Villar del Olmo,2190,28179
+180,Villarejo de Salvanés,7545,28180
+181,Villaviciosa de Odón,28014,28181
+182,Villavieja del Lozoya,279,28182
+183,Zarzalejo,1773,28183

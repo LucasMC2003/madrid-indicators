@@ -1,0 +1,18 @@
+# K-means population model (thesis §2.2). Top level = defaults; per-municipality overrides below.
+# Keys match engine.models.kmeans.KMeansParams.
+k_range = [2, 15]
+k_selection_method = "silhouette"   # "silhouette" | "elbow"
+initialization_method = "kmeans++"  # "kmeans++" | "population_weighted" | "random"
+max_iterations = 300
+tolerance = 1e-4
+use_population_weights = true
+min_population_threshold = 0.1
+n_trials = 3
+random_state = 42
+voronoi_buffer_factor = 0.1
+# k is omitted: None means "select k in k_range".
+
+# Carabaña (28035): the configuration of the thesis run (generate_carabana_kmeans.py).
+[municipalities.28035]
+k_range = [2, 8]
+min_population_threshold = 1.0

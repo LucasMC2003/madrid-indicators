@@ -52,7 +52,11 @@ def test_engine_imports_from_any_directory_without_pythonpath(tmp_path: Path) ->
 
     result = subprocess.run(
         [sys.executable, "-c", "import engine, engine.config; print(engine.__version__)"],
-        cwd=tmp_path, env=env, capture_output=True, text=True, check=False,
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
     )
 
     assert result.returncode == 0, result.stderr

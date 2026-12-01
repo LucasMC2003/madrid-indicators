@@ -17,20 +17,28 @@ from shapely.geometry import Point
 THRESHOLD = 1000.0
 
 # 4 demand points (rows) x 3 facilities (columns), metres.
-DISTANCES = np.array([
-    [100.0, 900.0, 2000.0],
-    [500.0, 1500.0, 300.0],
-    [2000.0, 800.0, 700.0],
-    [1200.0, 1100.0, 1300.0],
-])
+DISTANCES = np.array(
+    [
+        [100.0, 900.0, 2000.0],
+        [500.0, 1500.0, 300.0],
+        [2000.0, 800.0, 700.0],
+        [1200.0, 1100.0, 1300.0],
+    ]
+)
 POPULATION = [100, 200, 300, 400]
 CAPACITY = [10.0, 20.0, 30.0]
 
 
 def make_facility(fid: str, capacity: float, **extra: str) -> HealthcareFacility:
     return HealthcareFacility(
-        facility_id=fid, name=fid, municipality="Test", facility_type=extra.pop("facility_type", "hospital"),
-        capacity=capacity, geometry=Point(0, 0), coordinates=(0.0, 0.0), **extra,
+        facility_id=fid,
+        name=fid,
+        municipality="Test",
+        facility_type=extra.pop("facility_type", "hospital"),
+        capacity=capacity,
+        geometry=Point(0, 0),
+        coordinates=(0.0, 0.0),
+        **extra,
     )
 
 
@@ -47,8 +55,11 @@ def demand() -> pd.DataFrame:
 @pytest.fixture
 def cost_matrix() -> CostMatrixResult:
     return CostMatrixResult(
-        cost_matrix=DISTANCES, demand_ids=[f"n{i}" for i in range(4)],
-        supply_ids=["h0", "h1", "h2"], method="euclidean", processing_time=0.0,
+        cost_matrix=DISTANCES,
+        demand_ids=[f"n{i}" for i in range(4)],
+        supply_ids=["h0", "h1", "h2"],
+        method="euclidean",
+        processing_time=0.0,
     )
 
 
@@ -78,6 +89,7 @@ def test_standard_2sfca_matches_hand_computed_accessibility(facilities, demand, 
 
 # --- #12 enhanced 2SFCA reduces to standard 2SFCA ----------------------------
 
+
 def test_enhanced_2sfca_without_decay_or_weights_equals_standard(facilities, demand, cost_matrix) -> None:
     """beta -> inf (W = 1), k = all facilities, S*_j = S_j  =>  A*_i = A_i."""
     enhanced = EnhancedTwoStepFCA(
@@ -101,6 +113,7 @@ def test_gaussian_decay_is_one_at_origin_and_e_minus_half_at_beta() -> None:
 
 # --- multi-criteria capacity score S*_j = f_t * sum(w_m * c_jm) --------------
 
+
 def test_public_hospital_capacity_is_weighted_above_private() -> None:
     model = EnhancedTwoStepFCA()
     public = make_facility("pub", 300.0, ownership_type="Público (SERMAS)")
@@ -114,10 +127,15 @@ def test_public_hospital_capacity_is_weighted_above_private() -> None:
 def test_loader_carries_ownership_and_hospital_type_from_capacity_table() -> None:
     hospitals = gpd.GeoDataFrame(
         {
-            "CODIGO": ["1"], "DESCR": ["Hospital Universitario de Fuenlabrada"], "MUNICIPIO": ["Fuenlabrada"],
-            "capacity": [611], "titularidad": ["Público (SERMAS)"], "tipo_centro": ["Hospitales Generales"],
+            "CODIGO": ["1"],
+            "DESCR": ["Hospital Universitario de Fuenlabrada"],
+            "MUNICIPIO": ["Fuenlabrada"],
+            "capacity": [611],
+            "titularidad": ["Público (SERMAS)"],
+            "tipo_centro": ["Hospitales Generales"],
         },
-        geometry=[Point(430000, 4460000)], crs="EPSG:25830",
+        geometry=[Point(430000, 4460000)],
+        crs="EPSG:25830",
     )
 
     [facility] = HealthcareDataLoader().create_healthcare_facilities(hospitals, facility_type="hospital")

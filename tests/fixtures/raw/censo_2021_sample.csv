@@ -1,0 +1,19 @@
+Tabla 1
+;;;;
+@INE 2025. Censos de Población y Viviendas 2021. Resultados definitivos.;;;;
+;;;;
+Colectivo:;Total de Personas;;;
+Ámbito Geográfico:;Secciones: [[Todas las secciones de  Madrid, Comunidad de]];;;
+Filas:;[Municipio de residencia, Distrito , Sección ];;;
+Columnas:;[];;;
+Filtros:;(Periodo=[[2021]]);;;
+Unidades de Medida:;[Personas];;;
+;;;;
+Municipio de residencia;Distrito ;Sección ;Personas;
+Total;Total;Total;6726639;
+28001 Acebeda, La;Total;Total;54;
+;Distrito 2800101;Total;54;
+;;Sección 2800101001;54;
+28035 Carabaña;Total;Total;2169;
+;Distrito 2803501;Total;2166;
+;;Sección 2803501001;2166;

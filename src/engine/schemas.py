@@ -78,6 +78,7 @@ def get_spec(name: str) -> TableSpec:
 
 # --- Cadastre: CAT alphanumeric data (plan S3) --------------------------------------------
 
+
 class CadastralParcels(pa.DataFrameModel):
     """One row per parcel and CAT file (record 11)."""
 
@@ -158,3 +159,44 @@ class CensusSections(GeoModel):
 
 register(TableSpec("municipalities", Municipalities, "region"))
 register(TableSpec("census_sections", CensusSections, "region"))
+
+
+# --- Population (plan S4b) -------------------------------------------------------------------
+
+
+class SectionPopulation(pa.DataFrameModel):
+    section_id: Series[str] = pa.Field(str_matches=SECTION_PATTERN, unique=True)
+    cmun: Series[str] = pa.Field(str_matches=CMUN_PATTERN)
+    population: Series[int] = pa.Field(ge=0)
+    year: Series[int] = pa.Field(ge=1900, le=2100)
+
+    @pa.dataframe_check(error="section_id must start with its cmun")
+    @classmethod
+    def section_in_municipality(cls, df: pd.DataFrame) -> bool:
+        return bool((df["section_id"].str[:5] == df["cmun"]).all())
+
+    class Config:
+        strict = "filter"
+        coerce = True
+
+
+class MunicipalPopulation(pa.DataFrameModel):
+    cmun: Series[str] = pa.Field(str_matches=CMUN_PATTERN)
+    year: Series[int] = pa.Field(ge=1900, le=2100)
+    source: Series[str] = pa.Field(isin=["censo", "padron"])
+    population: Series[int] = pa.Field(ge=0)
+    section_total: Series[pd.Int64Dtype] = pa.Field(nullable=True, ge=0)
+    unassigned: Series[pd.Int64Dtype] = pa.Field(nullable=True, ge=0)
+
+    @pa.dataframe_check(error="(cmun, year, source) must be unique")
+    @classmethod
+    def unique_key(cls, df: pd.DataFrame) -> bool:
+        return not df.duplicated(["cmun", "year", "source"]).any()
+
+    class Config:
+        strict = "filter"
+        coerce = True
+
+
+register(TableSpec("section_population", SectionPopulation, "region"))
+register(TableSpec("municipal_population", MunicipalPopulation, "region"))

@@ -83,9 +83,7 @@ def _write_parquet(df: pd.DataFrame, path: Path, spec: TableSpec) -> None:
     pq.write_table(table.replace_schema_metadata(metadata), path)
 
 
-def read_table(
-    spec: TableSpec, *, cmun: str | None = None, settings: Settings | None = None
-) -> pd.DataFrame:
+def read_table(spec: TableSpec, *, cmun: str | None = None, settings: Settings | None = None) -> pd.DataFrame:
     """Read a region table, one municipal partition, or all municipal partitions."""
     settings = settings or Settings()
     if spec.partitioning == "region" or cmun is not None:

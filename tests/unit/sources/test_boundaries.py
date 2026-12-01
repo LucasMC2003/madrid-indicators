@@ -46,7 +46,8 @@ def test_invalid_geometries_are_repaired(tmp_path: Path) -> None:
     path = tmp_path / "muni_bowtie.shp"
     gpd.GeoDataFrame(
         {"CMUN": ["035"], "CMUN4": ["0357"], "DESCR": ["Carabaña"], "ETIQUETA": ["Carabaña"]},
-        geometry=[bowtie], crs="EPSG:25830",
+        geometry=[bowtie],
+        crs="EPSG:25830",
     ).to_file(path, encoding="UTF-8")
 
     munis = read_municipalities(path)

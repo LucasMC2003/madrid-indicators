@@ -69,14 +69,11 @@ def derive_parcel_attributes(parcels: pd.DataFrame, units: pd.DataFrame) -> pd.D
     dominant = area_by_use.sort_values(ascending=False).reset_index().drop_duplicates("refcat")
 
     base = parcels.drop_duplicates("refcat")[["refcat", "cmun"]].set_index("refcat")
-    return (
-        base.assign(
-            dwellings=dwellings.reindex(base.index, fill_value=0).astype(int),
-            residential_area_m2=residential_area.reindex(base.index, fill_value=0.0).astype(float),
-            dominant_use=dominant.set_index("refcat")["use_code"].reindex(base.index),
-        )
-        .reset_index()
-    )
+    return base.assign(
+        dwellings=dwellings.reindex(base.index, fill_value=0).astype(int),
+        residential_area_m2=residential_area.reindex(base.index, fill_value=0.0).astype(float),
+        dominant_use=dominant.set_index("refcat")["use_code"].reindex(base.index),
+    ).reset_index()
 
 
 def municipality_codes(cat_dir: Path) -> pd.DataFrame:
@@ -131,8 +128,10 @@ def _read_records(path: Path) -> dict[str, list[str]]:
 
 def _extract(lines: list[str], fields: dict[str, tuple[int, int]]) -> pd.DataFrame:
     return pd.DataFrame(
-        {name: [line[start - 1 : start - 1 + length].strip() for line in lines]
-         for name, (start, length) in fields.items()}
+        {
+            name: [line[start - 1 : start - 1 + length].strip() for line in lines]
+            for name, (start, length) in fields.items()
+        }
     )
 
 

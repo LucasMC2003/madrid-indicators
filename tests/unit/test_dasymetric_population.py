@@ -56,7 +56,9 @@ def test_apportion_rejects_negative_inputs() -> None:
 def make_parcel(weight: float, area_m2: float) -> SimpleNamespace:
     return SimpleNamespace(
         generation_parameters={"population_weight": weight, "parcel_area_m2": area_m2},
-        area=area_m2 / 1e6, population=0, population_density=0.0,
+        area=area_m2 / 1e6,
+        population=0,
+        population_density=0.0,
     )
 
 

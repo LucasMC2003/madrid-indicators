@@ -36,6 +36,7 @@ def calculator() -> MetricsCalculator:
 
 # --- #8 min-max normalization -------------------------------------------------
 
+
 def test_minmax_maps_surface_onto_unit_interval(normalizer: SurfaceNormalizer) -> None:
     surface = gradient_surface(120.0, 850.0)
 
@@ -54,6 +55,7 @@ def test_minmax_of_constant_surface_has_no_nan(normalizer: SurfaceNormalizer) ->
 
 
 # --- objective surface: F* = 1 - minmax(proximity) ----------------------------
+
 
 def test_accessibility_from_proximity_in_metres_lies_in_unit_interval() -> None:
     proximity_metres = gradient_surface(120.0, 850.0)
@@ -76,6 +78,7 @@ def test_accessibility_is_highest_where_services_are_closest() -> None:
 
 
 # --- #9 MAE / RMSE on normalized surfaces -------------------------------------
+
 
 def test_errors_between_normalized_surfaces_are_bounded_by_one(calculator: MetricsCalculator) -> None:
     """Regression for thesis Table 6.1, Carabaña MAE = 718 on 'normalized' surfaces."""
@@ -100,6 +103,7 @@ def test_identical_surfaces_have_zero_error(calculator: MetricsCalculator) -> No
 
 
 # --- #10 SSIM -------------------------------------------------------------------
+
 
 def test_ssim_of_surface_with_itself_is_one(calculator: MetricsCalculator) -> None:
     surface = gradient_surface(0.0, 1.0)

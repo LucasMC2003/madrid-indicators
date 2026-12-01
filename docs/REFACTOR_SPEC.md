@@ -61,13 +61,13 @@ Status: `TODO` = not written · `RED` = written and failing for the intended rea
 | 5 | No absolute paths in `src/` (static check) | J6 | unit | 3 | TODO |
 | 6 | Config loads from TOML/env; missing data dir fails with a clear error | J2, J6 | unit | 3 | TODO |
 | 7 | Every population model implements the base interface and outputs the Node schema (`node_id, model, nucleus, polygon, land_use, area, population`) | J3 | contract | 4 | TODO |
-| 8 | Min-max normalization maps any non-constant surface to [0,1]; constant surface handled without NaN | J4 | unit | 2 | TODO |
-| 9 | MAE and RMSE between two normalized surfaces are ≤ 1 (Carabaña regression: was 718) | J4 | unit + regression | 2 | TODO |
-| 10 | SSIM of a surface with itself is 1; with its inverse is low | J4 | unit | 2 | TODO |
-| 11 | Standard 2SFCA matches a hand-computed 3-supply × 4-demand example | J5 | unit | 2 | TODO |
-| 12 | Enhanced 2SFCA with β→∞, k=all and unit capacities reduces to standard 2SFCA | J5 | unit | 2 | TODO |
-| 13 | Indicator evaluation compares a node-based indicator against the dasymetric one, never against itself (R²=1 regression) | J4, J5 | regression | 2 | TODO |
-| 14 | Dasymetric model distributes the full census population of the municipality (Carabaña: 1615 of 2169 today) | J1 | regression | 2 | TODO |
+| 8 | Min-max normalization maps any non-constant surface to [0,1]; constant surface handled without NaN | J4 | unit | 2 | PASS |
+| 9 | MAE and RMSE between two normalized surfaces are ≤ 1 (Carabaña regression: was 718) | J4 | unit + regression | 2 | PASS |
+| 10 | SSIM of a surface with itself is 1; with its inverse is low | J4 | unit | 2 | PASS |
+| 11 | Standard 2SFCA matches a hand-computed 3-supply × 4-demand example | J5 | unit | 2 | PASS |
+| 12 | Enhanced 2SFCA with β→∞, k=all and unit capacities reduces to standard 2SFCA | J5 | unit | 2 | PASS |
+| 13 | Indicator evaluation compares a node-based indicator against the dasymetric one, never against itself (R²=1 regression) | J4, J5 | regression | 2 | RED (diagnosed) |
+| 14 | Dasymetric model distributes the full census population of the municipality (Carabaña: 1615 of 2169 today) | J1 | regression | 2 | PASS |
 | 15 | `engine run --muni 28035 --model schac2` produces the same output as test 2 | J2 | integration | 3 | TODO |
 | 16 | Coverage of `src/engine` ≥ 80 % | all | coverage | 5 | TODO |
 
@@ -95,3 +95,11 @@ Status: `TODO` = not written · `RED` = written and failing for the intended rea
 - Command: `uv run pytest -q` → `5 passed in 2.56s`.
 - Sensitivity: rerunning K-means with `k=4, random_state=7` makes the centroid comparison fail (mutation detected).
 - Fixtures: `tests/fixtures/carabana/` (dasymetric input + expected K-means centroids/assignments + SCHAC2 nodes, ~550 KB).
+
+### Phase 2 — verification (2026-12-01)
+- #8-#10 `tests/unit/test_evaluation_surfaces.py`: RED ImportError (`proximity_to_accessibility` missing) → GREEN 8 passed (06240e3).
+- #11-#12 `tests/unit/test_two_step_fca.py`: standard 2SFCA passed the hand-computed case on first run; RED 3 failed
+  (missing `ownership_type`, loader dropping type/ownership, `argpartition` kth out of bounds) → GREEN (0898241).
+- #14 `tests/unit/test_dasymetric_population.py`: RED `assert 1292 == 2169` → GREEN, 25 passed in total (8c3a100).
+- #13 not fixed: the indicator benchmark needs the 2SFCA computed on dasymetric nodes; see `docs/CHANGELOG.md` #5.
+- Findings and affected thesis results: `docs/CHANGELOG.md`.

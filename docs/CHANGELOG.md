@@ -1,0 +1,29 @@
+# Changelog of results
+
+Changes that affect numbers reported in the thesis (June 2025). Each entry says what was wrong,
+the evidence, the fix (commit) and which thesis results it affects. Results are **not regenerated
+yet**; the "Status" column says what remains.
+
+## Phase 2 — verification of thesis results (2026-12-01)
+
+| # | Finding | Evidence | Fix | Thesis results affected | Status |
+|---|---------|----------|-----|-------------------------|--------|
+| 1 | Ground-truth proximity surface (metres) inverted *before* min-max normalization | `generate_carabana_visualizations.py:170` `1.0 - gt_surface_result.surface_array`; ground truth excluded from normalization | `proximity_to_accessibility()` (06240e3) | Table 6.1, Carabaña MAE 718 / RMSE 737 / SSIM 0 | fixed in library, Carabaña not rerun |
+| 2 | Carabaña benchmark used 5 **invented POIs** clustered within ~100 m, not the Nomecalles pharmacies and schools | `generate_carabana_visualizations.py:82-100` `create_pois_carabana()` | none yet: rerun with `farmacias/` and `ceduca_t/` | Table 6.1 Carabaña, Fig. 6.10 | open |
+| 3 | Alcobendas benchmark used **random uniform POIs** (8 pharmacies, 6 schools, `np.random.seed(42)`) | `evaluate_alcobendas_models_framework.py:27-60` `create_sample_poi_data()` | none yet: rerun with real POIs | Table 6.1 Alcobendas, Fig. 6.9 | open |
+| 4 | Alcorcón used real POIs and the correct order (normalize, then invert); falls back to a 4 km circle if the municipal boundary fails to load | `evaluate_alcorcon_models.py:71-98, 216` | — | Table 6.1 Alcorcón: likely valid, to be confirmed on rerun | verify |
+| 5 | Indicator benchmark "ground truth" is the simplified indicator itself plus multiplicative noise scaled by its mean, not the indicator computed on the dasymetric nodes | `test_zona_sur_indicators.py:60-84` `synthetic_values = base_values * (1 + noise * 0.5)` | none yet: compute both 2SFCA variants on dasymetric nodes and compare with SCHAC2 nodes (thesis §3.7.2) | Table 6.2 (R² = 1.0, Spearman = 1.0, overall score), Fig. 6.11 | open |
+| 6 | Enhanced 2SFCA ignored ownership and hospital type: every facility had `facility_type="hospital"` and no ownership, so f_t = 1 and the general-hospital bonus never applied | `data_loader.py` `create_healthcare_facilities()` | ownership/type carried from `hospitales_capacidad.csv` (0898241) | Table 6.2, Fig. 6.11 (enhanced scores) | fixed, not rerun |
+| 7 | Enhanced 2SFCA crashed when k = number of facilities | `np.argpartition(distances, k)` with k = n | stable argsort (0898241) | none reported (crash) | fixed |
+| 8 | Dasymetric model lost population by truncating each parcel's share with `int()` | Carabaña 1,615 of 2,169 (conservation 0.74) in `carabana_dasymetric_summary.json` | `apportion()` largest-remainder rounding (8c3a100) | all dasymetric outputs and everything downstream (K-means, SCHAC2, Tables 6.1-6.2, Figs. 6.1-6.16); effect largest in rural municipalities | fixed, not rerun |
+
+Verified correct (no change): standard 2SFCA matches a hand-computed example; Gaussian decay
+W(d) = exp(-d²/2β²); MAE, RMSE and SSIM implementations; min-max normalization.
+
+Notes:
+- The enhanced 2SFCA labels its parameters in seconds (`max_catchment_threshold=3600`,
+  `beta_decay_parameter=1800`) but the cost matrix is Euclidean distance in metres, so the
+  catchment is 3.6 km and β = 1.8 km, not 60 and 30 minutes as stated in §4.4.
+- Golden-master tests (`tests/integration/test_golden_master_carabana.py`) take the stored
+  dasymetric CSV as input, so fix 8 does not change them; they will be re-baselined when the
+  dasymetric output is regenerated.

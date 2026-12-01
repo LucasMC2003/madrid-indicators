@@ -124,7 +124,15 @@ def test_public_hospital_capacity_is_weighted_above_private() -> None:
     assert ratio == pytest.approx(1.2)
 
 
-def test_loader_carries_ownership_and_hospital_type_from_capacity_table() -> None:
+def _loader_without_raw_files(tmp_path) -> HealthcareDataLoader:
+    """The legacy constructor requires Raw-data files to exist; create empty placeholders."""
+    for relative in ["hospital/hospital.shp", "centrossalud/centrosalud.shp", "hospitales_capacidad.csv"]:
+        (tmp_path / relative).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / relative).touch()
+    return HealthcareDataLoader(raw_data_path=str(tmp_path))
+
+
+def test_loader_carries_ownership_and_hospital_type_from_capacity_table(tmp_path) -> None:
     hospitals = gpd.GeoDataFrame(
         {
             "CODIGO": ["1"],
@@ -138,7 +146,9 @@ def test_loader_carries_ownership_and_hospital_type_from_capacity_table() -> Non
         crs="EPSG:25830",
     )
 
-    [facility] = HealthcareDataLoader().create_healthcare_facilities(hospitals, facility_type="hospital")
+    [facility] = _loader_without_raw_files(tmp_path).create_healthcare_facilities(
+        hospitals, facility_type="hospital"
+    )
 
     assert facility.ownership_type == "Público (SERMAS)"
     assert facility.facility_type == "Hospitales Generales"

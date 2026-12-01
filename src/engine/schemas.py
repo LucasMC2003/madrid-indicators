@@ -275,7 +275,7 @@ register(TableSpec("facilities", Facilities, "region", version=2))
 
 RUN_ID_FIELD = {"str_matches": r"^[0-9a-f]{12}$"}
 EVALUATION_LABELS = ["thesis", "addition"]
-ALLOCATION_METHODS = ["dwellings", "built_area", "parcel_area", "cat_point", "landuse", "no_geometry"]
+ALLOCATION_METHODS = ["dwellings", "built_area", "parcel_area", "landuse", "no_geometry", "no_parcels"]
 
 
 class ModelRuns(pa.DataFrameModel):
@@ -349,10 +349,13 @@ class AllocationReport(pa.DataFrameModel):
     unallocated: Series[int] = pa.Field(ge=0)
     method: Series[str] = pa.Field(isin=ALLOCATION_METHODS)
 
-    @pa.dataframe_check(error="allocated + unallocated must equal census_population")
+    @pa.dataframe_check(
+        error="per run and municipality, allocated + unallocated must equal census_population"
+    )
     @classmethod
     def balanced(cls, df: pd.DataFrame) -> bool:
-        return bool((df["allocated"] + df["unallocated"] == df["census_population"]).all())
+        totals = df.groupby(["run_id", "cmun"])[["allocated", "unallocated", "census_population"]].sum()
+        return bool((totals["allocated"] + totals["unallocated"] == totals["census_population"]).all())
 
     @pa.dataframe_check(error="(run_id, section_id) must be unique")
     @classmethod

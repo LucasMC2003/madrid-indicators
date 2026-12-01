@@ -10,6 +10,7 @@ from typing import Literal
 
 import pandas as pd
 import pandera.pandas as pa
+from pandera.typing import Series
 from pandera.typing.geopandas import GeoSeries
 
 from engine.config import TARGET_EPSG
@@ -67,3 +68,67 @@ def get_spec(name: str) -> TableSpec:
         return REGISTRY[name]
     except KeyError:
         raise KeyError(f"Unknown table {name!r}; known: {sorted(REGISTRY)}") from None
+
+
+# --- Cadastre: CAT alphanumeric data (plan S3) --------------------------------------------
+
+class CadastralParcels(pa.DataFrameModel):
+    """One row per parcel and CAT file (record 11)."""
+
+    refcat: Series[str] = pa.Field(str_matches=REFCAT_PATTERN)
+    cmun: Series[str] = pa.Field(str_matches=CMUN_PATTERN)
+    source: Series[str] = pa.Field(isin=["U", "R"])
+    land_area_m2: Series[float] = pa.Field(ge=0)
+    built_area_m2: Series[float] = pa.Field(ge=0)
+    x: Series[float] = pa.Field(nullable=True)
+    y: Series[float] = pa.Field(nullable=True)
+
+    @pa.dataframe_check(error="(refcat, source) must be unique")
+    @classmethod
+    def unique_key(cls, df: pd.DataFrame) -> bool:
+        return not df.duplicated(["refcat", "source"]).any()
+
+    class Config:
+        strict = "filter"
+        coerce = True
+
+
+class CadastralUnits(pa.DataFrameModel):
+    """One row per property (bien inmueble, record 15)."""
+
+    refcat: Series[str] = pa.Field(str_matches=REFCAT_PATTERN)
+    cmun: Series[str] = pa.Field(str_matches=CMUN_PATTERN)
+    source: Series[str] = pa.Field(isin=["U", "R"])
+    unit_seq: Series[int] = pa.Field(ge=0)
+    unit_class: Series[str] = pa.Field(isin=["UR", "RU", "BI"])
+    use_code: Series[str] = pa.Field(nullable=True, str_length={"min_value": 1, "max_value": 1})
+    built_area_m2: Series[float] = pa.Field(ge=0)
+    year_built: Series[pd.Int64Dtype] = pa.Field(nullable=True, ge=1000, le=2100)
+
+    @pa.dataframe_check(error="(refcat, source, unit_seq) must be unique")
+    @classmethod
+    def unique_key(cls, df: pd.DataFrame) -> bool:
+        return not df.duplicated(["refcat", "source", "unit_seq"]).any()
+
+    class Config:
+        strict = "filter"
+        coerce = True
+
+
+class ParcelAttributes(pa.DataFrameModel):
+    """Per-parcel attributes derived from the properties (record 15)."""
+
+    refcat: Series[str] = pa.Field(str_matches=REFCAT_PATTERN, unique=True)
+    cmun: Series[str] = pa.Field(str_matches=CMUN_PATTERN)
+    dwellings: Series[int] = pa.Field(ge=0)
+    residential_area_m2: Series[float] = pa.Field(ge=0)
+    dominant_use: Series[str] = pa.Field(nullable=True)
+
+    class Config:
+        strict = "filter"
+        coerce = True
+
+
+register(TableSpec("cadastral_parcels", CadastralParcels, "cmun"))
+register(TableSpec("cadastral_units", CadastralUnits, "cmun"))
+register(TableSpec("parcel_attributes", ParcelAttributes, "cmun"))

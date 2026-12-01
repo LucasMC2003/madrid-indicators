@@ -36,3 +36,26 @@ attribution: check each publisher's current terms before redistributing any file
 - Commit only small derived fixtures and hand-curated files such as `hospitales_capacidad.csv`.
 - For citable reproducibility, publish the processed outputs of the case-study municipalities
   (dasymetric nodes, K-means/SCHAC2 nodes, indicator scores) on Zenodo with a DOI, linked from the README.
+
+## Source quirks (verified during stage 1, keep updated)
+### Catastro CAT (`engine.sources.cadastre_cat`)
+- ISO-8859-1, fixed width, 999 characters per record, CRLF. Spec: `catastro_fin_cat_2006.pdf`.
+- One urban (`U`) and one rustic (`R`) file per municipality; both are parsed (`source` column).
+- **File names use the Catastro (DGC) municipality code, not INE.** Six municipalities differ:
+
+  | File (DGC) | INE `cmun` |
+  |---|---|
+  | 28020 | 28021 |
+  | 28021 | 28020 |
+  | 28077 | 28901 |
+  | 28184 | 28903 |
+  | 28185 | 28902 |
+  | 28900 (Madrid) | 28079 |
+
+  `municipality_codes()` builds this table from the records; `cmun` always comes from record 11 pos. 81-83.
+  SHP folders also use the DGC code (`28900uA 28267 MADRID`).
+- Record counts for Carabaña (`cut -c1-2 | sort | uniq -c`): 28035U → 11: 1,735, 15: 2,425; 28035R → 11: 6,236, 15: 6,333.
+- Use key (rec. 15 pos. 428): `V` residential, `A` storage/parking, `I` industrial, `Z` rustic (agricultural), `M` ...
+  Carabaña has 1,741 residential units (dwellings) in 1,260 parcels.
+- Madrid (28900U, 6.6 GB, 2.28 M units) parses in ~11 s with ~4.9 GB peak memory (records 01/11/15 only).
+- The legacy parser read wrong offsets (refcat `596S      28Madrid`); see ADR-0004.

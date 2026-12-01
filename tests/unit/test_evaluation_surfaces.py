@@ -7,7 +7,6 @@ F* = 1 - F'_ground_truth, and surfaces are compared with MAE, RMSE and SSIM.
 
 import numpy as np
 import pytest
-
 from indicator_engine.evaluation.metrics_calculator import MetricsCalculator
 from indicator_engine.evaluation.surface_normalizer import (
     SurfaceNormalizer,
@@ -92,7 +91,9 @@ def test_errors_between_normalized_surfaces_are_bounded_by_one(calculator: Metri
 def test_identical_surfaces_have_zero_error(calculator: MetricsCalculator) -> None:
     surface = gradient_surface(0.0, 1.0)
 
-    metrics = calculator.calculate_metrics(surface, surface.copy(), calculate_ssim=False, additional_metrics=False)
+    metrics = calculator.calculate_metrics(
+        surface, surface.copy(), calculate_ssim=False, additional_metrics=False
+    )
 
     assert metrics.mae == pytest.approx(0.0)
     assert metrics.rmse == pytest.approx(0.0)

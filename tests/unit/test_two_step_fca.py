@@ -8,12 +8,11 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 import pytest
-from shapely.geometry import Point
-
 from indicator_engine.accessibility.cost_matrix import CostMatrixResult
 from indicator_engine.accessibility.data_loader import HealthcareDataLoader, HealthcareFacility
 from indicator_engine.accessibility.enhanced_two_step_fca import EnhancedTwoStepFCA
 from indicator_engine.accessibility.two_step_fca import TwoStepFCA
+from shapely.geometry import Point
 
 THRESHOLD = 1000.0
 

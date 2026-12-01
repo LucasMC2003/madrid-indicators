@@ -7,7 +7,6 @@ with int(), so Carabaña (2,169 inhabitants, 1,508 parcels) kept only 1,615.
 from types import SimpleNamespace
 
 import pytest
-
 from data_processing.models.dasymetric.apportionment import apportion
 from data_processing.models.dasymetric.parcel_based_dasymetric import (
     ParcelBasedDasymetricConfig,
@@ -29,7 +28,7 @@ def test_apportion_is_proportional_up_to_one_person() -> None:
     shares = apportion(weights, 7)
 
     exact = [3.5, 2.1, 1.4]
-    assert all(abs(s - e) < 1 for s, e in zip(shares, exact))
+    assert all(abs(s - e) < 1 for s, e in zip(shares, exact, strict=True))
     assert sum(shares) == 7
 
 

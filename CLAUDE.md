@@ -27,7 +27,8 @@ All geometry in EPSG:25830 (ETRS89 / UTM 30N).
 ## Build & Run
 - Setup: `uv sync`
 - Lint: `uv run ruff check .`
-- Legacy pipeline (until the CLI exists): `uv run python <script>.py` from `Engine/` (root scripts move to `archive/` in phase 3).
+- New pipeline: `uv run engine --help` (package `src/engine`).
+- Legacy code is frozen in `legacy/` (ADR-0001): reference only, its scripts are no longer runnable in place.
 
 ## Conventions
 - snake_case modules, PascalCase classes, `@dataclass` configs, Google-style docstrings, type hints.

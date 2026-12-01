@@ -29,9 +29,9 @@ data/
 results/
 *.log
 # Legacy outputs written next to the source code
-src/**/results*/
-src/**/result_*/
-src/**/*_results/
+legacy/src/**/results*/
+legacy/src/**/result_*/
+legacy/src/**/*_results/
 alcorcon_evaluation_results.json
 
 # --- Test fixtures ARE committed (small CSV/JSON extracts only) ---

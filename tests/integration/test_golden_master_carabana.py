@@ -13,10 +13,9 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
-from pandas.testing import assert_frame_equal
-
 from data_processing.models.kmeans_clustering.kmeans_model import KMeansConfig, KMeansModel
 from data_processing.models.schac2.schac2_model import SCHAC2Config, SCHAC2Model
+from pandas.testing import assert_frame_equal
 
 FIXTURES = Path(__file__).parent.parent / "fixtures" / "carabana"
 DASYMETRIC_INPUT = FIXTURES / "dasymetric_nodes.csv"

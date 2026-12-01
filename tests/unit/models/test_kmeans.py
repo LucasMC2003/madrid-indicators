@@ -87,3 +87,16 @@ def test_empty_cluster_keeps_its_previous_centroid() -> None:
     updated = _update_centroids(data, np.array([0, 0]), previous, np.array([1.0, 1.0]))
 
     assert updated[1].tolist() == [50.0, 50.0]
+
+
+def test_convergence_is_tested_on_the_current_update() -> None:
+    from engine.models.kmeans import _lloyd
+
+    data = np.array([[0.0, 0.0], [2.0, 0.0], [10.0, 0.0], [12.0, 0.0]])
+    fixed_point = np.array([[1.0, 0.0], [11.0, 0.0]])
+
+    fit = _lloyd(data, fixed_point, np.ones(4), KMeansParams())
+
+    assert fit.converged
+    assert fit.iterations == 1
+    assert fit.centroids.tolist() == fixed_point.tolist()

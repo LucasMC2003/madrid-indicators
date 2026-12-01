@@ -17,7 +17,7 @@ from engine.models.kmeans import KMeansModel, KMeansParams
 
 FIXTURES = Path(__file__).parent.parent / "fixtures" / "carabana" / "kmeans"
 RTOL = 1e-6
-LATEST = "v4_empty_cluster"
+LATEST = "v5_convergence"
 
 
 def carabana_params() -> KMeansParams:

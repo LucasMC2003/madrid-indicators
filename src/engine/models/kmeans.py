@@ -149,17 +149,18 @@ def _wcss(data: Array, centroids: Array, labels: Array, weights: Array | None = 
 
 
 def _lloyd(data: Array, initial: Array, weights: Array | None, params: KMeansParams) -> _Fit:
-    """Lloyd's algorithm with the legacy stopping rule (two-step centroid movement)."""
-    centroids, previous, converged, iteration = initial.copy(), None, False, 0
+    """Lloyd's algorithm stopping when the update just applied moved no centroid by more than the tolerance."""
+    centroids, converged, iteration = initial.copy(), False, 0
     for iteration in range(params.max_iterations):  # noqa: B007
         labels = _distances(data, centroids).argmin(axis=1)
         updated = _update_centroids(
             data, labels, centroids, weights if params.use_population_weights else None
         )
-        if previous is not None and np.linalg.norm(updated - previous, axis=1).max() < params.tolerance:
+        movement = np.linalg.norm(updated - centroids, axis=1).max()
+        centroids = updated
+        if movement < params.tolerance:
             converged = True
             break
-        previous, centroids = centroids.copy(), updated
     labels = _distances(data, centroids).argmin(axis=1)
     fit_weights = weights if params.use_population_weights else None
     return _Fit(centroids, labels, _wcss(data, centroids, labels, fit_weights), iteration + 1, converged)

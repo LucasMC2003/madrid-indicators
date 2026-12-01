@@ -18,7 +18,9 @@ pytestmark = pytest.mark.data
         ("28_R_17012025_CAT_descomprimidos", "28035R_17012025.CAT", 6236, 6333),
     ],
 )
-def test_full_file_counts_and_contracts(raw_dir: Path, folder: str, name: str, n_parcels: int, n_units: int) -> None:
+def test_full_file_counts_and_contracts(
+    raw_dir: Path, folder: str, name: str, n_parcels: int, n_units: int
+) -> None:
     parcels, units = parse_cat(raw_dir / folder / name, cmun="28035")
 
     assert len(parcels) == n_parcels

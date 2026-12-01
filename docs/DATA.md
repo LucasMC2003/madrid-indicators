@@ -55,7 +55,10 @@ attribution: check each publisher's current terms before redistributing any file
   `municipality_codes()` builds this table from the records; `cmun` always comes from record 11 pos. 81-83.
   SHP folders also use the DGC code (`28900uA 28267 MADRID`).
 - Record counts for Carabaña (`cut -c1-2 | sort | uniq -c`): 28035U → 11: 1,735, 15: 2,425; 28035R → 11: 6,236, 15: 6,333.
-- Use key (rec. 15 pos. 428): `V` residential, `A` storage/parking, `I` industrial, `Z` rustic (agricultural), `M` ...
+- Use key (rec. 15 pos. 428, spec *Cuadro 2*): `A` storage/parking, `V` residential, `I` industrial, `O` offices,
+  `C` commercial, `K` sports, `T` entertainment, `G` leisure/hospitality, `Y` health/welfare, `E` cultural,
+  `R` religious, `M` urbanization works / unbuilt land, `P` singular building, `B` farm storage,
+  `J` farm industry, `Z` agricultural.
   Carabaña has 1,741 residential units (dwellings) in 1,260 parcels.
 - Madrid (28900U, 6.6 GB, 2.28 M units) parses in ~11 s with ~4.9 GB peak memory (records 01/11/15 only).
 - The legacy parser read wrong offsets (refcat `596S      28Madrid`); see ADR-0004.

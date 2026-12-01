@@ -1,5 +1,20 @@
 # Onboarding Guide: Geospatial Indicator Engine (TFG)
 
+> **Update 2026-12-01 — after phase 3, stage 1 (ETL).** The sections below describe the legacy code as
+> found, now frozen in `legacy/` (ADR-0001). The new code is the package `src/engine`:
+>
+> | Need | Where |
+> |---|---|
+> | Run the ETL | `uv run engine ingest --muni 28035 [--muni ...] \| --all`, then `uv run engine tables` |
+> | Canonical tables and contracts | `src/engine/schemas.py` (10 tables, ADR-0002), data in `../data/silver/` |
+> | Raw source adapters | `src/engine/sources/` (CAT, PARCELA, boundaries, census, facilities) |
+> | Pipeline, checks, manifest | `src/engine/pipeline.py`, `checks.py`, `manifest.py` (`../data/manifests/`) |
+> | Source quirks | `docs/DATA.md` |
+> | Plan and decisions | `plans/stage1-etl.md`, `docs/adr/` |
+>
+> Legacy models (dasymetric, K-means, SCHAC2, 2SFCA) are still imported from `legacy/src` by their tests
+> until stage 2 ports them.
+
 > Snapshot of the codebase **as found on 2026-12-01**, before the restructuring.
 > Source of truth for the methodology: `../Memoria final/Development of life quality indicators on Madrid.pdf` (June 2025).
 > Older docs in `docs/` (Aug–Sep 2025) describe intended design and may not match the code.

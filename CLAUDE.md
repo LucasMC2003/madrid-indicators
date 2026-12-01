@@ -5,7 +5,8 @@ Bachelor thesis engine: population models (dasymetric, K-means, SCHAC2) and heal
 
 - Current state: `docs/ONBOARDING.md`
 - Target state, journeys and test plan: `docs/REFACTOR_SPEC.md` (update its status table as tests land)
-- Raw data inventory and sources: `docs/DATA.md`
+- Raw data inventory, sources and their quirks: `docs/DATA.md` (add every new quirk you find)
+- Plans: `plans/` (blueprints); architecture decisions: `docs/adr/`
 - Findings that change thesis results: `docs/CHANGELOG.md`
 
 ## Tech Stack
@@ -22,7 +23,9 @@ All geometry in EPSG:25830 (ETRS89 / UTM 30N).
 ## Testing
 - Run: `uv run pytest`
 - Coverage: `uv run pytest --cov=src --cov-report=term-missing`
-- Layout: `tests/unit`, `tests/integration`, `tests/fixtures` (small CSV extracts only).
+- Layout: `tests/unit`, `tests/integration`, `tests/fixtures` (small real extracts only).
+- Real-data tests are marked `data` and skipped when `../data/raw` is missing.
+- Never pipe pytest/ruff into `tail` before `git commit` without `set -o pipefail`.
 
 ## Build & Run
 - Setup: `uv sync`

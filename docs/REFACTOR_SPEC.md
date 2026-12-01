@@ -57,9 +57,9 @@ Status: `TODO` = not written · `RED` = written and failing for the intended rea
 | 1 | K-means on the stored Carabaña dasymetric nodes reproduces the stored clusters (labels/centroids, `random_state=42`) | J1 | golden master | 1 | PASS |
 | 2 | SCHAC2 on the stored Carabaña dasymetric nodes reproduces the stored 5 nodes (population, centroid ±1 m) | J1 | golden master | 1 | PASS |
 | 3 | Population is conserved by K-means and SCHAC2 (sum in = sum out) | J3 | unit | 1 | PASS |
-| 4 | Package imports without `sys.path` manipulation (`import engine`) | J6 | unit | 3 | TODO |
-| 5 | No absolute paths in `src/` (static check) | J6 | unit | 3 | TODO |
-| 6 | Config loads from TOML/env; missing data dir fails with a clear error | J2, J6 | unit | 3 | TODO |
+| 4 | Package imports without `sys.path` manipulation (`import engine`) | J6 | unit | 3 | PASS |
+| 5 | No absolute paths in `src/` (static check) | J6 | unit | 3 | PASS |
+| 6 | Config loads from TOML/env; missing data dir fails with a clear error | J2, J6 | unit | 3 | PASS |
 | 7 | Every population model implements the base interface and outputs the Node schema (`node_id, model, nucleus, polygon, land_use, area, population`) | J3 | contract | 4 | TODO |
 | 8 | Min-max normalization maps any non-constant surface to [0,1]; constant surface handled without NaN | J4 | unit | 2 | PASS |
 | 9 | MAE and RMSE between two normalized surfaces are ≤ 1 (Carabaña regression: was 718) | J4 | unit + regression | 2 | PASS |
@@ -103,3 +103,13 @@ Status: `TODO` = not written · `RED` = written and failing for the intended rea
 - #14 `tests/unit/test_dasymetric_population.py`: RED `assert 1292 == 2169` → GREEN, 25 passed in total (8c3a100).
 - #13 not fixed: the indicator benchmark needs the 2SFCA computed on dasymetric nodes; see `docs/CHANGELOG.md` #5.
 - Findings and affected thesis results: `docs/CHANGELOG.md`.
+
+### Phase 3, stage 1 — ETL (2026-12-01)
+- Plan: `plans/stage1-etl.md` (blueprint, adversarial review applied). ADRs 0001-0004 in `docs/adr/`.
+- #4 `tests/unit/test_config.py::test_engine_imports_from_any_directory_without_pythonpath`, #5 static check
+  for absolute paths / `sys.path` in `src/engine`, #6 settings from `ENGINE_DATA_DIR` with actionable error.
+- New package `src/engine`: 10 canonical tables with pandera contracts, adapters for CAT (from the official
+  spec), PARCELA, boundaries, Censo/padrón and facilities, asset pipeline, manifest, CLI.
+- End-to-end: `uv run engine ingest --muni 28035 --muni 28004` → 15 tables in ~2 s;
+  `tests/integration/test_ingest.py` (8 tests, marker `data`).
+- #7 (common model interface) and #15 (`engine run ... --model schac2`) move to stage 2.

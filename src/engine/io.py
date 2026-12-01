@@ -16,7 +16,7 @@ import pandera.errors
 import pyarrow.parquet as pq
 
 from engine.config import Settings
-from engine.schemas import CMUN_PATTERN, TableSpec
+from engine.schemas import CMUN_PATTERN, PARTITION_KEYS, RUN_ID_PATTERN, TableSpec
 
 logger = logging.getLogger(__name__)
 
@@ -27,17 +27,36 @@ class ContractError(ValueError):
     """A table does not satisfy its contract and was not written."""
 
 
-def table_path(spec: TableSpec, settings: Settings, cmun: str | None = None) -> Path:
-    """Path of one partition of ``spec``."""
-    if spec.partitioning == "region":
-        if cmun is not None:
-            raise ValueError(f"{spec.name} is a region table; do not pass cmun")
-        return settings.silver_dir / spec.name / "region" / PART_FILE
-    if cmun is None:
-        raise ValueError(f"{spec.name} is partitioned by cmun; pass cmun")
-    if not re.fullmatch(CMUN_PATTERN, cmun):
-        raise ValueError(f"invalid cmun {cmun!r}: expected a 5-digit INE code of Madrid (28xxx)")
-    return settings.silver_dir / spec.name / f"cmun={cmun}" / PART_FILE
+def table_path(
+    spec: TableSpec, settings: Settings, cmun: str | None = None, run_id: str | None = None
+) -> Path:
+    """Path of one partition of ``spec`` (hive layout: ``run_id=…/cmun=…/part-0.parquet``)."""
+    return _partition_dir(spec, settings, cmun, run_id) / PART_FILE
+
+
+def _partition_dir(spec: TableSpec, settings: Settings, cmun: str | None, run_id: str | None) -> Path:
+    keys = PARTITION_KEYS[spec.partitioning]
+    values = {"cmun": cmun, "run_id": run_id}
+    extra = [k for k, v in values.items() if v is not None and k not in keys]
+    if extra:
+        raise ValueError(f"{spec.name} is partitioned by {keys or 'region'}; do not pass {extra}")
+    directory = settings.silver_dir / spec.name
+    if not keys:
+        return directory / "region"
+    for key in keys:
+        value = values[key]
+        if value is None:
+            raise ValueError(f"{spec.name} is partitioned by {keys}; pass {key}")
+        _check_key(key, value)
+        directory = directory / f"{key}={value}"
+    return directory
+
+
+def _check_key(key: str, value: str) -> None:
+    if key == "cmun" and not re.fullmatch(CMUN_PATTERN, value):
+        raise ValueError(f"invalid cmun {value!r}: expected a 5-digit INE code of Madrid (28xxx)")
+    if key == "run_id" and not re.fullmatch(RUN_ID_PATTERN, value):
+        raise ValueError(f"invalid run_id {value!r}: expected letters, digits, '-' or '_'")
 
 
 def validate(df: pd.DataFrame, spec: TableSpec, cmun: str | None = None) -> pd.DataFrame:
@@ -54,11 +73,16 @@ def validate(df: pd.DataFrame, spec: TableSpec, cmun: str | None = None) -> pd.D
 
 
 def write_table(
-    df: pd.DataFrame, spec: TableSpec, *, cmun: str | None = None, settings: Settings | None = None
+    df: pd.DataFrame,
+    spec: TableSpec,
+    *,
+    cmun: str | None = None,
+    run_id: str | None = None,
+    settings: Settings | None = None,
 ) -> Path:
     """Validate ``df`` and atomically replace the partition file. Returns its path."""
     settings = settings or Settings()
-    path = table_path(spec, settings, cmun)
+    path = table_path(spec, settings, cmun, run_id)
     validated = validate(df, spec, cmun)
     path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -86,13 +110,25 @@ def _write_parquet(df: pd.DataFrame, path: Path, spec: TableSpec) -> None:
     pq.write_table(table.replace_schema_metadata(metadata), path)
 
 
-def read_table(spec: TableSpec, *, cmun: str | None = None, settings: Settings | None = None) -> pd.DataFrame:
-    """Read a region table, one municipal partition, or all municipal partitions."""
+def read_table(
+    spec: TableSpec,
+    *,
+    cmun: str | None = None,
+    run_id: str | None = None,
+    settings: Settings | None = None,
+) -> pd.DataFrame:
+    """Read one partition, or every partition matching the keys given (others are wildcards)."""
     settings = settings or Settings()
-    if spec.partitioning == "region" or cmun is not None:
-        paths = [table_path(spec, settings, cmun)]
+    keys = PARTITION_KEYS[spec.partitioning]
+    values = {"cmun": cmun, "run_id": run_id}
+    if all(values[k] is not None for k in keys):
+        paths = [table_path(spec, settings, cmun, run_id)]
     else:
-        paths = sorted((settings.silver_dir / spec.name).glob(f"cmun=*/{PART_FILE}"))
+        for key in keys:
+            if values[key] is not None:
+                _check_key(key, values[key])
+        pattern = "/".join(f"{k}={values[k] if values[k] is not None else '*'}" for k in keys)
+        paths = sorted((settings.silver_dir / spec.name).glob(f"{pattern}/{PART_FILE}"))
     missing = [p for p in paths if not p.is_file()]
     if missing or not paths:
         raise FileNotFoundError(f"{spec.name}: no data at {missing or settings.silver_dir / spec.name}")
@@ -103,3 +139,18 @@ def read_table(spec: TableSpec, *, cmun: str | None = None, settings: Settings |
         return frames[0]
     combined = pd.concat(frames, ignore_index=True)
     return gpd.GeoDataFrame(combined, crs=frames[0].crs) if spec.is_spatial else combined
+
+
+def append_table(
+    df: pd.DataFrame, spec: TableSpec, *, key: list[str], settings: Settings | None = None
+) -> Path:
+    """Append rows to a small region table; rows with the same ``key`` are replaced."""
+    if spec.partitioning != "region":
+        raise ValueError(f"append_table only supports region tables, {spec.name} is {spec.partitioning}")
+    settings = settings or Settings()
+    path = table_path(spec, settings)
+    if path.is_file():
+        existing = read_table(spec, settings=settings)
+        kept = existing[~existing.set_index(key).index.isin(df.set_index(key).index)]
+        df = pd.concat([kept, df], ignore_index=True)
+    return write_table(df, spec, settings=settings)

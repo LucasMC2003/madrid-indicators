@@ -11,7 +11,7 @@ from pandera.typing import Series
 from shapely.geometry import Point
 
 from engine.config import Settings
-from engine.io import ContractError, read_table, table_path, write_table
+from engine.io import ContractError, append_table, read_table, table_path, write_table
 from engine.schemas import CMUN_PATTERN, GeoModel, TableSpec
 
 
@@ -127,3 +127,49 @@ def test_table_path_rejects_cmun_for_region_tables(settings: Settings) -> None:
 def test_table_path_rejects_malformed_cmun(settings: Settings, cmun: str) -> None:
     with pytest.raises(ValueError, match="cmun"):
         table_path(CMUN_SPEC, settings, cmun=cmun)
+
+
+# --- stage 2: run partitions and append-only tables (S0) --------------------------------------
+
+RUN_SPEC = TableSpec(name="nodes", model=Counts, partitioning="run_cmun")
+LOG_SPEC = TableSpec(name="log", model=Counts, partitioning="region")
+
+
+def test_run_partitions_are_nested_hive_directories(settings: Settings) -> None:
+    df = pd.DataFrame({"cmun": ["28035"], "value": [1]})
+
+    path = write_table(df, RUN_SPEC, cmun="28035", run_id="abc123", settings=settings)
+
+    assert path == settings.silver_dir / "nodes" / "run_id=abc123" / "cmun=28035" / "part-0.parquet"
+
+
+def test_runs_do_not_overwrite_each_other(settings: Settings) -> None:
+    write_table(
+        pd.DataFrame({"cmun": ["28035"], "value": [1]}), RUN_SPEC, cmun="28035", run_id="a", settings=settings
+    )
+    write_table(
+        pd.DataFrame({"cmun": ["28035"], "value": [2]}), RUN_SPEC, cmun="28035", run_id="b", settings=settings
+    )
+
+    assert read_table(RUN_SPEC, run_id="a", cmun="28035", settings=settings)["value"].tolist() == [1]
+    assert read_table(RUN_SPEC, run_id="b", settings=settings)["value"].tolist() == [2]
+
+
+def test_run_partitioned_table_requires_run_id(settings: Settings) -> None:
+    with pytest.raises(ValueError, match="run_id"):
+        table_path(RUN_SPEC, settings, cmun="28035")
+
+
+@pytest.mark.parametrize("run_id", ["../x", "", "a/b"])
+def test_run_id_is_validated(settings: Settings, run_id: str) -> None:
+    with pytest.raises(ValueError, match="run_id"):
+        table_path(RUN_SPEC, settings, cmun="28035", run_id=run_id)
+
+
+def test_append_table_adds_rows_and_replaces_same_key(settings: Settings) -> None:
+    append_table(pd.DataFrame({"cmun": ["28035"], "value": [1]}), LOG_SPEC, key=["cmun"], settings=settings)
+    append_table(pd.DataFrame({"cmun": ["28004"], "value": [2]}), LOG_SPEC, key=["cmun"], settings=settings)
+    append_table(pd.DataFrame({"cmun": ["28035"], "value": [3]}), LOG_SPEC, key=["cmun"], settings=settings)
+
+    result = read_table(LOG_SPEC, settings=settings).sort_values("cmun")
+    assert result["value"].tolist() == [2, 3]

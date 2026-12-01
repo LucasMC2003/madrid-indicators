@@ -19,7 +19,15 @@ CMUN_PATTERN = r"^28\d{3}$"
 REFCAT_PATTERN = r"^[0-9A-Z]{14}$"
 SECTION_PATTERN = r"^28\d{8}$"
 
-Partitioning = Literal["region", "cmun"]
+RUN_ID_PATTERN = r"^[A-Za-z0-9_-]{1,64}$"
+
+Partitioning = Literal["region", "cmun", "run", "run_cmun"]
+PARTITION_KEYS: dict[str, tuple[str, ...]] = {
+    "region": (),
+    "cmun": ("cmun",),
+    "run": ("run_id",),
+    "run_cmun": ("run_id", "cmun"),
+}
 
 
 class GeoModel(pa.DataFrameModel):
@@ -261,3 +269,140 @@ class Facilities(GeoModel):
 
 
 register(TableSpec("facilities", Facilities, "region", version=2))
+
+
+# --- Stage 2: model runs and outputs (plan stage 2 S0, ADR-0007) --------------------------------
+
+RUN_ID_FIELD = {"str_matches": r"^[0-9a-f]{12}$"}
+EVALUATION_LABELS = ["thesis", "addition"]
+ALLOCATION_METHODS = ["dwellings", "built_area", "parcel_area", "cat_point", "landuse", "no_geometry"]
+
+
+class ModelRuns(pa.DataFrameModel):
+    """Append-only registry of model and indicator runs."""
+
+    run_id: Series[str] = pa.Field(unique=True, **RUN_ID_FIELD)
+    model: Series[str] = pa.Field(str_length={"min_value": 1})
+    params_json: Series[str]
+    seed: Series[pd.Int64Dtype] = pa.Field(nullable=True)
+    code_version: Series[str]
+    inputs_manifest: Series[str]
+    created: Series[str]
+
+    class Config:
+        strict = "filter"
+        coerce = True
+
+
+class PopulationNodes(GeoModel):
+    """Thesis Node (§4.2): nucleus point, population and attributes of one model node."""
+
+    run_id: Series[str] = pa.Field(**RUN_ID_FIELD)
+    node_id: Series[str] = pa.Field(unique=True, str_length={"min_value": 1})
+    cmun: Series[str] = pa.Field(str_matches=CMUN_PATTERN)
+    section_id: Series[str] = pa.Field(nullable=True, str_matches=SECTION_PATTERN)
+    land_use: Series[str] = pa.Field(nullable=True)
+    population: Series[int] = pa.Field(ge=0)
+    area_m2: Series[float] = pa.Field(nullable=True, ge=0)
+
+    @pa.dataframe_check(error="population nodes must be Point geometries")
+    @classmethod
+    def points_only(cls, df: pd.DataFrame) -> bool:
+        return bool((df.geometry.geom_type == "Point").all())
+
+
+class NodeRegions(GeoModel):
+    """Delimiting polygon of aggregated model nodes (parcel-level models reference ``parcels``)."""
+
+    run_id: Series[str] = pa.Field(**RUN_ID_FIELD)
+    node_id: Series[str] = pa.Field(unique=True)
+    cmun: Series[str] = pa.Field(str_matches=CMUN_PATTERN)
+
+    @pa.dataframe_check(error="node regions must be polygonal")
+    @classmethod
+    def polygons_only(cls, df: pd.DataFrame) -> bool:
+        return bool(df.geometry.geom_type.isin(["Polygon", "MultiPolygon"]).all())
+
+
+class NodeMembership(pa.DataFrameModel):
+    """Which aggregated node each fine (dasymetric) node belongs to."""
+
+    run_id: Series[str] = pa.Field(**RUN_ID_FIELD)
+    fine_run_id: Series[str] = pa.Field(**RUN_ID_FIELD)
+    fine_node_id: Series[str] = pa.Field(unique=True)
+    node_id: Series[str]
+    cmun: Series[str] = pa.Field(str_matches=CMUN_PATTERN)
+
+    class Config:
+        strict = "filter"
+        coerce = True
+
+
+class AllocationReport(pa.DataFrameModel):
+    """Census population per section: how much each dasymetric run allocated and how."""
+
+    run_id: Series[str] = pa.Field(**RUN_ID_FIELD)
+    cmun: Series[str] = pa.Field(str_matches=CMUN_PATTERN)
+    section_id: Series[str] = pa.Field(str_matches=SECTION_PATTERN)
+    census_population: Series[int] = pa.Field(ge=0)
+    allocated: Series[int] = pa.Field(ge=0)
+    unallocated: Series[int] = pa.Field(ge=0)
+    method: Series[str] = pa.Field(isin=ALLOCATION_METHODS)
+
+    @pa.dataframe_check(error="allocated + unallocated must equal census_population")
+    @classmethod
+    def balanced(cls, df: pd.DataFrame) -> bool:
+        return bool((df["allocated"] + df["unallocated"] == df["census_population"]).all())
+
+    @pa.dataframe_check(error="(run_id, section_id) must be unique")
+    @classmethod
+    def unique_key(cls, df: pd.DataFrame) -> bool:
+        return not df.duplicated(["run_id", "section_id"]).any()
+
+    class Config:
+        strict = "filter"
+        coerce = True
+
+
+class Accessibility(pa.DataFrameModel):
+    """Accessibility score per node; parameters live in ``model_runs``."""
+
+    run_id: Series[str] = pa.Field(**RUN_ID_FIELD)
+    node_id: Series[str]
+    cmun: Series[str] = pa.Field(str_matches=CMUN_PATTERN)
+    indicator: Series[str] = pa.Field(isin=["2sfca", "e2sfca"])
+    score: Series[float] = pa.Field(ge=0)
+
+    @pa.dataframe_check(error="(run_id, node_id, indicator) must be unique")
+    @classmethod
+    def unique_key(cls, df: pd.DataFrame) -> bool:
+        return not df.duplicated(["run_id", "node_id", "indicator"]).any()
+
+    class Config:
+        strict = "filter"
+        coerce = True
+
+
+class EvaluationResults(pa.DataFrameModel):
+    """Metrics of one evaluation run (thesis benchmarks or labelled additions)."""
+
+    run_id: Series[str] = pa.Field(**RUN_ID_FIELD)
+    evaluation: Series[str]
+    cmun: Series[str] = pa.Field(str_matches=CMUN_PATTERN)
+    model_run_id: Series[str] = pa.Field(**RUN_ID_FIELD)
+    metric: Series[str]
+    value: Series[float] = pa.Field(nullable=True)
+    label: Series[str] = pa.Field(isin=EVALUATION_LABELS)
+
+    class Config:
+        strict = "filter"
+        coerce = True
+
+
+register(TableSpec("model_runs", ModelRuns, "region"))
+register(TableSpec("population_nodes", PopulationNodes, "run_cmun"))
+register(TableSpec("node_regions", NodeRegions, "run_cmun"))
+register(TableSpec("node_membership", NodeMembership, "run_cmun"))
+register(TableSpec("allocation_report", AllocationReport, "run_cmun"))
+register(TableSpec("accessibility", Accessibility, "run_cmun"))
+register(TableSpec("evaluation_results", EvaluationResults, "run"))

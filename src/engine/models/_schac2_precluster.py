@@ -5,7 +5,8 @@ node becomes a 100 m square *cell* centred on its nucleus (the legacy assumption
 decreasing priority and greedily absorb contiguous same-land-use cells until the population threshold.
 
 Neighbour sets are plain ``set[int]`` built by ascending insertion, exactly like the legacy, because
-the greedy growth breaks priority ties by set iteration order.
+the greedy growth breaks priority ties by set iteration order. After growth, pre-cluster neighbours
+are the cell graph contracted onto pre-cluster ids (the legacy kept ids of absorbed cells).
 """
 
 import math
@@ -13,6 +14,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 import numpy as np
+import shapely
+from shapely import STRtree
 from shapely.geometry import box
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
@@ -82,18 +85,33 @@ def initial_cells(
 
 
 def cell_graph(cells: list[Cluster], max_distance: float, contiguity: bool) -> dict[int, set[int]]:
-    """Legacy O(n²) neighbourhood: centres within ``max_distance`` and, if required, touching cells."""
+    """Neighbourhood via ``shapely.STRtree``: centres within ``max_distance`` and, if required,
+    intersecting cells. Same graph as the legacy O(n²) loop; each set is filled in ascending order."""
     graph: dict[int, set[int]] = {c.node_id: set() for c in cells}
-    xy = np.array([c.centroid for c in cells], dtype=float).reshape(-1, 2)
-    for a, cell_a in enumerate(cells):
-        distances = np.sqrt((xy[a, 0] - xy[a + 1 :, 0]) ** 2 + (xy[a, 1] - xy[a + 1 :, 1]) ** 2)
-        for offset in np.flatnonzero(distances <= max_distance):
-            cell_b = cells[a + 1 + int(offset)]
-            if contiguity and not cell_a.geometry.intersects(cell_b.geometry):
-                continue
-            graph[cell_a.node_id].add(cell_b.node_id)
-            graph[cell_b.node_id].add(cell_a.node_id)
+    if not cells:
+        return graph
+    xy = np.array([c.centroid for c in cells], dtype=float)
+    if contiguity:
+        squares = np.array([c.geometry for c in cells])
+        left, right = STRtree(squares).query(squares, predicate="intersects")
+    else:
+        points = shapely.points(xy)
+        left, right = STRtree(points).query(points, predicate="dwithin", distance=max_distance)
+    distances = np.sqrt((xy[left, 0] - xy[right, 0]) ** 2 + (xy[left, 1] - xy[right, 1]) ** 2)
+    keep = (left != right) & (distances <= max_distance)
+    for a, b in sorted(zip(left[keep].tolist(), right[keep].tolist(), strict=True)):
+        graph[cells[a].node_id].add(cells[b].node_id)
     return graph
+
+
+def contract_graph(graph: dict[int, set[int]], clusters: list[Cluster]) -> list[Cluster]:
+    """Clusters whose neighbours are the ids of the clusters owning a neighbouring cell."""
+    owner = {cell: c.node_id for c in clusters for cell in c.cells}
+    result = []
+    for cluster in clusters:
+        neighbours = {owner[n] for cell in cluster.cells for n in graph[cell]} - {cluster.node_id}
+        result.append(replace(cluster, neighbors=neighbours))
+    return result
 
 
 def precluster(cells: list[Cluster], config: PreclusterConfig) -> list[Cluster]:
@@ -109,7 +127,7 @@ def precluster(cells: list[Cluster], config: PreclusterConfig) -> list[Cluster]:
         members = _grow(seed, by_id, merged, threshold, config.same_landuse_only)
         merged.add(seed.node_id)
         result.append(merge_preclusters([by_id[i] for i in members]))
-    return result
+    return contract_graph(graph, result)
 
 
 def _grow(
@@ -158,9 +176,6 @@ def merge_preclusters(nodes: list[Cluster]) -> Cluster:
     for n in nodes:
         counts[n.land_use] = counts.get(n.land_use, 0) + 1
     ids = {n.node_id for n in nodes}
-    neighbors: set[int] = set()
-    for n in nodes:
-        neighbors.update(n.neighbors - ids)  # legacy: ids of absorbed cells stay (dangling)
     density = total / area if area > 0 else 0.0
     return Cluster(
         node_id=min(ids),
@@ -170,7 +185,7 @@ def merge_preclusters(nodes: list[Cluster]) -> Cluster:
         area_km2=area,
         land_use=max(counts, key=counts.__getitem__),
         cells=tuple(c for n in nodes for c in n.cells),
-        neighbors=neighbors,
+        neighbors=set(),  # set by contract_graph with consistent cluster ids
         priority=total * PRIORITY_POPULATION_WEIGHT + density * PRIORITY_DENSITY_WEIGHT,
     )
 

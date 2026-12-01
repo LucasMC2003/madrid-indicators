@@ -66,3 +66,19 @@ def test_schac2_engine_reproduces_legacy_cluster_sizes(carabana_inputs, schac2_o
 def test_schac2_engine_conserves_population(carabana_inputs, schac2_output) -> None:
     nodes = finalize_nodes(carabana_inputs, schac2_output, run_id="r0")
     assert int(nodes["population"].sum()) == 1615
+
+
+# Latest versioned expectation after the post-port fixes (legacy expectations stay frozen).
+CURRENT_EXPECTED = FIXTURES / "expected_v1_strtree_nodes.csv"
+
+
+def test_schac2_engine_matches_current_expected(schac2_output: ModelOutput) -> None:
+    expected = pd.read_csv(CURRENT_EXPECTED, dtype={"section_id": str})
+    nodes = schac2_output.nodes
+    assert list(nodes["node_id"]) == list(expected["node_id"])
+    assert list(nodes["population"]) == list(expected["population"])
+    assert list(nodes["land_use"]) == list(expected["land_use"])
+    assert list(nodes["section_id"]) == list(expected["section_id"])
+    np.testing.assert_allclose(nodes.geometry.x, expected["x"], rtol=RTOL)
+    np.testing.assert_allclose(nodes.geometry.y, expected["y"], rtol=RTOL)
+    np.testing.assert_allclose(nodes["area_m2"], expected["area_m2"], rtol=RTOL)

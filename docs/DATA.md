@@ -100,7 +100,7 @@ attribution: check each publisher's current terms before redistributing any file
   dwellings (171 parcels), El Álamo: 75 of 4,216. All but 3 have CAT coordinates (rec. 11 X/Y).
   Stage 2 options: download the rustic cartography (`28_RA_...`) or use the CAT point as fallback.
 
-## Hospital capacity — candidate sources (researched 2026-12-01, nothing downloaded yet)
+## Hospital capacity — sources (researched and downloaded 2026-12-01)
 | Source | What it adds | Join to Nomecalles hospitals | Licence |
 |---|---|---|---|
 | Comunidad de Madrid, *Centros, servicios y establecimientos sanitarios* (datos.comunidad.madrid, CSV/CKAN, daily) | hospital type (`centro_tipo`), public/private (`dependecia_funcional`), services offered (→ specialty count), coordinates | exact: `CODIGO` = `centro_nro_registro` (e.g. CH0086); spatial for the 5 without code | CC BY 4.0 |
@@ -110,3 +110,23 @@ attribution: check each publisher's current terms before redistributing any file
 
 Not usable per hospital: SIAE (microdata anonymised), Instituto de Estadística datasets (aggregates).
 Gaps: no open per-hospital ICU beds, operating rooms or physicians; CNH omits hospitals with ≤ 10 beds.
+
+### Downloaded (2026-12-01) to `raw/hospital_capacity/`
+| File | Source URL | Size | sha256 |
+|---|---|---|---|
+| `cnh_2025/CNH_2025.xlsx` | sanidad.gob.es/estadEstudios/estadisticas/sisInfSanSNS/ofertaRecursos/hospitales/docs/CNH_2025.xlsx | 493,631 B | `052e3baa…cd1d146` |
+| `cm_centros_sanitarios/centros_servicios_establecimientos_sanitarios_2026-12-01.csv` | datos.comunidad.madrid, dataset `centros_servicios_establecimientos_sanitarios` (CC BY) | 7,938,385 B | `2ad64c06…7b564c54b1` |
+
+First inspection:
+- Regional registry: 46,285 rows (centre × service), UTF-8 with BOM, `;`. 94 hospitals (`CH…`): 60 general,
+  10 mental health, 9 other inpatient, 8 medium/long stay, 7 specialised; 38 public (CC.AA. health service),
+  42 private for-profit, 11 private non-profit (Church), 3 mutual insurers. 7-90 services per hospital.
+  Contains an entity `NIF` column: never copied to silver.
+- CNH 2025 sheet `DIRECTORIO DE HOSPITALES`: 91 hospitals in Madrid, 20,664 beds; name, address, postcode,
+  6-digit INE municipality (with check digit), beds, class C11-C190, functional dependency, complex membership.
+  Sheet `ESTRUCTURA FUNCIONAL`: SNS agreement (concierto) and high-tech equipment counts.
+- Name matching Nomecalles → CNH within the same municipality (token Jaccard): 70 of 92 ≥ 0.5, 10 between 0.25
+  and 0.5, 12 below (e.g. Rey Juan Carlos, Quirón Madrid, Isabel Zendal) → expect ~20 manual reviews.
+- **Curated thesis beds differ from CNH 2025**: Fuenlabrada 611 vs 413, Severo Ochoa 436 vs 386,
+  Fundación Alcorcón 439 vs 401, Quirónsalud Sur 236 vs 81, José Germain 134 vs 134. Source of the curated
+  figures unknown; to be decided by the author before stage 2 (affects thesis Table 6.2 / Fig. 6.11).

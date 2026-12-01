@@ -149,7 +149,7 @@ def _wcss(data: Array, centroids: Array, labels: Array, weights: Array | None = 
 
 
 def _lloyd(data: Array, initial: Array, weights: Array | None, params: KMeansParams) -> _Fit:
-    """Lloyd's algorithm stopping when the update just applied moved no centroid by more than the tolerance."""
+    """Lloyd's algorithm; stops when the update just applied moves no centroid beyond the tolerance."""
     centroids, converged, iteration = initial.copy(), False, 0
     for iteration in range(params.max_iterations):  # noqa: B007
         labels = _distances(data, centroids).argmin(axis=1)

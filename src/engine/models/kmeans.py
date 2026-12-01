@@ -127,10 +127,10 @@ def _kmeans_plus_plus(data: Array, k: int, rng: np.random.Generator) -> Array:
 # --- Lloyd iterations --------------------------------------------------------------------------
 
 
-def _update_centroids(data: Array, labels: Array, k: int, weights: Array | None) -> Array:
-    """Population-weighted mean of each cluster; an empty cluster collapses to the origin."""
-    updated = np.zeros((k, data.shape[1]))
-    for cluster in range(k):
+def _update_centroids(data: Array, labels: Array, previous: Array, weights: Array | None) -> Array:
+    """Population-weighted mean of each cluster; an empty cluster keeps its previous centroid."""
+    updated = previous.copy()
+    for cluster in range(len(previous)):
         mask = labels == cluster
         if not mask.any():
             logger.warning("empty cluster %d", cluster)
@@ -150,11 +150,12 @@ def _wcss(data: Array, centroids: Array, labels: Array, weights: Array | None = 
 
 def _lloyd(data: Array, initial: Array, weights: Array | None, params: KMeansParams) -> _Fit:
     """Lloyd's algorithm with the legacy stopping rule (two-step centroid movement)."""
-    k = len(initial)
     centroids, previous, converged, iteration = initial.copy(), None, False, 0
     for iteration in range(params.max_iterations):  # noqa: B007
         labels = _distances(data, centroids).argmin(axis=1)
-        updated = _update_centroids(data, labels, k, weights if params.use_population_weights else None)
+        updated = _update_centroids(
+            data, labels, centroids, weights if params.use_population_weights else None
+        )
         if previous is not None and np.linalg.norm(updated - previous, axis=1).max() < params.tolerance:
             converged = True
             break

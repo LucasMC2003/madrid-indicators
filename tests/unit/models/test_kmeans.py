@@ -72,7 +72,18 @@ def test_wcss_is_weighted_by_population_like_the_centroid_update() -> None:
     data = np.array([[0.0, 0.0], [10.0, 0.0]])
     weights = np.array([1.0, 9.0])
     labels = np.array([0, 0])
-    centroid = _update_centroids(data, labels, 1, weights)
+    centroid = _update_centroids(data, labels, np.zeros((1, 2)), weights)
 
     assert centroid[0, 0] == pytest.approx(9.0)
     assert _wcss(data, centroid, labels, weights) == pytest.approx(1 * 81 + 9 * 1)
+
+
+def test_empty_cluster_keeps_its_previous_centroid() -> None:
+    from engine.models.kmeans import _update_centroids
+
+    data = np.array([[0.0, 0.0], [2.0, 0.0]])
+    previous = np.array([[1.0, 0.0], [50.0, 50.0]])
+
+    updated = _update_centroids(data, np.array([0, 0]), previous, np.array([1.0, 1.0]))
+
+    assert updated[1].tolist() == [50.0, 50.0]

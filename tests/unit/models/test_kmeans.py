@@ -1,6 +1,7 @@
 """Unit tests of the K-means model (stage 2 S2)."""
 
 import numpy as np
+import pytest
 
 from engine.models.kmeans import KMeansModel, KMeansParams
 
@@ -63,3 +64,15 @@ def test_every_node_belongs_to_the_nearest_nucleus_in_metres(synthetic_inputs) -
     nearest = np.linalg.norm(points[:, None] - nuclei[None], axis=2).argmin(axis=1)
     assigned = out.membership["node_id"].map(dict(zip(out.nodes["node_id"], range(len(nuclei)), strict=True)))
     assert (nearest == assigned.to_numpy()).all()
+
+
+def test_wcss_is_weighted_by_population_like_the_centroid_update() -> None:
+    from engine.models.kmeans import _update_centroids, _wcss
+
+    data = np.array([[0.0, 0.0], [10.0, 0.0]])
+    weights = np.array([1.0, 9.0])
+    labels = np.array([0, 0])
+    centroid = _update_centroids(data, labels, 1, weights)
+
+    assert centroid[0, 0] == pytest.approx(9.0)
+    assert _wcss(data, centroid, labels, weights) == pytest.approx(1 * 81 + 9 * 1)

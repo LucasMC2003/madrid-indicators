@@ -142,9 +142,10 @@ def _update_centroids(data: Array, labels: Array, k: int, weights: Array | None)
     return updated
 
 
-def _wcss(data: Array, centroids: Array, labels: Array) -> float:
-    """Within-cluster sum of squared distances."""
-    return float(((data - centroids[labels]) ** 2).sum())
+def _wcss(data: Array, centroids: Array, labels: Array, weights: Array | None = None) -> float:
+    """Within-cluster sum of squared distances, population-weighted when ``weights`` is given."""
+    squared = ((data - centroids[labels]) ** 2).sum(axis=1)
+    return float(squared.sum() if weights is None else (squared * weights).sum())
 
 
 def _lloyd(data: Array, initial: Array, weights: Array | None, params: KMeansParams) -> _Fit:
@@ -159,7 +160,8 @@ def _lloyd(data: Array, initial: Array, weights: Array | None, params: KMeansPar
             break
         previous, centroids = centroids.copy(), updated
     labels = _distances(data, centroids).argmin(axis=1)
-    return _Fit(centroids, labels, _wcss(data, centroids, labels), iteration + 1, converged)
+    fit_weights = weights if params.use_population_weights else None
+    return _Fit(centroids, labels, _wcss(data, centroids, labels, fit_weights), iteration + 1, converged)
 
 
 # --- k selection -------------------------------------------------------------------------------

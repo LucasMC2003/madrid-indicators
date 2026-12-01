@@ -69,7 +69,7 @@ def test_schac2_engine_conserves_population(carabana_inputs, schac2_output) -> N
 
 
 # Latest versioned expectation after the post-port fixes (legacy expectations stay frozen).
-CURRENT_EXPECTED = FIXTURES / "expected_v1_strtree_nodes.csv"
+CURRENT_EXPECTED = FIXTURES / "expected_v2_density_norm_nodes.csv"
 
 
 def test_schac2_engine_matches_current_expected(schac2_output: ModelOutput) -> None:

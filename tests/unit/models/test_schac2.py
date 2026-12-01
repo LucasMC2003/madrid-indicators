@@ -44,3 +44,20 @@ def test_precluster_neighbours_reference_existing_preclusters(carabana_inputs) -
         assert cluster.neighbors <= ids - {cluster.node_id}
         for other in cluster.neighbors:
             assert cluster.node_id in next(c for c in clusters if c.node_id == other).neighbors
+
+
+def test_priority_score_normalizes_population_and_density() -> None:
+    from engine.models._schac2_precluster import priority_scores
+
+    population = np.array([1.0, 5.0, 10.0])
+    area_km2 = np.array([0.01, 0.01, 0.1])  # densities 100, 500, 100 people/km²
+    scores = priority_scores(population, area_km2)
+    expected = 0.7 * np.array([0.0, 4 / 9, 1.0]) + 0.3 * np.array([0.0, 1.0, 0.0])
+    np.testing.assert_allclose(scores, expected)
+    assert scores.min() >= 0 and scores.max() <= 1
+
+
+def test_priority_score_of_identical_cells_is_zero() -> None:
+    from engine.models._schac2_precluster import priority_scores
+
+    np.testing.assert_array_equal(priority_scores(np.array([3.0, 3.0]), np.array([0.01, 0.01])), [0, 0])

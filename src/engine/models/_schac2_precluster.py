@@ -57,10 +57,21 @@ def cell_square(x: float, y: float) -> BaseGeometry:
     return box(x - half, y - half, x + half, y + half)
 
 
-def priority_scores(population: np.ndarray, area_km2: float) -> np.ndarray:
-    """Legacy priority ``0.7·P + 0.3·density`` with density in people/km² (not normalized)."""
-    density = population / area_km2 if area_km2 > 0 else np.zeros(len(population))
-    return population * PRIORITY_POPULATION_WEIGHT + density * PRIORITY_DENSITY_WEIGHT
+def _min_max(values: np.ndarray) -> np.ndarray:
+    """Values rescaled to [0, 1]; all zeros when they are all equal."""
+    span = float(values.max() - values.min()) if len(values) else 0.0
+    return (values - values.min()) / span if span > 0 else np.zeros(len(values))
+
+
+def priority_scores(population: np.ndarray, area_km2: np.ndarray | float) -> np.ndarray:
+    """Thesis priority ``0.7·P_norm + 0.3·Density_norm`` with both min-max normalized to [0, 1].
+
+    The legacy mixed raw population with density in people/km² (density dominated).
+    """
+    population = np.asarray(population, dtype=float)
+    area = np.broadcast_to(np.asarray(area_km2, dtype=float), population.shape)
+    density = np.divide(population, area, out=np.zeros_like(population), where=area > 0)
+    return PRIORITY_POPULATION_WEIGHT * _min_max(population) + PRIORITY_DENSITY_WEIGHT * _min_max(density)
 
 
 def initial_cells(
@@ -176,7 +187,6 @@ def merge_preclusters(nodes: list[Cluster]) -> Cluster:
     for n in nodes:
         counts[n.land_use] = counts.get(n.land_use, 0) + 1
     ids = {n.node_id for n in nodes}
-    density = total / area if area > 0 else 0.0
     return Cluster(
         node_id=min(ids),
         centroid=(x, y),
@@ -186,7 +196,7 @@ def merge_preclusters(nodes: list[Cluster]) -> Cluster:
         land_use=max(counts, key=counts.__getitem__),
         cells=tuple(c for n in nodes for c in n.cells),
         neighbors=set(),  # set by contract_graph with consistent cluster ids
-        priority=total * PRIORITY_POPULATION_WEIGHT + density * PRIORITY_DENSITY_WEIGHT,
+        priority=0.0,  # only cell priorities order phase 1
     )
 
 

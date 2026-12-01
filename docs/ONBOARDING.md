@@ -21,7 +21,7 @@ accessibility indicator (standard and enhanced 2SFCA), plus a functional evaluat
 | Tests / lint | pytest, ruff (declared, **not used yet**) | 9.2 / 0.17 |
 | VCS / CI | **none** (no `.git`, no CI) | — |
 
-`requirements.txt` and `requirements-py39-funcionaba.txt` are stale; `pyproject.toml` is the live manifest.
+`pyproject.toml` + `uv.lock` are the only manifest (stale `requirements*.txt` removed on 2026-12-01; see git history).
 
 ## Architecture
 Three modules (thesis §3.4.1), communicating through **files on disk**, not through an API:

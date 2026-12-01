@@ -1,8 +1,8 @@
 # ADR-0004: Rewrite the Catastro CAT parser from the official spec
 
 **Date**: 2026-12-01
-**Status**: proposed
-**Deciders**: Claude (pending author review)
+**Status**: accepted
+**Deciders**: Claude; accepted by the author on 2026-12-01
 
 ## Context
 The legacy parser reads wrong fixed-width offsets: the cadastral reference of record 11 comes out as

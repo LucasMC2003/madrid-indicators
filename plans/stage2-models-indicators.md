@@ -170,6 +170,28 @@ S0 ─┬─> S1a ─> S1b ─────────────────�
 - **Review gates:** this plan (architect, done); lead reviews each branch diff and every fixture change
   before merging; `ecc:python-reviewer` on all of stage 2 in S10.
 
+## Sub-agent brief (common to S2-S7, written in S0)
+- Work only in your worktree `/Users/<user>/Proyectos/TFG/wt-<step>` on branch `stage2/<step>`. Never
+  touch the main checkout `Engine/`, never push, never merge.
+- Read first: `CLAUDE.md`, this plan (your step + "Legacy facts" + "Contracts"), `src/engine/models/base.py`,
+  `src/engine/spatial.py`, the stub you implement (if any), `tests/conftest.py`, and the legacy files listed
+  in your step. ADRs 0005-0008 are accepted.
+- Allowed files: your step's modules under `src/engine/…`, their tests under `tests/unit/<area>/` and
+  `tests/integration/` (only the files named in your step), your own `configs/models/<model>.toml`, and new
+  fixtures under `tests/fixtures/<your-step>/` or versioned `expected_v<n>_<fix>.*` next to the frozen
+  `expected_legacy.*`. Forbidden: `schemas.py`, `pipeline.py`, `io.py`, `models/base.py`, `spatial.py`,
+  `pyproject.toml`, `uv.lock`, `tests/conftest.py`, `legacy/`, other steps' files, `expected_legacy.*`.
+  If you need a shared change, stop and report it instead.
+- TDD: write the test, run it and see it fail for the intended reason (RED), implement (GREEN), commit.
+  Commit messages: Conventional Commits with the RED and GREEN evidence in the body. One fix per commit.
+- Verify before every commit: `OMP_NUM_THREADS=1 uv run pytest -q` and `uv run ruff check .` (no pipes, or
+  `set -o pipefail`), then `uv run ruff format <your files>`. Coverage of your module ≥ 80 %
+  (`uv run pytest --cov=engine.<module> --cov-report=term-missing <your tests>`). Add a determinism test.
+- Style: functions < 50 lines, type hints, Google docstrings, `logging` not `print`, no globals/global RNG
+  (`np.random.default_rng(seed)`), English in code. Python 3.12, pandas 3 (str dtype, copy-on-write).
+- Final report (< 400 words): commits (hash + subject), RED/GREEN evidence per commit, coverage, numbers
+  that changed vs `expected_legacy` with the delta summary, deviations from the plan, open questions.
+
 ## Out of scope
 Recomputing/publishing thesis tables (next phase); r5py travel times; stage 3 web (note: publish at
 section or 100 m grid level for statistical confidentiality; check Catastro/INE/CNH licences before any

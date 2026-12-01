@@ -22,6 +22,25 @@ class NormalizationResult:
     processing_time: float
 
 
+def proximity_to_accessibility(proximity_surface: np.ndarray) -> np.ndarray:
+    """Build the objective surface F* = 1 - F'_ground_truth (thesis §4.3.5, phase 3).
+
+    The proximity indicator is a mean distance in metres: low where services are
+    close. It must be min-max normalized *before* inversion so that F* lies in
+    [0, 1] and is comparable with normalized population surfaces.
+
+    Args:
+        proximity_surface: Interpolated k-NN mean distance surface, in metres.
+
+    Returns:
+        Accessibility surface in [0, 1], 1 where services are closest.
+    """
+    normalized = SurfaceNormalizer().normalize_surface(
+        proximity_surface, method="minmax", preserve_zeros=False
+    ).normalized_surface
+    return 1.0 - normalized
+
+
 class SurfaceNormalizer:
     """
     Normalizes surfaces using Min-Max scaling for pattern comparison.

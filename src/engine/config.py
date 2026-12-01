@@ -7,7 +7,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Engine/src/engine/config.py -> Engine/.. is the project folder that holds data/
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
-TARGET_CRS = "EPSG:25830"
+TARGET_EPSG = 25830
+TARGET_CRS = f"EPSG:{TARGET_EPSG}"
 
 
 class DataDirError(FileNotFoundError):

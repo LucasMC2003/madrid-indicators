@@ -95,3 +95,7 @@ attribution: check each publisher's current terms before redistributing any file
   Name matching was unreliable: "José Germain" has two points (CH0060, CH2669; beds assigned to CH0060,
   marked REVIEW) and "Quirónsalud Madrid" is "HOSPITAL QUIRONSALUD SUR" (CH0084) in the layer.
   The other 87 hospitals have no capacity yet (listed in the manifest).
+- Dwellings without polygon: CAT urban records of *diseminados* (rustic-style refcats such as
+  `001200100VK85E`, `28004A00900006`) have no geometry in the urban cartography. Carabaña: 225 of 1,741
+  dwellings (171 parcels), El Álamo: 75 of 4,216. All but 3 have CAT coordinates (rec. 11 X/Y).
+  Stage 2 options: download the rustic cartography (`28_RA_...`) or use the CAT point as fallback.

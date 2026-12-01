@@ -1,7 +1,6 @@
 """Pipeline registry, cross-table checks and manifest (plan S5a), on a miniature raw tree."""
 
 import json
-import shutil
 from pathlib import Path
 
 import pytest
@@ -12,41 +11,10 @@ from engine.io import read_table
 from engine.pipeline import ASSETS, run_ingest
 from engine.schemas import get_spec
 
-FIXTURES = Path(__file__).parents[1] / "fixtures" / "raw"
-REFERENCE = Path(__file__).parents[2] / "reference"
-
 
 @pytest.fixture
-def settings(tmp_path: Path) -> Settings:
-    """A data dir whose raw/ mirrors the real layout, filled with the test fixtures."""
-    settings = Settings(data_dir=tmp_path / "data", reference_dir=REFERENCE)
-    layout, raw = settings.sources, tmp_path / "data" / "raw"
-
-    cat_dir = raw / layout.cat_urban
-    cat_dir.mkdir(parents=True)
-    shutil.copy(FIXTURES / "28035U_sample.CAT", cat_dir / "28035U_17012025.CAT")
-    (raw / layout.cat_rustic).mkdir()
-    shutil.copytree(FIXTURES / "shp", raw / layout.parcels_shp)
-    for target, source in [
-        (layout.municipalities, "boundaries/muni2024"),
-        (layout.census_sections, "boundaries/secc2024"),
-        (layout.hospitals, "facilities/hospital"),
-        (layout.health_centres, "facilities/centrosalud"),
-        (layout.pharmacies, "facilities/farmacias"),
-        (layout.public_schools, "facilities/educapu"),
-        (layout.private_schools, "facilities/educapr"),
-    ]:
-        _copy_shapefile(FIXTURES / source, raw / target)
-    shutil.copy(FIXTURES / "censo_2021_sample.csv", raw / layout.censo)
-    (raw / layout.padron).parent.mkdir(parents=True)
-    shutil.copy(FIXTURES / "padron_sample.csv", raw / layout.padron)
-    return settings
-
-
-def _copy_shapefile(stem: Path, target: Path) -> None:
-    target.parent.mkdir(parents=True, exist_ok=True)
-    for part in stem.parent.glob(stem.name + ".*"):
-        shutil.copy(part, target.with_suffix(part.suffix))
+def settings(mini_settings: Settings) -> Settings:
+    return mini_settings
 
 
 def test_assets_are_declared_in_dependency_order() -> None:

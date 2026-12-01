@@ -1,0 +1,93 @@
+facility_id,name,ccn,cnh_name,cnh_beds_2025,method,name_score,note
+hospital:280724,HOSPITAL CENTRO SANITARIO DE VIDA Y ESPERANZA,1328019438,Hospital Central de La Defensa Gómez Ulla,475,address,0.0,same address as CNH 'Hospital Central de La Defensa Gómez Ulla'
+hospital:28079:clinica-san-vicente,CLÍNICA SAN VICENTE,,,,none,0.33,not in CNH 2025 (closed or <= 10 beds)
+hospital:28079:hospital-de-emergencias-enfermera-isabel-zendal,HOSPITAL DE EMERGENCIAS ENFERMERA ISABEL ZENDAL,1328023076,Servicio Madrileño de Salud,102,address,0.0,same address as CNH 'Servicio Madrileño de Salud'
+hospital:28079:hospital-fraternidad-muprespa-habana,HOSPITAL FRATERNIDAD-MUPRESPA HABANA,1328021504,"Fraternidad Muprespa, Mutua Colaboradora Con La Seguridad Social Nº 275",50,address,0.2,"same address as CNH 'Fraternidad Muprespa, Mutua Colaboradora Con La Seguridad Social Nº 275'"
+hospital:28123:hospital-universitario-rivas,HOSPITAL UNIVERSITARIO RIVAS,1328026468,"HM Hospitales 1.989, S.A.",51,address,0.0,"same address as CNH 'HM Hospitales 1.989, S.A.'"
+hospital:28148:hospital-quironsalud-valle-del-henares,HOSPITAL QUIRONSALUD VALLE DEL HENARES,1328023818,Hospital Quirón Salud Valle del Henares,79,address,0.4,same address as CNH 'Hospital Quirón Salud Valle del Henares'
+hospital:CH0001,FREMAP HOSPITAL Y CENTRO DE REHABILITACIÓN DE MAJADAHONDA,1328000001,Fremap Hospital Majadahonda,116,name,0.67,"REVIEW: name match 'Fremap Hospital Majadahonda', address differs"
+hospital:CH0004,CENTRO SAN JUAN DE DIOS,1328000004,Centro San Juan de Dios Ciempozuelos,434,address,0.75,same address as CNH 'Centro San Juan de Dios Ciempozuelos'
+hospital:CH0006,FUENSANTA S.L. (CLINICA FUENSANTA),1328000006,Hospital Fuensanta,20,address,1.0,same address as CNH 'Hospital Fuensanta'
+hospital:CH0008,"CLINICA LA LUZ, S.L.",1328000007,"Clínica La Luz, S.L.",152,name,1.0,"REVIEW: name match 'Clínica La Luz, S.L.', address differs"
+hospital:CH0009,HOSPITAL LA ZARZUELA,1328000008,Hospital Universitario La Zarzuela,116,address,1.0,same address as CNH 'Hospital Universitario La Zarzuela'
+hospital:CH0011,HOSPITAL UNIVERSITARIO FUNDACIÓN JIMENEZ DIAZ,1328000009,Hospital Universitario Fundacion Jimenez Diaz,651,address,1.0,same address as CNH 'Hospital Universitario Fundacion Jimenez Diaz'
+hospital:CH0012,HOSPITAL VITHAS NUESTRA SEŃORA DE AMÉRICA,1328000010,Hospital Nuestra Señora de América,100,address,0.75,same address as CNH 'Hospital Nuestra Señora de América'
+hospital:CH0013,HOSPITAL UNIVERSITARIO HM NUEVO BELÉN,1328000011,Hospital HM Nuevo Belen,60,address,1.0,same address as CNH 'Hospital HM Nuevo Belen'
+hospital:CH0017,HOSPITAL RUBER JUAN BRAVO 49,1328000013,Hospital Ruber Juan Bravo,146,address,0.75,same address as CNH 'Hospital Ruber Juan Bravo'
+hospital:CH0018,HOSPITAL RUBER JUAN BRAVO 39,1328000014,Hospital San Camilo,81,address,0.0,same address as CNH 'Hospital San Camilo'
+hospital:CH0019,CLINICA SANTA ELENA,1328000015,"Hospital Viamed Santa Elena, S.L",70,name,0.67,"REVIEW: name match 'Hospital Viamed Santa Elena, S.L', address differs"
+hospital:CH0020,HOSPITAL CARLOS III,1328000016,Hospital Carlos III,90,name,1.0,"REVIEW: name match 'Hospital Carlos III', address differs"
+hospital:CH0023,HOSPITAL UNIVERSITARIO 12 DE OCTUBRE,1328000017,Hospital Universitario 12 de Octubre,1161,address,1.0,same address as CNH 'Hospital Universitario 12 de Octubre'
+hospital:CH0024,HOSPITAL BEATA MARIA ANA. HH. HOSPITALARIAS DEL SGDO. C. DE JESUS,1328000018,Hospital Beata Maria Ana,163,address,0.38,same address as CNH 'Hospital Beata Maria Ana'
+hospital:CH0025,HOSPITAL DE CANTOBLANCO,1328000019,Hospital de Cantoblanco,131,address,1.0,same address as CNH 'Hospital de Cantoblanco'
+hospital:CH0026,HOSPITAL CENTRAL DE LA CRUZ ROJA S. JOSE Y SANTA ADELA,1328000020,"Hospital Central de La Cruz Roja, San José y Santa Adela",156,address,0.86,"same address as CNH 'Hospital Central de La Cruz Roja, San José y Santa Adela'"
+hospital:CH0027,HOSPITAL DE EL ESCORIAL,1328000021,Hospital El Escorial,92,address,1.0,same address as CNH 'Hospital El Escorial'
+hospital:CH0028,HOSPITAL DE LA FUENFRIA,1328000022,Hospital de La Fuenfria,192,address,1.0,same address as CNH 'Hospital de La Fuenfria'
+hospital:CH0029,HOSPITAL UNIVERSITARIO DE LA PRINCESA,1328000023,Hospital Universitario de La Princesa,524,address,1.0,same address as CNH 'Hospital Universitario de La Princesa'
+hospital:CH0030,HOSPITAL DE LA V.O.T. DE SAN FRANCISCO DE ASÍS,1328000024,Hospital de La V.O.T. de San Francisco de Asís,74,address,1.0,same address as CNH 'Hospital de La V.O.T. de San Francisco de Asís'
+hospital:CH0031,HOSPITAL DE MADRID,1328000025,Hospital Universitario HM Madrid,99,address,0.0,same address as CNH 'Hospital Universitario HM Madrid'
+hospital:CH0032,HOSPITAL UNIVERSITARIO DE MOSTOLES,1328000026,Hospital Universitario de Móstoles,328,address,1.0,same address as CNH 'Hospital Universitario de Móstoles'
+hospital:CH0034,HOSPITAL GENERAL UNIVERSITARIO GREGORIO MARAŃON,1328000027,Hospital General Universitario Gregorio Marañón,1140,address,1.0,same address as CNH 'Hospital General Universitario Gregorio Marañón'
+hospital:CH0037,HOSPITAL INFANTIL UNIVERSITARIO NIŃO JESUS,1328000028,Hospital Infantil Universitario Niño Jesús,170,address,1.0,same address as CNH 'Hospital Infantil Universitario Niño Jesús'
+hospital:CH0038,FUNDACION INSTITUTO SAN JOSE,1328000029,Fundacion Instituto San José,305,address,1.0,same address as CNH 'Fundacion Instituto San José'
+hospital:CH0039,HOSPITAL RUBER INTERNACIONAL,1328000030,Hospital Ruber Internacional,143,address,1.0,same address as CNH 'Hospital Ruber Internacional'
+hospital:CH0041,HOSPITAL UNIVERSITARIO LA PAZ,1328000031,Hospital Universitario La Paz,966,address,1.0,same address as CNH 'Hospital Universitario La Paz'
+hospital:CH0042,HOSPITAL MONOGRAFICO ASEPEYO,1328000032,Hospital Asepeyo Madrid,133,address,0.5,same address as CNH 'Hospital Asepeyo Madrid'
+hospital:CH0043,HOSPITAL GUADARRAMA,1328000033,Hospital Asociado Universitario Guadarrama,144,address,0.5,same address as CNH 'Hospital Asociado Universitario Guadarrama'
+hospital:CH0044,HOSPITAL UNIVERSITARIO  PRINCIPE DE ASTURIAS,1328000034,Hospital Universitario Príncipe de Asturias,507,address,1.0,same address as CNH 'Hospital Universitario Príncipe de Asturias'
+hospital:CH0045,HOSPITAL VIRGEN DE LA POVEDA,1328000035,Hospital Virgen de La Poveda,202,name,1.0,"REVIEW: name match 'Hospital Virgen de La Poveda', address differs"
+hospital:CH0046,HOSPITAL DR. R. LAFORA,1328000036,Hospital Psiquiátrico Doctor Rodriguez Lafora,336,address,0.17,same address as CNH 'Hospital Psiquiátrico Doctor Rodriguez Lafora'
+hospital:CH0047,HERMANAS HOSP. SGDO. CORAZON DE JESUS. COMPLEJO ASISTENCIAL BENITO MENNI,1328000037,Complejo Asistencial Benito Menni,344,address,0.44,same address as CNH 'Complejo Asistencial Benito Menni'
+hospital:CH0049,HOSPITAL UNIVERSITARIO RAMON Y CAJAL,1328000039,Hospital Universitario Ramon y Cajal,886,name,1.0,"REVIEW: name match 'Hospital Universitario Ramon y Cajal', address differs"
+hospital:CH0050,HOSPITAL SAN RAFAEL,1328000040,Hospital San Rafael,184,address,1.0,same address as CNH 'Hospital San Rafael'
+hospital:CH0051,HOSPITAL UNIVERSITARIO SANTA CRISTINA,1328000041,Hospital Universitario Santa Cristina,156,address,1.0,same address as CNH 'Hospital Universitario Santa Cristina'
+hospital:CH0052,HOSPITAL UNIVERSITARIO SEVERO OCHOA,1328000042,Hospital Universitario Severo Ochoa,386,address,1.0,same address as CNH 'Hospital Universitario Severo Ochoa'
+hospital:CH0053,HHOSPITAL CLINICO SAN CARLOS,1328000043,Hospital Universitario Clínico San Carlos,861,address,0.75,same address as CNH 'Hospital Universitario Clínico San Carlos'
+hospital:CH0054,HOSPITAL VIRGEN DE LA TORRE,1328000044,Hospital Virgen de La Torre,91,address,1.0,same address as CNH 'Hospital Virgen de La Torre'
+hospital:CH0057,INSTITUTO DE INVES. NEUROPSIQUIATRICAS DR. L. IBOR,1328000046,Clínica López Ibor,67,address,0.17,same address as CNH 'Clínica López Ibor'
+hospital:CH0059,INSTITUTO PROVINCIAL DE REHABILITACION,1328000048,Instituto Provincial de Rehabilitación,96,address,1.0,same address as CNH 'Instituto Provincial de Rehabilitación'
+hospital:CH0060,INSTITUTO PSIQUIÁTRICO SERV. DE SALUD MENTAL JOSE GERMAIN-1 LUNA,1328000049,Hospital Universitario José Germain,41,address,0.22,same address as CNH 'Hospital Universitario José Germain'
+hospital:CH0061,CLINICA NUESTRA SEŃORA DE LA PAZ,1328000050,Clínica Nuestra Señora de La Paz,99,address,1.0,same address as CNH 'Clínica Nuestra Señora de La Paz'
+hospital:CH0062,CLINICA SAN MIGUEL,1328000051,Clínica San Miguel,145,address,1.0,same address as CNH 'Clínica San Miguel'
+hospital:CH0063,"SANATORIO ESQUERDO, S.A.",1328000052,"Sanatorio Esquerdo, S.A.",130,address,1.0,"same address as CNH 'Sanatorio Esquerdo, S.A.'"
+hospital:CH0064,CLINICA LA MILAGROSA,1328000053,Hospital La Milagrosa S.A.,142,address,1.0,same address as CNH 'Hospital La Milagrosa S.A.'
+hospital:CH0065,SANATORIO NEUROPSIQUIATRICO DOCTOR LEON,1328000054,Clínica Dr. León,96,address,0.2,same address as CNH 'Clínica Dr. León'
+hospital:CH0067,HOSPITAL VIRGEN DE LA PALOMA S.A.,,,,none,0.33,not in CNH 2025 (closed or <= 10 beds)
+hospital:CH0068,SANATORIO NUESTRA SEŃORA DEL ROSARIO,1328000057,Sanatorio Nuestra Señora del Rosario,99,name,1.0,"REVIEW: name match 'Sanatorio Nuestra Señora del Rosario', address differs"
+hospital:CH0069,HOSPITAL VIRGEN DEL MAR,1328000058,Hospital Virgen del Mar,73,address,1.0,same address as CNH 'Hospital Virgen del Mar'
+hospital:CH0070,HOSPITAL SAN FRANCISCO DE ASIS,1328000059,Hospital San Francisco de Asís,168,address,1.0,same address as CNH 'Hospital San Francisco de Asís'
+hospital:CH0071,HOSPITAL QUIRÓNSALUD SAN JOSÉ,1328000060,Hospital Quironsalud San José,84,address,1.0,same address as CNH 'Hospital Quironsalud San José'
+hospital:CH0072,CLINICA SEAR S.A.,1328000061,Hospital Hestia Madrid,297,address,0.0,same address as CNH 'Hospital Hestia Madrid'
+hospital:CH0075,HOSPITAL UNIVERSITARIO DE GETAFE,1328000062,Hospital Universitario de Getafe,543,address,1.0,same address as CNH 'Hospital Universitario de Getafe'
+hospital:CH0076,CLINICA ISADORA,1328000063,Clínica Isadora S.A.,20,address,1.0,same address as CNH 'Clínica Isadora S.A.'
+hospital:CH0077,HOSPITAL MONCLOA,1328000064,Hospital Ha Universitario Moncloa,235,address,0.5,same address as CNH 'Hospital Ha Universitario Moncloa'
+hospital:CH0079,CLINICA CEMTRO,1328000065,Clínica Cemtro,100,address,1.0,same address as CNH 'Clínica Cemtro'
+hospital:CH0080,HOSPITAL UNIVERSITARIO FUNDACION ALCORCON,1328000066,Hospital Universitario Fundacion Alcorcón,401,address,1.0,same address as CNH 'Hospital Universitario Fundacion Alcorcón'
+hospital:CH0081,HOSPITAL UNIVERSITARIO MONTEPRINCIPE,1328000067,Hospital Universitario HM Monteprincipe,170,address,0.5,same address as CNH 'Hospital Universitario HM Monteprincipe'
+hospital:CH0083,CENTRO ONCOLOGICO MD. ANDERSON INTERNACIONAL ESPAŃA,1328000069,Hospital Md Anderson Cáncer Center Madrid,99,address,0.29,same address as CNH 'Hospital Md Anderson Cáncer Center Madrid'
+hospital:CH0084,HOSPITAL QUIRONSALUD SUR,1328000070,Hospital Quironsalud Sur,81,address,1.0,same address as CNH 'Hospital Quironsalud Sur'
+hospital:CH0086,HOSPITAL UNIVERSITARIO FUENLABRADA,1328000071,Hospital Universitario de Fuenlabrada,413,address,1.0,same address as CNH 'Hospital Universitario de Fuenlabrada'
+hospital:CH0087,HOSPITAL UNIVERSITARIO TORRELODONES,1328000072,Hospital Universitario HM Torrelodones,86,address,0.5,same address as CNH 'Hospital Universitario HM Torrelodones'
+hospital:CH0088,HOSPITAL LOS MADROŃOS,1328000073,Hospital Los Madroños,53,name,1.0,"REVIEW: name match 'Hospital Los Madroños', address differs"
+hospital:CH0089,HOSPITAL LA MORALEJA,1328000074,Hospital Universitario La Moraleja,121,address,1.0,same address as CNH 'Hospital Universitario La Moraleja'
+hospital:CH0091,HOSPITAL QUIRON MADRID,1328000076,Hospital Universitario Quironsalud Madrid,278,address,0.0,same address as CNH 'Hospital Universitario Quironsalud Madrid'
+hospital:CH0092,HOSPITAL PARDO DE ARAVACA,1328000077,Hospital Pardo de Aravaca,88,address,1.0,same address as CNH 'Hospital Pardo de Aravaca'
+hospital:CH0093,HOSPITAL UNIVERSITARIO MADRID SANCHINARRO,1328000078,Hospital Universitario HM Sanchinarro,198,manual,0.5,"same address (Calle de Oña 10); Nomecalles stores 'O?a', so the automatic address match failed"
+hospital:CH0094,HOSPITAL CENTRO DE CUIDADOS LAGUNA,1328000079,Hospital Centro de Cuidados Laguna,36,address,1.0,same address as CNH 'Hospital Centro de Cuidados Laguna'
+hospital:CH0095,HOSPITAL INFANTA ELENA,1328000080,Hospital Universitario Infanta Elena,186,address,1.0,same address as CNH 'Hospital Universitario Infanta Elena'
+hospital:CH0096,HOSPITAL UNIVERSITARIO HENARES,1328000081,Hospital Universitario del Henares,249,address,1.0,same address as CNH 'Hospital Universitario del Henares'
+hospital:CH0097,HOSPITAL UNIVERSITARIO INFANTA SOFIA,1328000082,Hospital Universitario Infanta Sofia,276,address,1.0,same address as CNH 'Hospital Universitario Infanta Sofia'
+hospital:CH0098,HOSPITAL UNIVERSITARIO INFANTA CRISTINA,1328000083,Hospital Universitario Infanta Cristina,188,address,1.0,same address as CNH 'Hospital Universitario Infanta Cristina'
+hospital:CH0099,HOSPITAL UNIVERSITARIO DEL TAJO,1328000084,Hospital Universitario del Tajo,102,address,1.0,same address as CNH 'Hospital Universitario del Tajo'
+hospital:CH0100,HOSPITAL UNIVERSITARIO DEL SURESTE,1328000085,Hospital Universitario del Sureste,132,address,1.0,same address as CNH 'Hospital Universitario del Sureste'
+hospital:CH0101,HOSPITAL UNIVERSITARIO INFANTA LEONOR,1328000086,Hospital Universitario Infanta Leonor,269,address,1.0,same address as CNH 'Hospital Universitario Infanta Leonor'
+hospital:CH0102,HOSPITAL UNIVERSITARIO PUERTA DE HIERRO MAJADAHONDA,1328000087,Hospital Universitario Puerta de Hierro Majadahonda,613,name,1.0,"REVIEW: name match 'Hospital Universitario Puerta de Hierro Majadahonda', address differs"
+hospital:CH0103,HOSPITAL CASTA GUADARRAMA,1328000088,Casta Guadarrama,157,name,1.0,"REVIEW: name match 'Casta Guadarrama', address differs"
+hospital:CH0104,HOSPITAL UNIVERSITARIO DE TORREJÓN,1328000089,Hospital Universitario de Torrejón,250,name,1.0,"REVIEW: name match 'Hospital Universitario de Torrejón', address differs"
+hospital:CH0105,HOSPITAL REY JUAN CARLOS,1328000090,ID Dalud Móstoles Sa,362,address,0.0,same address as CNH 'ID Dalud Móstoles Sa'
+hospital:CH0106,HOSPITAL GENERAL DE VILLALBA,1328016665,Hospital General de Villalba,217,address,1.0,same address as CNH 'Hospital General de Villalba'
+hospital:CH0107,HM UNIVERSITARIO PUERTA DEL SUR,1328016888,Hospital Universitario HM Puerta del Sur,182,address,1.0,same address as CNH 'Hospital Universitario HM Puerta del Sur'
+hospital:CH0108,HOSPITAL CASAVERDE DE MADRID,,,,none,0.0,not in CNH 2025 (closed or <= 10 beds)
+hospital:CH0109,HM VALLÉS,1328020932,Hospital HM Valles,20,address,1.0,same address as CNH 'Hospital HM Valles'
+hospital:CH0110,CLINICA UNIVERSIDAD DE NAVARRA,1328020032,Clínica Universidad de Navarra,72,address,1.0,same address as CNH 'Clínica Universidad de Navarra'
+hospital:CH2669,INSTITUTO PSIQUIÁTRICO SERVICIOS DE SALUD MENTAL JOSÉ GERMAIN-2 ARAGÓN,1328020933,Hospital Universitario José Germain,134,address,0.22,same address as CNH 'Hospital Universitario José Germain'

@@ -22,7 +22,7 @@ from engine.sources import boundaries, cadastre_cat, cadastre_shp, census, facil
 
 logger = logging.getLogger(__name__)
 
-CAPACITY_FILE = "hospitales_capacidad.csv"
+CROSSWALK_FILE = "hospital_cnh_crosswalk.csv"
 
 
 @dataclass
@@ -95,15 +95,17 @@ def _municipal_population(ctx: Context, _: str | None) -> pd.DataFrame:
 
 def _facilities(ctx: Context, _: str | None) -> pd.DataFrame:
     layout = ctx.settings.sources
-    capacity = ctx.settings.reference_dir / CAPACITY_FILE
-    ctx.manifest.add_source(capacity)
+    crosswalk = ctx.settings.reference_dir / CROSSWALK_FILE
+    ctx.manifest.add_source(crosswalk)
     sources = facilities.FacilitySources(
         hospitals=ctx.raw(layout.hospitals),
         health_centres=ctx.raw(layout.health_centres),
         pharmacies=ctx.raw(layout.pharmacies),
         public_schools=ctx.raw(layout.public_schools),
         private_schools=ctx.raw(layout.private_schools),
-        hospital_capacity=capacity,
+        hospital_cnh=ctx.raw(layout.hospital_cnh),
+        health_registry=ctx.raw(layout.health_registry),
+        hospital_crosswalk=crosswalk,
     )
     table, report = facilities.read_facilities(sources)
     ctx.manifest.reports["facilities"] = report

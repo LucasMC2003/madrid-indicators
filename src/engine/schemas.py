@@ -251,6 +251,8 @@ class Facilities(GeoModel):
     capacity: Series[float] = pa.Field(nullable=True, ge=0)
     ownership: Series[str] = pa.Field(nullable=True)
     subtype: Series[str] = pa.Field(nullable=True)
+    n_services: Series[pd.Int64Dtype] = pa.Field(nullable=True, ge=0)
+    cnh_ccn: Series[str] = pa.Field(nullable=True, str_matches=r"^\d{10}$")
 
     @pa.dataframe_check(error="facilities must be points")
     @classmethod
@@ -258,4 +260,4 @@ class Facilities(GeoModel):
         return bool((df.geometry.geom_type == "Point").all())
 
 
-register(TableSpec("facilities", Facilities, "region"))
+register(TableSpec("facilities", Facilities, "region", version=2))

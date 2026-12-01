@@ -51,10 +51,8 @@ def test_manifest_records_sources_tables_and_checks(settings: Settings) -> None:
     assert checks["cat_point_in_parcel:28035"]["metrics"]["share"] == 1.0
     assert checks["dwellings_with_geometry:28035"]["metrics"]["share"] == 1.0
     assert checks["section_vintage"]["ok"] is True
-    assert manifest["reports"]["facilities"]["curated_rows_without_point"] == [
-        "hospital:CH0052",
-        "hospital:CH0080",
-    ]
+    assert manifest["reports"]["facilities"]["hospitals_without_capacity"] == ["hospital:CH0060"]
+    assert "hospital_capacity/cnh_2025/CNH_2025.xlsx" in sources
 
 
 def test_facilities_outside_known_municipalities_are_reported(settings: Settings) -> None:

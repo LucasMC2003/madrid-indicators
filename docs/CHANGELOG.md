@@ -17,6 +17,8 @@ yet**; the "Status" column says what remains.
 | 7 | Enhanced 2SFCA crashed when k = number of facilities | `np.argpartition(distances, k)` with k = n | stable argsort (0898241) | none reported (crash) | fixed |
 | 8 | Dasymetric model lost population by truncating each parcel's share with `int()` | Carabaña 1,615 of 2,169 (conservation 0.74) in `carabana_dasymetric_summary.json` | `apportion()` largest-remainder rounding (8c3a100) | all dasymetric outputs and everything downstream (K-means, SCHAC2, Tables 6.1-6.2, Figs. 6.1-6.16); effect largest in rural municipalities | fixed, not rerun |
 
+| 9 | Hospital capacity came from a hand-curated table of 5 hospitals whose bed counts do not match the official catalogue, and "José Germain" beds were attached to the wrong site | `hospitales_capacidad.csv` vs CNH 2025: Fuenlabrada 611/413, Severo Ochoa 436/386, Fundación Alcorcón 439/401, Quirónsalud Sur 236/81; Germain 134 belong to Aragón (CH2669), Luna (CH0060) has 41 | **Author decision 2026-12-01: use CNH 2025.** Capacity, ownership and type for 89 of 92 hospitals from CNH via `reference/hospital_cnh_crosswalk.csv`; curated table removed | Table 6.2, Fig. 6.11 (both 2SFCA variants) | fixed in stage 1, not rerun |
+
 Verified correct (no change): standard 2SFCA matches a hand-computed example; Gaussian decay
 W(d) = exp(-d²/2β²); MAE, RMSE and SSIM implementations; min-max normalization.
 
@@ -27,3 +29,5 @@ Notes:
 - Golden-master tests (`tests/integration/test_golden_master_carabana.py`) take the stored
   dasymetric CSV as input, so fix 8 does not change them; they will be re-baselined when the
   dasymetric output is regenerated.
+- Ownership is now normalized to `public` / `private` / `mutual` (CNH functional dependency). The legacy
+  enhanced 2SFCA keys its weights on `Público (SERMAS)` / `Privado`; the stage 2 port must map them.

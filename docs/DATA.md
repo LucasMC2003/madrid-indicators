@@ -130,3 +130,16 @@ First inspection:
 - **Curated thesis beds differ from CNH 2025**: Fuenlabrada 611 vs 413, Severo Ochoa 436 vs 386,
   Fundación Alcorcón 439 vs 401, Quirónsalud Sur 236 vs 81, José Germain 134 vs 134. Source of the curated
   figures unknown; to be decided by the author before stage 2 (affects thesis Table 6.2 / Fig. 6.11).
+
+### Hospital capacity in the pipeline (`engine.sources.hospital_capacity`, decided 2026-12-01)
+- Beds, ownership (`public`/`private`/`mutual`) and type come from **CNH 2025**; number of services from the
+  regional registry (joined by `CH…` code). The Nomecalles → CNH link is `reference/hospital_cnh_crosswalk.csv`
+  (92 rows): 77 by exact address, 11 by strong name (marked REVIEW), 1 manual (CH0093 Sanchinarro: Nomecalles
+  stores "Calle de O?a"), 3 not in CNH (CH0067 Virgen de la Paloma, CH0108 Casaverde, Clínica San Vicente).
+  The pipeline joins this file exactly; `propose_cnh_crosswalk()` regenerates a proposal for a new CNH year.
+- Renamed or operator-named hospitals resolved by address: Gómez Ulla ("Centro Sanitario de Vida y
+  Esperanza"), Rey Juan Carlos ("ID Salud Móstoles"), Isabel Zendal ("Servicio Madrileño de Salud"),
+  Clínica SEAR → Hestia Madrid, Ruber Juan Bravo 39 → Hospital San Camilo, Hospital de Madrid → HM Madrid.
+- Result: 89 hospitals, 20,535 beds (CNH Madrid total 20,664). Two CNH hospitals have no Nomecalles point
+  (HM Hospitales 1989, Cobos de Segovia 4, 90 beds; Alm Univass, 39 beds): the layer is out of date; they
+  would need geocoding to be added as supply points.

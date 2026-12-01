@@ -43,6 +43,12 @@ def mini_settings(tmp_path: Path) -> Settings:
     ]:
         _copy_shapefile(FIXTURES / source, raw / target)
     shutil.copy(FIXTURES / "censo_2021_sample.csv", raw / layout.censo)
+    for target, source in [
+        (layout.hospital_cnh, "facilities/CNH_sample.xlsx"),
+        (layout.health_registry, "facilities/registry_sample.csv"),
+    ]:
+        (raw / target).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(FIXTURES / source, raw / target)
     (raw / layout.padron).parent.mkdir(parents=True)
     shutil.copy(FIXTURES / "padron_sample.csv", raw / layout.padron)
     return settings

@@ -33,6 +33,10 @@ class SourceLayout:
     pharmacies: str = "farmacias/farmacias.shp"
     public_schools: str = "ceduca_t/educapu/educapu.shp"
     private_schools: str = "ceduca_t/educapr/educapr.shp"
+    hospital_cnh: str = "hospital_capacity/cnh_2025/CNH_2025.xlsx"
+    health_registry: str = (
+        "hospital_capacity/cm_centros_sanitarios/centros_servicios_establecimientos_sanitarios_2026-12-01.csv"
+    )
 
 
 class Settings(BaseSettings):

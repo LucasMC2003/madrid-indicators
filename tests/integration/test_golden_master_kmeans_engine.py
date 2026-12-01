@@ -1,4 +1,10 @@
-"""The engine K-means reproduces the frozen legacy Carabaña results (port as is, S2 commit 1)."""
+"""Golden master of the engine K-means on Carabaña.
+
+Commit 1 of S2 reproduced ``expected_legacy_*`` exactly. Each later fix changes numbers on purpose, so
+this test pins the latest versioned expectation (``LATEST``); the frozen legacy package keeps being
+pinned against ``expected_legacy_*`` by ``test_golden_master_kmeans.py`` and the deltas are recorded
+in the fix commits and ``docs/CHANGELOG.md``.
+"""
 
 from pathlib import Path
 
@@ -11,6 +17,7 @@ from engine.models.kmeans import KMeansModel, KMeansParams
 
 FIXTURES = Path(__file__).parent.parent / "fixtures" / "carabana" / "kmeans"
 RTOL = 1e-6
+LATEST = "v1_rng"
 
 
 def carabana_params() -> KMeansParams:
@@ -35,8 +42,8 @@ def output(carabana_inputs):
     return KMeansModel(carabana_params()).run(carabana_inputs)
 
 
-def test_reproduces_legacy_centroids(output) -> None:
-    expected = pd.read_csv(FIXTURES / "expected_legacy_centroids.csv")
+def test_reproduces_latest_centroids(output) -> None:
+    expected = pd.read_csv(FIXTURES / f"expected_{LATEST}_centroids.csv")
     nodes = output.nodes.reset_index(drop=True)
 
     assert len(nodes) == len(expected)
@@ -45,8 +52,8 @@ def test_reproduces_legacy_centroids(output) -> None:
     np.testing.assert_allclose(nodes["population"], expected["cluster_population"], rtol=RTOL)
 
 
-def test_reproduces_legacy_cluster_assignment(output) -> None:
-    expected = pd.read_csv(FIXTURES / "expected_legacy_clusters.csv")
+def test_reproduces_latest_cluster_assignment(output) -> None:
+    expected = pd.read_csv(FIXTURES / f"expected_{LATEST}_clusters.csv")
     member_of = output.membership.set_index("fine_node_id")["node_id"]
 
     actual = member_of.loc[expected["node_id"]].to_numpy()

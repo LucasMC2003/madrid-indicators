@@ -82,7 +82,9 @@ def _distances(data: Array, centroids: Array) -> Array:
     return np.linalg.norm(data[:, None, :] - centroids[None, :, :], axis=2)
 
 
-def _init_centroids(data: Array, k: int, method: str, weights: Array | None, rng) -> Array:  # noqa: ANN001
+def _init_centroids(
+    data: Array, k: int, method: str, weights: Array | None, rng: np.random.Generator
+) -> Array:
     """Initial centroids chosen among the data points."""
     n = len(data)
     if method == "random":
@@ -94,16 +96,16 @@ def _init_centroids(data: Array, k: int, method: str, weights: Array | None, rng
     return _kmeans_plus_plus(data, k, rng)
 
 
-def _kmeans_plus_plus(data: Array, k: int, rng) -> Array:  # noqa: ANN001
+def _kmeans_plus_plus(data: Array, k: int, rng: np.random.Generator) -> Array:
     """k-means++: next centroid drawn with probability proportional to squared distance."""
     n = len(data)
     centroids = np.zeros((k, data.shape[1]))
-    centroids[0] = data[rng.randint(0, n)]
+    centroids[0] = data[rng.integers(0, n)]
     for c in range(1, k):
         nearest_sq = _distances(data, centroids[:c]).min(axis=1) ** 2
         total = nearest_sq.sum()
         if total <= 0:  # every point already coincides with a centroid
-            centroids[c] = data[rng.randint(0, n)]
+            centroids[c] = data[rng.integers(0, n)]
             continue
         index = int(np.searchsorted(np.cumsum(nearest_sq / total), rng.random()))
         centroids[c] = data[min(index, n - 1)]
@@ -197,7 +199,7 @@ def _elbow_k(ks: list[int], wcss: list[float]) -> int | None:
     return ks[int(np.linalg.norm(points - projected, axis=1).argmax())]
 
 
-def _select_k(data: Array, weights: Array | None, params: KMeansParams, rng) -> int:  # noqa: ANN001
+def _select_k(data: Array, weights: Array | None, params: KMeansParams, rng: np.random.Generator) -> int:
     """Best k in ``k_range`` by silhouette or elbow, best of ``n_trials`` restarts per k."""
     lo, hi = params.k_range[0], min(params.k_range[1], len(data))
     ks = list(range(lo, hi + 1))
@@ -245,8 +247,7 @@ class KMeansModel:
         scaled, scaler = _scale(points[eligible])
         weights = population[eligible] if p.use_population_weights else None
 
-        np.random.seed(p.random_state)  # legacy global seeding, fixed in a later commit
-        rng = np.random
+        rng = np.random.default_rng(p.random_state)
         k = p.k if p.k is not None else _select_k(scaled, weights, p, rng)
         initial = _init_centroids(scaled, k, p.initialization_method, weights, rng)
         fit = _lloyd(scaled, initial, weights, p)

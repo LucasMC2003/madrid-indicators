@@ -78,3 +78,11 @@ attribution: check each publisher's current terms before redistributing any file
 - Section vintage: 41 Censo 2021 sections (31,335 people, 0.47 %) have no geometry in `secc2024`, mostly
   Madrid (27), Las Rozas (4), Alcalá (2), Leganés (2). Carabaña and El Álamo match fully. Reported by
   `checks.section_vintage`; a 2021↔2024 crosswalk is needed before validating those municipalities.
+### Cadastral cartography (`engine.sources.cadastre_shp`)
+- Only urban cartography (`uA`, `TIPO = U`) is present; rustic CAT parcels (`source = R`) have no geometry.
+- `PARCELA.ZIP` has no `.cpg` (ISO-8859-1). Folder names and DBF `MUNICIPIO` use the DGC code.
+- Duplicate `REFCAT` rows are dissolved into one parcel (Carabaña: 1,508 rows → 1,507 parcels).
+- Match with CAT urban records (2026-12-01): SHP parcels found in CAT — Carabaña 100 %, El Álamo 100 %,
+  Alcobendas 98.5 % (legacy parser: 3.5 %). CAT urban parcels with geometry — 86.9 %, 96.8 %, 96.9 %.
+- `parcel_sections`: no parcel falls outside the 2024 sections in these three municipalities;
+  7 (El Álamo) and 117 (Alcobendas) parcels are split across sections.

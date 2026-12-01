@@ -201,3 +201,38 @@ class MunicipalPopulation(pa.DataFrameModel):
 
 register(TableSpec("section_population", SectionPopulation, "region"))
 register(TableSpec("municipal_population", MunicipalPopulation, "region"))
+
+
+# --- Cadastral cartography (plan S4d) ------------------------------------------------------
+
+
+class Parcels(GeoModel):
+    refcat: Series[str] = pa.Field(str_matches=REFCAT_PATTERN, unique=True)
+    cmun: Series[str] = pa.Field(str_matches=CMUN_PATTERN)
+    parcel_type: Series[str] = pa.Field(str_length={"min_value": 1})
+    area_m2: Series[float] = pa.Field(ge=0)
+
+
+class ParcelSections(pa.DataFrameModel):
+    refcat: Series[str] = pa.Field(str_matches=REFCAT_PATTERN)
+    cmun: Series[str] = pa.Field(str_matches=CMUN_PATTERN)
+    section_id: Series[str] = pa.Field(str_matches=SECTION_PATTERN)
+    overlap_share: Series[float] = pa.Field(gt=0, le=1 + 1e-9)
+
+    @pa.dataframe_check(error="overlap shares must sum to 1 per parcel")
+    @classmethod
+    def shares_sum_to_one(cls, df: pd.DataFrame) -> bool:
+        return bool(((df.groupby("refcat")["overlap_share"].sum() - 1).abs() < 1e-6).all())
+
+    @pa.dataframe_check(error="(refcat, section_id) must be unique")
+    @classmethod
+    def unique_key(cls, df: pd.DataFrame) -> bool:
+        return not df.duplicated(["refcat", "section_id"]).any()
+
+    class Config:
+        strict = "filter"
+        coerce = True
+
+
+register(TableSpec("parcels", Parcels, "cmun"))
+register(TableSpec("parcel_sections", ParcelSections, "cmun"))

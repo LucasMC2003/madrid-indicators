@@ -20,6 +20,7 @@ from pathlib import Path
 
 from data_processing.ingestion.cat_parser_official import parse_cat_file
 from data_processing.models import Node
+from data_processing.models.dasymetric.apportionment import apportion
 from shared.utils.refcat_normalizer import RefcatNormalizer
 
 logger = logging.getLogger(__name__)
@@ -344,24 +345,17 @@ class ParcelBasedDasymetricModel:
         """Distribute population across all nodes proportionally"""
         logger.info("Distributing population across all strategies...")
         
-        # Calculate total weighted area
-        total_weighted_area = sum(
-            node.generation_parameters['population_weight'] * node.generation_parameters['parcel_area_m2'] 
+        # Weighted area per parcel; largest-remainder rounding keeps the census total exact
+        # (truncating each share with int() lost ~25 % of Carabaña's population).
+        weighted_areas = [
+            node.generation_parameters['population_weight'] * node.generation_parameters['parcel_area_m2']
             for node in nodes
-        )
-        
-        if total_weighted_area == 0:
-            # Uniform distribution if no weights
-            population_per_node = self.config.expected_population / len(nodes)
-            for node in nodes:
-                node.population = int(population_per_node)
-                node.population_density = node.population / node.area if node.area > 0 else 0.0
-        else:
-            # Weighted distribution
-            for node in nodes:
-                weighted_area = node.generation_parameters['population_weight'] * node.generation_parameters['parcel_area_m2']
-                node.population = int((weighted_area / total_weighted_area) * self.config.expected_population)
-                node.population_density = node.population / node.area if node.area > 0 else 0.0
+        ]
+        populations = apportion(weighted_areas, self.config.expected_population)
+
+        for node, population in zip(nodes, populations):
+            node.population = population
+            node.population_density = node.population / node.area if node.area > 0 else 0.0
         
         total_distributed = sum(node.population for node in nodes)
         logger.info(f"Distributed {total_distributed:,} people across {len(nodes)} nodes")

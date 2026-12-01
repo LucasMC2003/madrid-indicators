@@ -54,9 +54,9 @@ Status: `TODO` = not written · `RED` = written and failing for the intended rea
 
 | # | Guarantee | Journey | Type | Phase | Status |
 |---|-----------|---------|------|-------|--------|
-| 1 | K-means on the stored Carabaña dasymetric nodes reproduces the stored clusters (labels/centroids, `random_state=42`) | J1 | golden master | 1 | TODO |
-| 2 | SCHAC2 on the stored Carabaña dasymetric nodes reproduces the stored 5 nodes (population, centroid ±1 m) | J1 | golden master | 1 | TODO |
-| 3 | Population is conserved by K-means and SCHAC2 (sum in = sum out) | J3 | unit | 1 | TODO |
+| 1 | K-means on the stored Carabaña dasymetric nodes reproduces the stored clusters (labels/centroids, `random_state=42`) | J1 | golden master | 1 | PASS |
+| 2 | SCHAC2 on the stored Carabaña dasymetric nodes reproduces the stored 5 nodes (population, centroid ±1 m) | J1 | golden master | 1 | PASS |
+| 3 | Population is conserved by K-means and SCHAC2 (sum in = sum out) | J3 | unit | 1 | PASS |
 | 4 | Package imports without `sys.path` manipulation (`import engine`) | J6 | unit | 3 | TODO |
 | 5 | No absolute paths in `src/` (static check) | J6 | unit | 3 | TODO |
 | 6 | Config loads from TOML/env; missing data dir fails with a clear error | J2, J6 | unit | 3 | TODO |
@@ -86,3 +86,12 @@ Status: `TODO` = not written · `RED` = written and failing for the intended rea
 4. **Consolidate duplicates** — one evaluation package, one model interface (test 7); archive SCHAC v1.
 5. **Tests and CI** — fill coverage to 80 %, ruff, GitHub Actions (test 16).
 6. **Optional** — dasymetric performance (all 179 municipalities), API / web UI.
+
+## Evidence log
+### Phase 1 — golden masters (2026-12-01)
+- Characterization tests, so there is no RED stage: they pin existing behaviour and passed on first run.
+- Reproducibility check: K-means and SCHAC2 rerun on Python 3.12 / pandas 3.1 / scikit-learn 1.9 match the
+  September 2025 outputs (Python 3.9 / pandas 2.3) to a max abs diff of 1e-9 (byte-level CSV differences are float formatting only).
+- Command: `uv run pytest -q` → `5 passed in 2.56s`.
+- Sensitivity: rerunning K-means with `k=4, random_state=7` makes the centroid comparison fail (mutation detected).
+- Fixtures: `tests/fixtures/carabana/` (dasymetric input + expected K-means centroids/assignments + SCHAC2 nodes, ~550 KB).

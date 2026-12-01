@@ -67,7 +67,8 @@ Engine/
   src/processed_data/    batch processing over all municipalities
   src/shared/            config/paths, land-use classifier, refcat normalizer, spatial matcher
   results/               all outputs (156 MB), folders named per municipality, inconsistent naming
-  Raw-data/              17 GB raw inputs — duplicated in ../Raw-data-internet (33 GB incl. zips)
+  Raw-data -> ../data/raw  17 GB raw inputs (moved out of the repo on 2026-12-01; symlink keeps legacy
+                         scripts working). Mostly duplicated in ../Raw-data-internet (33 GB incl. zips)
   docs/                  design docs from 2025 (partly aspirational)
   test_*.py              manual run scripts against real data, not pytest tests
   *.log                  run logs (up to 1 MB)

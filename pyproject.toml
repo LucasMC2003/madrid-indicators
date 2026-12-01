@@ -18,6 +18,12 @@ dependencies = [
     "shapely>=2.2.0",
 ]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Temporary until the code becomes an installable package (phase 3, REFACTOR_SPEC test #4).
+pythonpath = ["src"]
+filterwarnings = ["ignore::UserWarning:pyogrio"]
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",

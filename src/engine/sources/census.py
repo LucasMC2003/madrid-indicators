@@ -3,7 +3,8 @@
 * ``Censo_2021.csv`` — Censos de Población y Viviendas 2021 by census section. UTF-8, ``;``, metadata
   lines, then a 3-level hierarchy: municipality rows (``28035 Carabaña;Total;Total;2169;``), district
   rows (``;Distrito 2803501;Total;2166;``) and section rows (``;;Sección 2803501001;2166;``).
-  Municipal totals can exceed the sum of their sections (people not assigned to a section).
+  INE perturbs published counts for statistical confidentiality, so a municipal total and the sum
+  of its sections differ by a multiple of 3 in either direction (``section_gap``, -18..+36).
 * ``poblacion.csv`` — padrón by municipality, sex and year (``28035 Carabaña;Total;2024;2.352``),
   ``.`` as thousands separator, a province row (``28 Madrid``) and blank values (1997).
 """
@@ -34,7 +35,7 @@ def read_section_population(censo_path: Path) -> pd.DataFrame:
 
 
 def read_municipal_population(censo_path: Path, padron_path: Path) -> pd.DataFrame:
-    """``municipal_population``: Censo 2021 totals (with unassigned people) plus padrón years."""
+    """``municipal_population``: Censo 2021 totals (with the gap to their sections) plus padrón years."""
     municipalities, sections = _parse_censo(Path(censo_path))
     section_total = sections.groupby("cmun")["population"].sum()
     censo = municipalities.assign(
@@ -42,12 +43,12 @@ def read_municipal_population(censo_path: Path, padron_path: Path) -> pd.DataFra
         source="censo",
         section_total=municipalities["cmun"].map(section_total).fillna(0).astype("Int64"),
     )
-    censo["unassigned"] = (censo["population"] - censo["section_total"]).astype("Int64")
+    censo["section_gap"] = (censo["population"] - censo["section_total"]).astype("Int64")
 
-    padron = _parse_padron(Path(padron_path)).assign(source="padron", section_total=pd.NA, unassigned=pd.NA)
-    columns = ["cmun", "year", "source", "population", "section_total", "unassigned"]
+    padron = _parse_padron(Path(padron_path)).assign(source="padron", section_total=pd.NA, section_gap=pd.NA)
+    columns = ["cmun", "year", "source", "population", "section_total", "section_gap"]
     combined = pd.concat([censo[columns], padron[columns]], ignore_index=True)
-    return combined.astype({"section_total": "Int64", "unassigned": "Int64"})
+    return combined.astype({"section_total": "Int64", "section_gap": "Int64"})
 
 
 def _parse_censo(path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:

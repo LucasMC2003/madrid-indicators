@@ -44,7 +44,7 @@ All geometry EPSG:25830 (asserted, not assumed). Each table records its referenc
 | `municipalities` | region | `cmun` | `name`, `geometry` | IECM muni2024 (2024) |
 | `census_sections` | region | `section_id` (10 digits) | `cmun`, `district_id`, `geometry` | IECM secc2024 (2024) |
 | `section_population` | region | `section_id` | `cmun`, `population`, `year` | INE Censo 2021 (2021) |
-| `municipal_population` | region | `cmun`, `year` | `population`, `section_total`, `unassigned` | INE Censo 2021 + padrón 2022-2024 |
+| `municipal_population` | region | `cmun`, `year` | `population`, `section_total`, `section_gap` | INE Censo 2021 + padrón 2022-2024 |
 | `facilities` | region | `facility_id` | `kind`, `cmun`, `name`, `capacity`, `ownership`, `subtype`, `geometry` | Nomecalles + curated capacity |
 | `parcels` | cmun | `refcat` (14) | `cmun`, `area_m2`, `geometry` | Catastro SHP PARCELA (2025-01-17) |
 | `cadastral_parcels` | cmun | `refcat` | `cmun`, `source` (U/R), `land_area_m2`, `built_area_m2`, `x`, `y` | Catastro CAT rec. 11 |
@@ -61,7 +61,7 @@ Known source facts (verified 2026-12-01, to be kept in `docs/DATA.md`):
 - SHP: canonical tree `28_UA_17012025_SHP/<INE5>uA <DGC5> <NAME>/<...>_PARCELA.ZIP`. Ignore
   `extracted_shapefiles/` and the loose `PARCELA.SHP` copies in the Alcobendas/Leganés folders.
 - Censo 2021 CSV: UTF-8, `;`, 3-level hierarchy (municipality / district / section), 4,417 sections,
-  2021 section codes. Carabaña: municipality 2,169, its single section 2,166 → 3 unassigned people.
+  2021 section codes. Carabaña: municipality 2,169, its single section 2,166 (gap 3, INE perturbation).
 - Padrón CSV: `28035 Carabaña;Total;2024;2.352` with `.` as thousands separator.
 - Boundaries are 2024 vintage; section codes may differ from Censo 2021 codes (reported, see S4c).
 
@@ -102,7 +102,7 @@ Verify: `uv run pytest tests/unit/sources/test_boundaries.py -q`; 179 municipali
 
 ### S4b — Census and padrón — depends on S2
 `sources/census.py`: Censo 2021 → `section_population`; Censo municipal rows + padrón → `municipal_population`
-with `section_total` and `unassigned = population - section_total` (≥ 0, reported, never assumed 0).
+with `section_total` and `section_gap = population - section_total` (multiple of 3, either sign).
 Verify: `uv run pytest tests/unit/sources/test_census.py -q`; Carabaña 2,169 / 2,166 / 3.
 
 ### S4c — Section vintage check — depends on S4a, S4b
@@ -127,7 +127,7 @@ Verify: `uv run pytest tests/unit/sources/test_facilities.py -q`.
 ### S5a — Pipeline registry and manifest — depends on S3, S4a-S4e
 `pipeline.py`: build functions return DataFrames (only `io` writes), registry with dependencies, region tables
 built once per run, municipal tables per `cmun`; `checks.py` cross-table checks: refcat match rate CAT↔SHP
-(excluding flagged polygons), CAT X/Y inside parcel rate, parcel_sections share sums, unassigned population,
+(excluding flagged polygons), CAT X/Y inside parcel rate, parcel_sections share sums, section gap,
 section vintage. Manifest with cached sha256.
 Verify: `uv run pytest tests/unit/test_pipeline.py -q` (uses tiny fixtures).
 
@@ -138,7 +138,7 @@ then `uv run engine tables`.
 ### S6 — End-to-end on Carabaña and El Álamo + docs + review — depends on S5b
 `tests/integration/test_ingest.py` (marker `data`, skipped without raw data), into a tmp data dir:
 - Carabaña (28035): 1 section; contracts, counts, CRS, refcat match ≥ 95 % of eligible parcels.
-- El Álamo (28004): 4 sections; parcel_sections sums, section vintage, unassigned ≥ 0.
+- El Álamo (28004): 4 sections; parcel_sections sums, section vintage, section gap multiple of 3.
 Docs: ONBOARDING, DATA, CLAUDE.md, REFACTOR_SPEC (#4-#6 PASS), ADR statuses.
 Review gate: `ecc:python-reviewer` sub-agent on `src/engine`; fix CRITICAL/HIGH.
 Exit: both municipalities ingest in < 2 min each; push to GitHub.
@@ -172,3 +172,5 @@ the dasymetric model needs them. Stage 3: PostGIS, PMTiles, API, web.
   adapter and smaller steps; M3 S4e depends on S4a; M4 hive layout, atomic writes, schema_version; M5 CRS/
   encoding asserted; M6 flag non-parcel polygons; M7 reference years; L1 "silver" only; L2 cached hashes;
   L3 CONSTRU dropped; L4 CLAUDE.md legacy wording (S0); L5 count provenance recorded.
+- 2026-12-01 — S4b: the gap between municipal and section totals is INE confidentiality perturbation (multiples
+  of 3, both signs), not unassigned people. Renamed `unassigned` → `section_gap`, no sign constraint.

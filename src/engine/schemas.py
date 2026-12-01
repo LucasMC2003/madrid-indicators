@@ -186,7 +186,8 @@ class MunicipalPopulation(pa.DataFrameModel):
     source: Series[str] = pa.Field(isin=["censo", "padron"])
     population: Series[int] = pa.Field(ge=0)
     section_total: Series[pd.Int64Dtype] = pa.Field(nullable=True, ge=0)
-    unassigned: Series[pd.Int64Dtype] = pa.Field(nullable=True, ge=0)
+    # population - section_total; INE confidentiality perturbation, multiple of 3, may be negative
+    section_gap: Series[pd.Int64Dtype] = pa.Field(nullable=True)
 
     @pa.dataframe_check(error="(cmun, year, source) must be unique")
     @classmethod

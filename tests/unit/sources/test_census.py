@@ -24,14 +24,14 @@ def test_section_population_reads_section_rows() -> None:
     validate(sections, get_spec("section_population"))
 
 
-def test_census_rows_report_population_not_assigned_to_a_section() -> None:
+def test_census_rows_report_gap_between_municipality_and_its_sections() -> None:
     munis = read_municipal_population(CENSO, PADRON)
 
     carabana = munis.query("cmun == '28035' and source == 'censo'").iloc[0]
     assert carabana["year"] == 2021
     assert carabana["population"] == 2169
     assert carabana["section_total"] == 2166
-    assert carabana["unassigned"] == 3
+    assert carabana["section_gap"] == 3
 
 
 def test_padron_rows_parse_thousands_separator_and_skip_province_and_blanks() -> None:
@@ -63,8 +63,10 @@ def test_full_census_and_padron(raw_dir: Path) -> None:
     censo = munis.query("source == 'censo'")
     assert len(sections) == 4417
     assert len(censo) == 179
-    # The file's regional total is 6,726,639: 24 people are not assigned to any municipality.
+    # INE perturbs published counts for confidentiality: totals and their parts differ by multiples of 3.
+    # The regional total is 6,726,639, the sum of municipalities 6,726,615 (gap 24).
     assert censo["population"].sum() == 6_726_615
-    assert (censo["unassigned"] >= 0).all()
+    assert (censo["section_gap"] % 3 == 0).all()
+    assert (censo["section_gap"] < 0).any()
     validate(sections, get_spec("section_population"))
     validate(munis, get_spec("municipal_population"))

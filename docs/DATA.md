@@ -68,9 +68,10 @@ attribution: check each publisher's current terms before redistributing any file
 - Some geometries are invalid (GDAL warns "organizePolygons() received an unexpected geometry"); they are
   repaired with `make_valid`, keeping polygonal parts only.
 ### Census and padrón (`engine.sources.census`)
-- `Censo_2021.csv`: 4,417 sections (2021 codes), 179 municipalities. Totals do not add up exactly:
-  the regional total (6,726,639) exceeds the sum of municipalities (6,726,615) by 24, and a municipality
-  can exceed the sum of its sections (Carabaña 2,169 vs 2,166). The gap is stored as `unassigned`.
+- `Censo_2021.csv`: 4,417 sections (2021 codes), 179 municipalities. Totals do not add up exactly because
+  INE perturbs published counts for statistical confidentiality: every gap is a multiple of 3, in either
+  direction (municipality vs its sections: -18..+36, 93 of 179 municipalities; region 6,726,639 vs sum of
+  municipalities 6,726,615). Stored as `section_gap`; stage 2 must allocate from section counts.
 - `poblacion.csv` (padrón): years 1996-2024 except 1997 (blank `""`), a province row `28 Madrid`, sex
   breakdown (only `Total` is kept), `.` as thousands separator.
 - Reference years differ by source: Censo 2021, padrón up to 2024, boundaries 2024, Catastro 2025-01-17.

@@ -86,3 +86,12 @@ attribution: check each publisher's current terms before redistributing any file
   Alcobendas 98.5 % (legacy parser: 3.5 %). CAT urban parcels with geometry — 86.9 %, 96.8 %, 96.9 %.
 - `parcel_sections`: no parcel falls outside the 2024 sections in these three municipalities;
   7 (El Álamo) and 117 (Alcobendas) parcels are split across sections.
+### Facilities (`engine.sources.facilities`)
+- Canonical hospital layer: `hospital/` (`ceduca_t/hospital/` is a duplicate). 92 hospitals, 5 without `CODIGO`.
+- `ceduca_t/educa*` declare UTF-8 in `.cpg` but mix ISO-8859-1 rows: read as ISO-8859-1 and repair
+  mojibake per value (`_geo.repair_mojibake`). `educase` are coordination zones, not schools: excluded.
+- Pharmacies: `CODIGO` 03011 appears twice (same pharmacy, Valdetorres del Jarama); the duplicate is dropped.
+- `reference/hospitales_capacidad.csv` (5 hospitals, curated by the author) is joined by `facility_id`.
+  Name matching was unreliable: "José Germain" has two points (CH0060, CH2669; beds assigned to CH0060,
+  marked REVIEW) and "Quirónsalud Madrid" is "HOSPITAL QUIRONSALUD SUR" (CH0084) in the layer.
+  The other 87 hospitals have no capacity yet (listed in the manifest).

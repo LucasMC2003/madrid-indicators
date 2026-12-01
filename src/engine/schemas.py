@@ -236,3 +236,26 @@ class ParcelSections(pa.DataFrameModel):
 
 register(TableSpec("parcels", Parcels, "cmun"))
 register(TableSpec("parcel_sections", ParcelSections, "cmun"))
+
+
+# --- Facilities (plan S4e) ----------------------------------------------------------------
+
+FACILITY_KINDS = ["hospital", "health_centre", "pharmacy", "school"]
+
+
+class Facilities(GeoModel):
+    facility_id: Series[str] = pa.Field(unique=True, str_matches=r"^[a-z_]+:\S+$")
+    kind: Series[str] = pa.Field(isin=FACILITY_KINDS)
+    cmun: Series[str] = pa.Field(str_matches=CMUN_PATTERN)
+    name: Series[str] = pa.Field(str_length={"min_value": 1})
+    capacity: Series[float] = pa.Field(nullable=True, ge=0)
+    ownership: Series[str] = pa.Field(nullable=True)
+    subtype: Series[str] = pa.Field(nullable=True)
+
+    @pa.dataframe_check(error="facilities must be points")
+    @classmethod
+    def points_only(cls, df: pd.DataFrame) -> bool:
+        return bool((df.geometry.geom_type == "Point").all())
+
+
+register(TableSpec("facilities", Facilities, "region"))

@@ -1,0 +1,6 @@
+facility_id,Nombre_Hospital,Municipio,Titularidad,Tipo_Centro,N_Camas,match_note
+hospital:CH0086,Hospital Universitario de Fuenlabrada,Fuenlabrada,Público (SERMAS),Hospitales Generales,611,
+hospital:CH0052,Hospital Universitario Severo Ochoa,Leganés,Público (SERMAS),Hospitales Generales,436,
+hospital:CH0060,Hospital Universitario José Germain,Leganés,Público (SERMAS),Hospitales de salud mental y tratamiento de toxicomanías,134,REVIEW: the layer has two points (CH0060 Germain-1 Luna and CH2669 Germain-2 Aragón); all beds assigned to CH0060
+hospital:CH0080,Hospital Universitario Fundación Alcorcón,Alcorcón,Público (SERMAS),Hospitales Generales,439,
+hospital:CH0084,Hospital Universitario Quirónsalud Madrid,Alcorcón,Privado,Hospitales Generales,236,Named 'HOSPITAL QUIRONSALUD SUR' (Alcorcón) in the Nomecalles layer

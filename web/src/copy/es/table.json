@@ -1,1 +1,46 @@
-{}
+{
+  "title": "Datos por zona",
+  "lead": "Todos los valores del mapa en tablas ordenables y descargables. Indicadores por 1.000 habitantes; distancia en línea recta, área de influencia de 3,6 km.",
+  "levels": { "label": "Nivel territorial", "municipios": "Municipios", "secciones": "Secciones censales", "zbs": "Zonas básicas de salud" },
+  "units": {
+    "municipios": { "one": "municipio", "other": "municipios" },
+    "secciones": { "one": "sección", "other": "secciones" },
+    "zbs": { "one": "zona básica de salud", "other": "zonas básicas de salud" }
+  },
+  "filter": { "label": "Buscar por nombre o código", "placeholder": "Nombre o código" },
+  "noResults": "No hay resultados para «{query}». Prueba con el código INE.",
+  "count": "{n} {unit}",
+  "range": "mostrando {start}–{end}",
+  "sortedBy": "ordenado por {column}, {direction}",
+  "asc": "de menor a mayor",
+  "desc": "de mayor a menor",
+  "sortHint": "Ordenar por {column}",
+  "caption": "{level}. Pulsa el título de una columna para ordenar.",
+  "scrollHint": "Desliza para ver más columnas →",
+  "regionLabel": "Tabla de {level}",
+  "csv": "Descargar CSV ({level}, tabla completa)",
+  "dictionary": "Diccionario de campos",
+  "pagination": { "label": "Paginación", "previous": "‹ Anterior", "next": "Siguiente ›", "page": "Página {page} de {pages}" },
+  "columns": {
+    "name": "Nombre",
+    "municipio": "Municipio",
+    "cmun": "Código INE",
+    "section_id": "Sección censal",
+    "municipality": "Municipio",
+    "zbs_code": "Código ZBS",
+    "zbs_name": "Zona básica de salud",
+    "e2sfca": "Accesibilidad (E2SFCA)",
+    "e2sfca_class": "Clase",
+    "two_sfca": "2SFCA",
+    "rank_region": "Puesto en la Comunidad",
+    "rank_municipality": "Puesto en el municipio",
+    "population": "Población (Censo 2021)",
+    "population_censo_2021": "Población (Censo 2021)",
+    "population_padron_2024": "Padrón 2024",
+    "population_est": "Población estimada (modelo)",
+    "population_padron_2019": "Padrón 2019",
+    "share_supply_outside_municipality": "Oferta de otros municipios",
+    "n_hospitals": "Hospitales",
+    "nearest_hospital_m": "Hospital más cercano"
+  }
+}

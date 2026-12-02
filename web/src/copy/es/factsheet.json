@@ -1,1 +1,122 @@
-{}
+{
+  "subtitle": "Municipio {cmun} · {sections} secciones censales · {hospitals} hospitales en el municipio",
+  "actions": {
+    "label": "Acciones de la ficha",
+    "map": "Ver en el mapa",
+    "print": "Imprimir / PDF",
+    "csv": "Descargar CSV de secciones censales"
+  },
+  "notes": {
+    "border": "Municipio próximo al límite de la Comunidad de Madrid: no se cuentan los hospitales situados fuera de ella, por lo que puede infravalorarse el acceso.",
+    "zeroAccess": "Sin hospitales a menos de 3,6 km en línea recta.",
+    "nearest": "El hospital más cercano, {name} ({municipality}), está a {distance} en línea recta, fuera del área de influencia."
+  },
+  "kpi": {
+    "heading": "Indicadores principales",
+    "e2sfca": "Accesibilidad hospitalaria (E2SFCA)",
+    "twoSfca": "Camas por 1.000 habitantes (2SFCA)",
+    "unit": "por 1.000 habitantes",
+    "rank": "Puesto {rank} en la Comunidad (1 = mayor acceso)",
+    "population": "Población (Censo 2021)",
+    "padron": "Padrón 2024: {value}",
+    "share": "Oferta de hospitales de otros municipios",
+    "shareHint": "Parte de la accesibilidad que aportan hospitales situados fuera del municipio"
+  },
+  "chip": "clase {n} de {k}",
+  "neighbours": {
+    "heading": "Comparación con municipios vecinos",
+    "chart": "Accesibilidad hospitalaria (E2SFCA) del municipio y sus vecinos",
+    "empty": "Sin municipios vecinos en esta versión de datos.",
+    "col": "Municipio"
+  },
+  "comparison": {
+    "heading": "2SFCA frente a E2SFCA",
+    "chart": "2SFCA frente a E2SFCA: municipio y secciones censales con menor acceso",
+    "description": "Valores por 1.000 habitantes. E2SFCA pondera las camas por distancia y tipo de hospital; 2SFCA cuenta las camas dentro del área de influencia.",
+    "col": "Zona"
+  },
+  "sections": {
+    "heading": "Secciones censales",
+    "distribution": "Distribución de las secciones por clase de accesibilidad (E2SFCA)",
+    "missing": "Sin datos: {n}",
+    "count": "{n} secciones",
+    "caption": "Secciones censales con menor acceso ({shown} de {total})",
+    "all": "Ver todas las secciones en la tabla de datos",
+    "cols": {
+      "section": "Sección censal",
+      "e2sfca": "E2SFCA",
+      "class": "Clase",
+      "twoSfca": "2SFCA",
+      "rankMunicipality": "Puesto en el municipio",
+      "population": "Población (Censo 2021)",
+      "nearest": "Hospital más cercano"
+    }
+  },
+  "hospitals": {
+    "heading": "Hospitales más cercanos",
+    "caption": "Hospitales más cercanos al municipio (distancia en línea recta)",
+    "empty": "No hay hospitales en el radio publicado.",
+    "cols": {
+      "name": "Hospital",
+      "municipality": "Municipio",
+      "beds": "Camas",
+      "ownership": "Titularidad",
+      "class": "Tipo (CNH)",
+      "distance": "Distancia en línea recta",
+      "inside": "En el área de influencia"
+    },
+    "yes": "Sí",
+    "no": "No",
+    "ownership": { "public": "Pública", "private": "Privada", "mutual": "Mutua" }
+  },
+  "zbs": {
+    "heading": "Zonas básicas de salud",
+    "caption": "Zonas básicas de salud que cubren el municipio",
+    "cols": { "code": "Código", "name": "Zona básica de salud", "population": "Población estimada (modelo)", "e2sfca": "E2SFCA", "rank": "Puesto" }
+  },
+  "models": {
+    "heading": "Sensibilidad al modelo de población",
+    "chart": "E2SFCA municipal según el modelo de población",
+    "description": "Mismo indicador calculado con cada modelo de distribución de la población. El modelo base es el dasimétrico por usos del suelo.",
+    "col": "Modelo",
+    "base": "(base)",
+    "names": {
+      "dasymetric_landuse": "Dasimétrico (usos del suelo)",
+      "dasymetric_dwellings": "Dasimétrico (viviendas)",
+      "kmeans": "K-means",
+      "schac2": "SCHAC2",
+      "centroid": "Centroide",
+      "weighted_centroid": "Centroide ponderado"
+    }
+  },
+  "sources": {
+    "heading": "Fuentes y versión",
+    "version": "Versión de datos",
+    "created": "Generada",
+    "dates": "Fechas de referencia",
+    "dateNames": { "censo": "Censo", "padron": "Padrón", "catastro": "Catastro", "cnh": "CNH", "boundaries": "Límites", "zbs": "ZBS" },
+    "attributions": "Atribuciones",
+    "downloads": "Descargas",
+    "files": { "sections": "Secciones censales", "municipalities": "Municipios", "zbs": "Zonas básicas de salud", "facilities": "Hospitales" },
+    "csv": "Descargar CSV: {name}"
+  },
+  "print": { "title": "Alcance · Ficha municipal", "short": "Distancia en línea recta · 3,6 km" },
+  "panel": {
+    "sheet": "Ver ficha de {name}",
+    "sheetOf": "Ficha de {name}",
+    "rankRegion": "Puesto en la Comunidad",
+    "rankMunicipality": "Puesto en el municipio",
+    "nearest": "Hospital más cercano",
+    "population": "Población (Censo 2021)",
+    "populationEst": "Población estimada (modelo)",
+    "padron2019": "Padrón 2019",
+    "municipality": "Municipio",
+    "beds": "Camas",
+    "ownership": "Titularidad",
+    "class": "Tipo (CNH)",
+    "noBeds": "Sin camas en el CNH (no entra en el indicador)",
+    "empty": "No hay datos de esta zona en la versión publicada.",
+    "share": "Oferta de otros municipios",
+    "table": "Ver en la tabla de datos"
+  }
+}

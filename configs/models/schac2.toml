@@ -1,0 +1,34 @@
+# SCHAC2 parameters (engine.models.schac2.SCHAC2Params), thesis §4.3.4.
+# Top level: legacy SCHAC2Config defaults. [municipalities.<cmun>] overrides per municipality.
+# target_reduction_ratio defaults to None (adaptive target); TOML has no null, so it is omitted.
+# top_n_priority_nodes, max_preclusters_per_landuse, min_population_threshold and random_state
+# have no effect on the result (they had none in the legacy either); kept for fidelity.
+
+top_n_priority_nodes = 50
+population_threshold_pct = 0.05        # theta: max share of the municipal population per pre-cluster
+max_preclusters_per_landuse = 10
+min_clusters = 3
+max_clusters = 30
+max_search_distance = 200.0            # metres, phase 1 cell graph
+population_weight = 0.3                # density-difference weight of the merge distance
+early_termination_threshold = 0.01     # stop when the best merge quality falls below it (after step 10)
+min_population_threshold = 1.0
+land_use_constraint = true             # phase 1 grows same-land-use pre-clusters only
+contiguity_requirement = true
+random_state = 42
+
+# Carabaña: thesis configuration (legacy generate_carabana_schac2.py).
+[municipalities.28035]
+top_n_priority_nodes = 30
+population_threshold_pct = 0.08
+max_preclusters_per_landuse = 8
+min_clusters = 5
+max_clusters = 20
+target_reduction_ratio = 15.0
+max_search_distance = 300.0
+population_weight = 0.4
+early_termination_threshold = 0.02
+min_population_threshold = 1.0
+land_use_constraint = true
+contiguity_requirement = true
+random_state = 42

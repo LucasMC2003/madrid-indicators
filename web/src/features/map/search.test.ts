@@ -9,6 +9,7 @@ const ENTRIES: SearchEntry[] = [
   { kind: "zbs", id: "069", label: "ZBS Doctor Laín Entralgo", cmun: null, bbox },
   { kind: "municipio", id: "28035", label: "Carabaña", cmun: "28035", bbox },
   { kind: "municipio", id: "28007", label: "Alcorcón", cmun: "28007", bbox },
+  { kind: "hospital", id: "hospital:CH0080", label: "HOSPITAL UNIVERSITARIO FUNDACION ALCORCON · Alcorcón", cmun: "28007", bbox },
 ];
 
 describe("normalize", () => {
@@ -27,7 +28,7 @@ describe("searchEntries", () => {
   it("ranks the exact municipality first, without accents", () => {
     const results = searchEntries(ENTRIES, "alcorcon");
     expect(results[0]).toMatchObject({ kind: "municipio", id: "28007" });
-    expect(results.map((r) => r.id)).toEqual(["28007", "2800701001", "2800701002"]);
+    expect(results.map((r) => r.id)).toEqual(["28007", "2800701001", "2800701002", "hospital:CH0080"]);
   });
 
   it("finds by INE code", () => {
@@ -52,5 +53,9 @@ describe("searchEntries", () => {
 
   it("limits the number of results", () => {
     expect(searchEntries(ENTRIES, "a", 2)).toHaveLength(2);
+  });
+
+  it("finds hospitals by name so they can be selected without a pointer (WCAG 2.1.1)", () => {
+    expect(searchEntries(ENTRIES, "fundacion")[0]).toMatchObject({ kind: "hospital", id: "hospital:CH0080" });
   });
 });

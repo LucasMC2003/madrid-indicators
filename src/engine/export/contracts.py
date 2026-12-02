@@ -121,7 +121,7 @@ class FactSheet(_Frozen):
 
 
 class SearchEntry(_Frozen):
-    kind: Literal["municipio", "seccion", "zbs"]
+    kind: Literal["municipio", "seccion", "zbs", "hospital"]
     id: str
     label: str
     cmun: str | None

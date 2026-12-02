@@ -31,7 +31,7 @@ test("Alcorcón fact sheet: KPIs, notes, tables and charts", async ({ page }) =>
   await expect(page.getByRole("table", { name: /modelo de población/ })).toContainText("Dasimétrico (usos del suelo)");
 
   await expect(page.getByRole("link", { name: "Ver en el mapa" })).toHaveAttribute("href", "/?sel=municipio:28007");
-  await expect(page.getByTestId("data-sources")).toContainText("fixture-28035-28007-v3");
+  await expect(page.getByTestId("data-sources")).toContainText("fixture-28035-28007-v4");
   await expect(page.getByTestId("data-sources")).toContainText("Catálogo Nacional de Hospitales");
   await expectAccessible(page);
 });
@@ -65,7 +65,7 @@ test("print media hides navigation and shows URL and version", async ({ page }) 
   await expect(page.getByRole("link", { name: "Ver en el mapa" })).toBeHidden();
   const footer = page.getByTestId("print-footer");
   await expect(footer).toBeVisible();
-  await expect(footer).toContainText("fixture-28035-28007-v3");
+  await expect(footer).toContainText("fixture-28035-28007-v4");
   await expect(footer).toContainText("/municipio/28007/");
   await expect(page.getByRole("table", { name: /modelo de población/ })).toBeVisible();
   await expectAccessible(page);

@@ -44,12 +44,12 @@
     "band": "{band} habitantes (estimado)"
   },
   "search": {
-    "label": "Buscar municipio, sección censal o zona básica de salud",
-    "placeholder": "Municipio, sección o ZBS",
+    "label": "Buscar municipio, sección censal, zona básica de salud u hospital",
+    "placeholder": "Municipio, sección, ZBS u hospital",
     "results": "{n} resultados",
     "noResults": "No hay resultados para «{q}». Prueba con el código INE.",
     "loading": "Cargando el índice de búsqueda…",
-    "kinds": { "municipio": "Municipio", "seccion": "Sección censal", "zbs": "Zona básica de salud" }
+    "kinds": { "municipio": "Municipio", "seccion": "Sección censal", "zbs": "Zona básica de salud", "hospital": "Hospital" }
   },
   "zoom": { "group": "Zoom del mapa", "in": "Acercar", "out": "Alejar", "reset": "Ver toda la región" },
   "sheet": {

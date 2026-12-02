@@ -1,6 +1,6 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import fixtureManifest from "../../../fixtures/data/fixture-28035-28007-v3/manifest.json";
+import fixtureManifest from "../../../fixtures/data/fixture-28035-28007-v4/manifest.json";
 import type { Manifest } from "@/types/generated/manifest";
 import { MethodologyPage } from "./MethodologyPage";
 

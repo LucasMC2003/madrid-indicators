@@ -7,7 +7,7 @@ for (const route of ROUTES) {
     await page.goto(route);
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByTestId("data-version")).toHaveText("fixture-28035-28007-v3");
+    await expect(page.getByTestId("data-version")).toHaveText("fixture-28035-28007-v4");
     await expect(page.getByTestId("site-footer")).toContainText("Fuente: INE");
     await expect(page.getByTestId("site-footer")).toContainText("línea recta");
     await expectAccessible(page);

@@ -18,7 +18,7 @@ The web reads **only** these artifacts; anything not listed here is never publis
   manifest.json
   tiles/indicators.pmtiles          layers: sections, zbs, municipalities, grid_250m, facilities
   sheets/municipalities/<cmun>.json one fact sheet per municipality
-  index/search.json                 search index: municipalities, sections, ZBS
+  index/search.json                 search index: municipalities, sections, ZBS, hospitals (point bbox)
   tables/{sections,zbs,municipalities,grid_250m,facilities}.csv   downloads (UTF-8, `,`, `.` decimal)
   schemas/*.schema.json             JSON Schemas generated from the pydantic models
 ```

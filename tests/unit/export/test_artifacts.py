@@ -99,11 +99,22 @@ def test_fact_sheets_and_search_index_follow_their_contracts(marts, tmp_path):
     assert sheet.n_ranked == 2
     index = SearchIndex.model_validate_json((folder / "index/search.json").read_text())
     kinds = {e.kind for e in index.entries}
-    assert kinds == {"municipio", "seccion", "zbs"}
+    assert kinds == {"municipio", "seccion", "zbs", "hospital"}
     bbox = next(e.bbox for e in index.entries if e.id == "28001")
     assert bbox[0] < bbox[2] and bbox[1] < bbox[3]  # WGS84 lon/lat
     for name in ("manifest", "fact-sheet", "search-index"):
         assert json.loads((folder / f"schemas/{name}.schema.json").read_text())["title"]
+
+
+def test_search_index_lists_every_hospital_so_keyboard_users_can_select_it(marts, tmp_path):
+    folder = _write(marts, tmp_path)
+    index = SearchIndex.model_validate_json((folder / "index/search.json").read_text())
+    hospitals = [e for e in index.entries if e.kind == "hospital"]
+    assert [e.id for e in hospitals] == ["h1", "h2", "h3"]  # beds unknown included: they are on the map too
+    first = hospitals[0]
+    assert first.label == "H Uno · 28001"
+    assert first.cmun == "28001"
+    assert first.bbox[0] == first.bbox[2] and first.bbox[1] == first.bbox[3]  # a point
 
 
 def test_grid_table_never_contains_suppressed_cells_or_exact_counts(marts, tmp_path):

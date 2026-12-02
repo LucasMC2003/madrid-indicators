@@ -4,7 +4,7 @@ import { getFactSheet, getManifest, getSearchIndex, listMunicipalities } from ".
 describe("build-time data loader (fixture version)", () => {
   it("reads the pinned manifest", () => {
     const manifest = getManifest();
-    expect(manifest.version).toBe(process.env.NEXT_PUBLIC_DATA_VERSION ?? "fixture-28035-28007-v3");
+    expect(manifest.version).toBe(process.env.NEXT_PUBLIC_DATA_VERSION ?? "fixture-28035-28007-v4");
     expect(manifest.attributions.length).toBeGreaterThan(0);
   });
 

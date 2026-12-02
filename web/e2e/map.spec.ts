@@ -44,6 +44,19 @@ test("search «Alcorcon» selects the municipality and announces it", async ({ p
   await expectAccessible(page);
 });
 
+test("a hospital can be found and selected with the keyboard alone (WCAG 2.1.1)", async ({ page }) => {
+  await page.goto("/");
+  await waitForMap(page);
+  const box = page.getByRole("combobox", { name: /Buscar municipio/ });
+  await box.focus();
+  await page.keyboard.type("fundacion alcorcon");
+  await expect(page.getByRole("option", { name: /FUNDACION ALCORCON/ }).first()).toContainText("Hospital");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/sel=hospital%3Ahospital%3ACH0080/);
+  await expect(page.getByRole("status").filter({ hasText: "Seleccionad" })).toContainText("FUNDACION ALCORCON");
+  await expectAccessible(page);
+});
+
 test("search without results says so", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("combobox", { name: /Buscar municipio/ }).fill("zzzz");

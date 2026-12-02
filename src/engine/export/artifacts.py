@@ -159,7 +159,7 @@ def _write_contents(marts: Marts, folder: Path, version: str, created: str, tile
         _write_json(folder / "sheets" / "municipalities" / f"{cmun}.json", sheet)
     _write_json(
         folder / "index" / "search.json",
-        search_index(version, marts.municipalities, marts.sections, marts.zbs),
+        search_index(version, marts.municipalities, marts.sections, marts.zbs, marts.facilities),
     )
     for name, model in SCHEMAS.items():
         _write_text(folder / "schemas" / f"{name}.schema.json", _dumps(model.model_json_schema()))

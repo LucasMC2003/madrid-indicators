@@ -2,7 +2,7 @@
 import type { SearchEntry } from "@/types/generated/search-index";
 
 export const SEARCH_LIMIT = 8;
-const KIND_ORDER: Record<SearchEntry["kind"], number> = { municipio: 0, zbs: 1, seccion: 2 };
+const KIND_ORDER: Record<SearchEntry["kind"], number> = { municipio: 0, zbs: 1, hospital: 2, seccion: 3 };
 
 export function normalize(text: string): string {
   return text

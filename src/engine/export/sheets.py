@@ -171,9 +171,16 @@ def fact_sheets(
 
 
 def search_index(
-    version: str, municipalities: gpd.GeoDataFrame, sections: gpd.GeoDataFrame, zbs: gpd.GeoDataFrame
+    version: str,
+    municipalities: gpd.GeoDataFrame,
+    sections: gpd.GeoDataFrame,
+    zbs: gpd.GeoDataFrame,
+    facilities: gpd.GeoDataFrame,
 ) -> SearchIndex:
-    """Entries for every municipality, section and ZBS with their WGS84 bounding boxes."""
+    """Entries for every municipality, section, ZBS and hospital with their WGS84 bounding boxes.
+
+    Hospitals are points on the map; listing them here makes them selectable without a pointer (WCAG 2.1.1).
+    """
     entries = [
         SearchEntry(kind="municipio", id=row.cmun, label=row.name, cmun=row.cmun, bbox=box)
         for row, box in zip(municipalities.itertuples(), _bboxes(municipalities), strict=True)
@@ -192,5 +199,15 @@ def search_index(
         SearchEntry(kind="zbs", id=row.zbs_code, label=f"ZBS {row.name}", cmun=None, bbox=box)
         for row, box in zip(zbs.itertuples(), _bboxes(zbs), strict=True)
     ]
-    order = {"municipio": 0, "zbs": 1, "seccion": 2}
+    entries += [
+        SearchEntry(
+            kind="hospital",
+            id=row.facility_id,
+            label=f"{row.name} · {row.municipality}",
+            cmun=row.cmun,
+            bbox=box,
+        )
+        for row, box in zip(facilities.itertuples(), _bboxes(facilities), strict=True)
+    ]
+    order = {"municipio": 0, "zbs": 1, "hospital": 2, "seccion": 3}
     return SearchIndex(version=version, entries=sorted(entries, key=lambda e: (order[e.kind], e.id)))

@@ -5,7 +5,7 @@ import path from "node:path";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { parseCsv } from "@/lib/csv";
 
-const FIXTURE = path.resolve(__dirname, "../../../fixtures/data/fixture-28035-28007-v3");
+const FIXTURE = path.resolve(__dirname, "../../../fixtures/data/fixture-28035-28007-v4");
 const json = (relative: string) => JSON.parse(readFileSync(path.join(FIXTURE, relative), "utf8"));
 const csv = (name: string) => parseCsv(readFileSync(path.join(FIXTURE, "tables", `${name}.csv`), "utf8"));
 

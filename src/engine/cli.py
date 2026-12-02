@@ -132,3 +132,24 @@ def runs() -> None:
         return
     for row in registry.sort_values(["created", "run_id"]).itertuples():
         typer.echo(f"{row.run_id}  {row.model:<22} {row.created}")
+
+
+@app.command("export")
+def export_version(
+    version: Annotated[str, typer.Option(help="Data version label, e.g. 20261202-<run_id> (immutable).")],
+    muni: Annotated[
+        list[str] | None, typer.Option("--muni", "-m", help="Subset (scope 'partial'); default the region.")
+    ] = None,
+    tiles: Annotated[bool, typer.Option(help="Build the PMTiles archive (needs tippecanoe).")] = True,
+) -> None:
+    """Write the public data version (marts, fact sheets, tiles, manifest) to data/public/<version>/."""
+    from engine.export.artifacts import write_version
+    from engine.export.build import build_marts
+
+    settings = Settings()
+    try:
+        marts = build_marts(muni, settings=settings)
+        folder = write_version(marts, settings.public_dir, version, tiles=tiles)
+    except (KeyError, FileNotFoundError, FileExistsError, ValueError) as error:
+        raise _fail(error) from error
+    typer.echo(f"{marts.scope} data version {version}: {folder}")

@@ -77,7 +77,9 @@ def _nearest(points: pd.DataFrame, hospitals: gpd.GeoDataFrame) -> pd.DataFrame:
 
 def _largest_overlap(left: gpd.GeoDataFrame, key: str, right: gpd.GeoDataFrame, right_key: str) -> pd.Series:
     """For each ``left[key]``, the ``right[right_key]`` with the largest overlapping area."""
-    pieces = gpd.overlay(left[[key, "geometry"]], right[[right_key, "geometry"]], how="intersection")
+    pieces = gpd.overlay(
+        left[[key, "geometry"]], right[[right_key, "geometry"]], how="intersection", keep_geom_type=True
+    )
     pieces["area"] = pieces.geometry.area
     best = pieces.sort_values([key, "area", right_key], ascending=[True, False, True])
     return best.drop_duplicates(key).set_index(key)[right_key]
@@ -181,12 +183,17 @@ def _neighbours(municipalities: gpd.GeoDataFrame) -> pd.Series:
     return municipalities["cmun"].map(lists).apply(_as_list)
 
 
-def facilities_mart(facilities: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
-    """Hospitals in WGS84 with CNH beds, ownership and class (``beds`` null when not in CNH)."""
+def facilities_mart(facilities: gpd.GeoDataFrame, names: pd.Series | None = None) -> gpd.GeoDataFrame:
+    """Hospitals in WGS84 with CNH beds, ownership and class (``beds`` null when not in CNH).
+
+    ``names`` maps INE codes to municipality names for the ``municipality`` column (default: the code).
+    """
     hospitals = facilities[facilities["kind"] == "hospital"].sort_values("facility_id")
     columns = ["facility_id", "name", "cmun", "capacity", "ownership", "subtype", "n_services", "geometry"]
     mart = hospitals[columns].rename(columns={"capacity": "beds", "subtype": "hospital_class"})
     mart["beds"] = mart["beds"].round().astype("Int64")
+    mart.insert(3, "municipality", mart["cmun"].map(names) if names is not None else mart["cmun"])
+    mart["municipality"] = mart["municipality"].fillna(mart["cmun"])
     return mart.to_crs(WGS84).reset_index(drop=True)
 
 

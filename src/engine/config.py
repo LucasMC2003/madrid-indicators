@@ -34,6 +34,7 @@ class SourceLayout:
     public_schools: str = "ceduca_t/educapu/educapu.shp"
     private_schools: str = "ceduca_t/educapr/educapr.shp"
     hospital_cnh: str = "hospital_capacity/cnh_2025/CNH_2025.xlsx"
+    zbs: str = "zbs/zonas_basicas_salud/zonas_basicas_salud.shp"
     health_registry: str = (
         "hospital_capacity/cm_centros_sanitarios/centros_servicios_establecimientos_sanitarios_2026-12-01.csv"
     )
@@ -59,6 +60,11 @@ class Settings(BaseSettings):
     @cached_property
     def silver_dir(self) -> Path:
         return self.data_dir / "silver"
+
+    @cached_property
+    def public_dir(self) -> Path:
+        """Immutable public data versions written by ``engine export`` (docs/DATA_PRODUCT.md)."""
+        return self.data_dir / "public"
 
     @cached_property
     def manifest_dir(self) -> Path:

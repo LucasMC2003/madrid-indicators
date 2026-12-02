@@ -41,6 +41,7 @@ def mini_settings(tmp_path: Path) -> Settings:
         (layout.pharmacies, "facilities/farmacias"),
         (layout.public_schools, "facilities/educapu"),
         (layout.private_schools, "facilities/educapr"),
+        (layout.zbs, "zbs/zonas_basicas_salud"),
     ]:
         _copy_shapefile(FIXTURES / source, raw / target)
     shutil.copy(FIXTURES / "censo_2021_sample.csv", raw / layout.censo)

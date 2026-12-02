@@ -1,11 +1,15 @@
-/** Data tables (municipios / secciones / ZBS). OWNED BY T5 — stub from T3. */
+/** Data tables (municipios / secciones / ZBS) at `/datos/` (wireframe docs/design/table-view.md). */
+import { copy } from "@/copy";
 import type { Manifest } from "@/types/generated/manifest";
+import { DataTableClient } from "./DataTableClient";
 
 export function DataTableView({ manifest }: { manifest: Manifest }) {
+  const sizes = Object.fromEntries(manifest.files.map((f) => [f.path, f.bytes]));
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6">
-      <h1 className="text-3xl font-semibold">Datos</h1>
-      <p className="text-sm text-muted-foreground">{manifest.version}</p>
+    <div className="mx-auto w-full max-w-7xl space-y-4 px-4 py-6">
+      <h1 className="text-3xl font-semibold">{copy.table.title}</h1>
+      <p className="max-w-prose text-muted-foreground">{copy.table.lead}</p>
+      <DataTableClient breaks={manifest.class_breaks} sizes={sizes} />
     </div>
   );
 }

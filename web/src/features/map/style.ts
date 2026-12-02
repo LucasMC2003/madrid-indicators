@@ -236,37 +236,64 @@ export function hoverFilters(hovered: { sourceLayer: "sections" | "municipalitie
   return filters;
 }
 
+/** Basemap symbol layers kept as orientation labels: town and neighbourhood names. */
+const LABEL_LAYERS = /^places_(locality|subplace)$/;
+const LABEL_HALO_WIDTH = 1.5;
+
 /**
- * Basemap areas go below the choropleth, roads above it (white, 40 %); labels are dropped because the site
- * serves no glyphs (no third-party font requests).
+ * Basemap areas go below the choropleth, roads above it (white, 40 %). Place names become ink labels with a white
+ * halo so they stay legible over every class; other symbol layers are dropped. Glyphs are self-hosted next to the
+ * basemap (no third-party font requests).
  */
 export function splitBasemapLayers(layers: LayerSpecification[]) {
   const below = layers.filter((l) => l.type === "background" || l.type === "fill");
   const above = layers
     .filter((l) => l.type === "line" && /^(roads|bridges|tunnels)/.test(l.id))
     .map((l) => ({ ...l, paint: { ...(l as { paint?: object }).paint, "line-color": TOKENS["map-road"], "line-opacity": 0.4 } }) as LayerSpecification);
-  return { below, above };
+  const labels = layers
+    .filter((l) => l.type === "symbol" && LABEL_LAYERS.test(l.id))
+    .map(
+      (l) =>
+        ({
+          ...l,
+          paint: {
+            ...(l as { paint?: object }).paint,
+            "text-color": TOKENS["ink-950"],
+            "text-halo-color": WHITE,
+            "text-halo-width": LABEL_HALO_WIDTH,
+          },
+        }) as LayerSpecification,
+    );
+  return { below, above, labels };
 }
 
 export interface StyleOptions {
   tilesUrl: string;
   basemapUrl: string;
+  /** Glyph URL template (`{fontstack}/{range}.pbf`), or "" when no glyphs are served: labels are then omitted. */
+  glyphsUrl: string;
   basemapLayers: LayerSpecification[];
   overlays: LayerSpecification[];
 }
 
-export function buildStyle({ tilesUrl, basemapUrl, basemapLayers, overlays }: StyleOptions): StyleSpecification {
-  const { below, above } = basemapUrl ? splitBasemapLayers(basemapLayers) : { below: [], above: [] };
+export function buildStyle({ tilesUrl, basemapUrl, glyphsUrl, basemapLayers, overlays }: StyleOptions): StyleSpecification {
+  const split = basemapUrl ? splitBasemapLayers(basemapLayers) : { below: [], above: [], labels: [] };
+  const { below, above } = split;
+  const labels = glyphsUrl ? split.labels : [];
   const land: LayerSpecification = { id: "land", type: "background", paint: { "background-color": TOKENS["map-land"] } };
   const firstBoundary = overlays.findIndex((l) => l.id === "sections-casing");
   const fills = firstBoundary < 0 ? overlays : overlays.slice(0, firstBoundary);
   const rest = firstBoundary < 0 ? [] : overlays.slice(firstBoundary);
+  // Labels go over the boundaries but under the hospitals, which keep placement priority.
+  const hospitals = rest.findIndex((l) => l.id === "hospitals");
+  const top = hospitals < 0 ? [...rest, ...labels] : [...rest.slice(0, hospitals), ...labels, ...rest.slice(hospitals)];
   return {
     version: 8,
+    ...(labels.length ? { glyphs: glyphsUrl } : {}),
     sources: {
       [INDICATOR_SOURCE]: { type: "vector", url: `pmtiles://${tilesUrl}`, promoteId: { ...SOURCE_LAYER_IDS } },
       ...(basemapUrl ? { [BASEMAP_SOURCE]: { type: "vector", url: `pmtiles://${basemapUrl}`, attribution: BASEMAP_ATTRIBUTION } } : {}),
     },
-    layers: [...(below.length ? below : [land]), ...fills, ...above, ...rest],
+    layers: [...(below.length ? below : [land]), ...fills, ...above, ...top],
   } as StyleSpecification;
 }

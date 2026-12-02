@@ -24,5 +24,8 @@ const basemap = process.env.BASEMAP_FILE;
 if (basemap && existsSync(basemap)) {
   mkdirSync(path.join(target, "basemap"), { recursive: true });
   cpSync(basemap, path.join(target, "basemap", "basemap.pmtiles"));
+  // Self-hosted label glyphs (Noto Sans, OFL 1.1) live next to the basemap file, in glyphs/<fontstack>/<range>.pbf.
+  const glyphs = path.join(path.dirname(basemap), "glyphs");
+  if (existsSync(glyphs)) cpSync(glyphs, path.join(target, "basemap", "glyphs"), { recursive: true });
 }
 console.log(`sync-data: ${version} -> public/data${basemap && existsSync(basemap) ? " (+ basemap)" : ""}`);

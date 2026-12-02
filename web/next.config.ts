@@ -8,6 +8,7 @@ const pinned = JSON.parse(readFileSync(path.join(__dirname, "data-version.json")
 };
 const version = process.env.DATA_VERSION ?? pinned.version;
 const basemapSynced = existsSync(path.join(__dirname, "public", "data", "basemap", "basemap.pmtiles"));
+const glyphsSynced = existsSync(path.join(__dirname, "public", "data", "basemap", "glyphs"));
 
 const nextConfig: NextConfig = {
   output: "export",
@@ -20,6 +21,8 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_DATA_BASE_URL: process.env.NEXT_PUBLIC_DATA_BASE_URL ?? "/data",
     NEXT_PUBLIC_BASEMAP_URL:
       process.env.NEXT_PUBLIC_BASEMAP_URL ?? (basemapSynced ? "/data/basemap/basemap.pmtiles" : ""),
+    NEXT_PUBLIC_GLYPHS_URL:
+      process.env.NEXT_PUBLIC_GLYPHS_URL ?? (glyphsSynced ? "/data/basemap/glyphs/{fontstack}/{range}.pbf" : ""),
   },
   turbopack: {
     rules: {

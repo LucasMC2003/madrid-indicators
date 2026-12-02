@@ -109,6 +109,7 @@ written to `manifest.json` (`class_breaks.<field>`); the legend shows the numeri
 |---|---|---|---|
 | `raw/zbs/zonas_basicas_salud.zip` | datos.comunidad.madrid, dataset `covid19_tia_zonas_basicas_salud` (CC BY 4.0), modified 2024-06-03 | 5,180,599 B | `52811db0…f2ab88692` |
 | `basemap/madrid-20261201.pmtiles` | `pmtiles extract https://build.protomaps.com/20261201.pmtiles --bbox=-4.58,39.88,-3.05,41.17 --maxzoom=14` (Protomaps basemap v4.15.2, ODbL) | 58,155,124 B | `79d58880…f2a71e` |
+| `basemap/glyphs/Noto Sans {Regular,Medium,Italic}/{0-255,256-511,8192-8447}.pbf` (9 files) | `https://protomaps.github.io/basemaps-assets/fonts/<fontstack>/<range>.pbf` (Noto Sans, OFL 1.1), synced next to the basemap by `web/scripts/sync-data.mjs` | 805,565 B | `../data/basemap/glyphs.sha256` |
 
 Tools (Homebrew, author approval): tippecanoe 2.79.0, pmtiles CLI 1.31.2, pnpm 12.25.1.
 

@@ -84,3 +84,4 @@ or the Registro Electrónico General addressed to the Dirección General del Cat
 | Comunidad de Madrid (boundaries, Nomecalles, ZBS) | CC BY 4.0; credit "Fuente de los datos: Comunidad de Madrid" plus date | see `engine.export.metadata.ATTRIBUTIONS` |
 | Ministerio de Sanidad (CNH) | reuse citing source and date, meaning not altered | "Ministerio de Sanidad, Catálogo Nacional de Hospitales 2025 (datos a 31-12-2024)…" |
 | OpenStreetMap via Protomaps basemap | ODbL 1.0 (produced work) | "© OpenStreetMap contributors, Protomaps." |
+| Noto Sans glyphs (basemap labels) | SIL Open Font License 1.1 (self-hosted PBF glyph ranges) | none required on the map; listed in `docs/DATA_PRODUCT.md` |

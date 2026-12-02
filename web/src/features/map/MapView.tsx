@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { copy } from "@/copy";
-import { BASEMAP_URL, dataUrl } from "@/lib/config";
+import { BASEMAP_URL, dataUrl, GLYPHS_URL } from "@/lib/config";
 import type { Layer, MapView as View, Selection } from "@/lib/url-state";
 import type { MapController, MapFailure } from "./engine";
 import type { IndicatorBreaks } from "./style";
@@ -68,6 +68,7 @@ export function MapView(props: Props) {
             container: element,
             tilesUrl: dataUrl("tiles/indicators.pmtiles"),
             basemapUrl: BASEMAP_URL,
+            glyphsUrl: GLYPHS_URL,
             breaks: now.breaks,
             capa: now.capa,
             zbs: now.zbs,

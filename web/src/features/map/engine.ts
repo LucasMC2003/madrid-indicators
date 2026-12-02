@@ -51,6 +51,7 @@ export interface MapInit {
   container: HTMLElement;
   tilesUrl: string;
   basemapUrl: string;
+  glyphsUrl: string;
   breaks: IndicatorBreaks;
   capa: Layer;
   zbs: boolean;
@@ -87,6 +88,17 @@ function prepare(): Promise<void> {
     setup = null;
   });
   return setup;
+}
+
+/** MapLibre needs absolute glyph URLs; `new URL` would percent-encode the `{fontstack}` placeholders. */
+function absoluteTemplate(template: string): string {
+  return template.startsWith("/") ? `${window.location.origin}${template}` : template;
+}
+
+/** A missing glyph range only drops some label characters; it must not turn the map into an error state. */
+function isGlyphError(event: unknown): boolean {
+  const error = (event as { error?: { message?: string; url?: string } }).error;
+  return /\.pbf|glyph/i.test(`${error?.url ?? ""} ${error?.message ?? ""}`);
 }
 
 function basemap(basemapUrl: string): LayerSpecification[] {
@@ -164,7 +176,7 @@ function wireEvents(map: MapLibreMap, callbacks: MapCallbacks) {
   });
   map.on("error", (event) => {
     const sourceId = (event as { sourceId?: string }).sourceId;
-    if (!ready || sourceId === INDICATOR_SOURCE) callbacks.onError("tiles");
+    if (sourceId === INDICATOR_SOURCE || (!ready && !isGlyphError(event))) callbacks.onError("tiles");
   });
   map.getCanvas().addEventListener("webglcontextlost", () => callbacks.onError("webgl"));
 }
@@ -185,6 +197,7 @@ export async function createMap(init: MapInit, callbacks: MapCallbacks): Promise
   const style = buildStyle({
     tilesUrl: init.tilesUrl,
     basemapUrl: init.basemapUrl,
+    glyphsUrl: absoluteTemplate(init.glyphsUrl),
     basemapLayers: basemap(init.basemapUrl),
     overlays: buildOverlayLayers({ breaks: init.breaks, capa: init.capa, zbs: init.zbs }),
   });

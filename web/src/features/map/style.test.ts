@@ -156,7 +156,31 @@ describe("splitBasemapLayers / buildStyle", () => {
     { id: "places_locality", type: "symbol", source: "basemap", "source-layer": "places", layout: {} },
   ] as LayerSpecification[];
 
-  it("keeps areas below the choropleth, roads above it and drops labels (no glyphs)", () => {
+  it("keeps place names as halo labels and drops the other symbol layers", () => {
+    const withRoadLabels = [...basemap, { id: "roads_labels_major", type: "symbol", source: "basemap", "source-layer": "roads", layout: {} }] as LayerSpecification[];
+    const { labels } = splitBasemapLayers(withRoadLabels);
+    expect(labels.map((l) => l.id)).toEqual(["places_locality"]);
+    expect((labels[0] as { paint: Record<string, unknown> }).paint).toMatchObject({
+      "text-color": TOKENS["ink-950"],
+      "text-halo-color": "#FFFFFF",
+      "text-halo-width": 1.5,
+    });
+  });
+
+  it("serves glyphs next to the basemap and draws labels under the hospitals only when glyphs exist", () => {
+    const overlays = buildOverlayLayers({ breaks: { e2sfca: BREAKS5 }, capa: "e2sfca", zbs: false });
+    const labelled = buildStyle({ tilesUrl: "/t.pmtiles", basemapUrl: "/data/basemap/basemap.pmtiles", glyphsUrl: "/data/basemap/glyphs/{fontstack}/{range}.pbf", basemapLayers: basemap, overlays });
+    expect(labelled.glyphs).toBe("/data/basemap/glyphs/{fontstack}/{range}.pbf");
+    const ids = labelled.layers.map((l) => l.id);
+    expect(ids.indexOf("places_locality")).toBeGreaterThan(ids.indexOf("sections-core"));
+    expect(ids.indexOf("places_locality")).toBeLessThan(ids.indexOf("hospitals"));
+
+    const unlabelled = buildStyle({ tilesUrl: "/t.pmtiles", basemapUrl: "/b.pmtiles", glyphsUrl: "", basemapLayers: basemap, overlays });
+    expect(unlabelled.glyphs).toBeUndefined();
+    expect(unlabelled.layers.some((l) => l.type === "symbol" && l.id.startsWith("places"))).toBe(false);
+  });
+
+  it("keeps areas below the choropleth and roads above it", () => {
     const { below, above } = splitBasemapLayers(basemap);
     expect(below.map((l) => l.id)).toEqual(["background", "earth"]);
     expect(above.map((l) => l.id)).toEqual(["roads_minor"]);
@@ -168,7 +192,7 @@ describe("splitBasemapLayers / buildStyle", () => {
 
   it("uses the pmtiles protocol and promotes ids, with a basemap only when configured", () => {
     const overlays = buildOverlayLayers({ breaks: { e2sfca: BREAKS5 }, capa: "e2sfca", zbs: false });
-    const withBase = buildStyle({ tilesUrl: "/data/v/tiles/indicators.pmtiles", basemapUrl: "/b.pmtiles", basemapLayers: basemap, overlays });
+    const withBase = buildStyle({ tilesUrl: "/data/v/tiles/indicators.pmtiles", basemapUrl: "/b.pmtiles", glyphsUrl: "", basemapLayers: basemap, overlays });
     expect(withBase.sources[INDICATOR_SOURCE]).toMatchObject({
       type: "vector",
       url: "pmtiles:///data/v/tiles/indicators.pmtiles",
@@ -183,7 +207,7 @@ describe("splitBasemapLayers / buildStyle", () => {
     expect(ids.indexOf("roads_minor")).toBeLessThan(ids.indexOf("sections-casing"));
     expect(ids.indexOf("roads_minor")).toBeGreaterThan(ids.indexOf("poblacion-fill"));
 
-    const bare = buildStyle({ tilesUrl: "/t.pmtiles", basemapUrl: "", basemapLayers: [], overlays });
+    const bare = buildStyle({ tilesUrl: "/t.pmtiles", basemapUrl: "", glyphsUrl: "", basemapLayers: [], overlays });
     expect(bare.sources.basemap).toBeUndefined();
     expect(bare.layers[0]).toMatchObject({ id: "land", type: "background", paint: { "background-color": TOKENS["map-land"] } });
   });

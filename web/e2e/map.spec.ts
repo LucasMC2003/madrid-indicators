@@ -1,0 +1,106 @@
+import type { Page } from "@playwright/test";
+import { expect, expectAccessible, FIXTURE, test } from "./fixtures";
+
+const map = (page: Page) => page.getByTestId("map");
+const waitForMap = async (page: Page) => expect(map(page)).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
+
+test("map loads the indicator tiles without a basemap and shows legend and method note", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Mapa de accesibilidad hospitalaria" })).toBeVisible();
+  await waitForMap(page);
+  await expect(page.locator("[data-testid=map] canvas")).toBeVisible();
+  await expect(page.getByTestId("method-note")).toContainText("línea recta, área de influencia 3,6 km");
+  const legend = page.getByTestId("map-legend");
+  await expect(legend).toContainText("Accesibilidad hospitalaria (E2SFCA)");
+  await expect(legend).toContainText("0,00 – 6,02");
+  await expect(legend).toContainText("Sin datos");
+  await expectAccessible(page);
+});
+
+test("switching the layer updates capa in the URL and the legend", async ({ page }) => {
+  await page.goto("/");
+  await waitForMap(page);
+  await page.getByRole("radio", { name: "Población estimada (modelo)" }).click();
+  await expect(page).toHaveURL(/capa=poblacion/);
+  await expect(page.getByTestId("map-legend")).toContainText("No se publican celdas con menos de 10 habitantes");
+  await page.getByRole("checkbox", { name: "Zonas básicas de salud" }).click();
+  await expect(page).toHaveURL(/zbs=1/);
+  await page.getByRole("radio", { name: "Accesibilidad (E2SFCA)" }).click();
+  await expect(page).not.toHaveURL(/capa=/);
+  await expectAccessible(page);
+});
+
+test("search «Alcorcon» selects the municipality and announces it", async ({ page }) => {
+  await page.goto("/");
+  await waitForMap(page);
+  const box = page.getByRole("combobox", { name: /Buscar municipio/ });
+  await box.fill("alcorcon");
+  const option = page.getByRole("option", { name: new RegExp(`^${FIXTURE.withHospitals.name}`) }).first();
+  await expect(option).toBeVisible();
+  await expectAccessible(page);
+  await box.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`sel=municipio%3A${FIXTURE.withHospitals.cmun}`));
+  await expect(page.getByRole("status").filter({ hasText: "Seleccionada" })).toContainText(FIXTURE.withHospitals.name);
+  await expectAccessible(page);
+});
+
+test("search without results says so", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("combobox", { name: /Buscar municipio/ }).fill("zzzz");
+  await expect(page.getByText("No hay resultados para «zzzz»")).toBeVisible();
+  await expectAccessible(page);
+});
+
+test("zoom buttons work from the keyboard and write the view to the URL", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard journey on desktop");
+  await page.goto("/?z=9&lat=40.35&lon=-3.8");
+  await waitForMap(page);
+  const zoomIn = page.getByRole("button", { name: "Acercar" });
+  const box = await zoomIn.boundingBox();
+  expect(box?.width).toBeGreaterThanOrEqual(40);
+  await zoomIn.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/z=10(&|$)/);
+  await page.getByRole("button", { name: "Alejar" }).focus();
+  await page.keyboard.press("Space");
+  await expect(page).toHaveURL(/z=9(&|$)/);
+});
+
+test("a URL with sel= restores the selection and the layer", async ({ page }) => {
+  await page.goto(`/?capa=two_sfca&sel=seccion:${FIXTURE.section}`);
+  await waitForMap(page);
+  await expect(page.getByRole("radio", { name: "Camas por 1.000 hab. (2SFCA)" })).toBeChecked();
+  await expect(page.getByRole("status").filter({ hasText: "Seleccionada" })).toContainText("sección 001");
+  await expect(page).toHaveURL(/sel=seccion%3A2800701001/);
+  await expectAccessible(page);
+});
+
+test("clicking the map selects a feature", async ({ page }) => {
+  await page.goto(`/?z=13&lat=40.3496&lon=-3.8365`);
+  await waitForMap(page);
+  const box = await map(page).boundingBox();
+  if (!box) throw new Error("no map");
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page).toHaveURL(/sel=(hospital|seccion)%3A/);
+});
+
+test("reflows at 320 px without horizontal scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  await waitForMap(page);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await expect(page.getByRole("button", { name: "Acercar" })).toBeVisible();
+  await expectAccessible(page);
+});
+
+test("tile failure shows the error state with table and fact-sheet links", async ({ page }) => {
+  await page.route("**/tiles/indicators.pmtiles", (route) => route.abort());
+  await page.goto("/");
+  await expect(map(page)).toHaveAttribute("data-state", "error", { timeout: 20_000 });
+  const alert = page.getByTestId("map-error");
+  await expect(alert).toContainText("No se ha podido cargar el mapa.");
+  await expect(alert.getByRole("link", { name: "Ver como tabla" })).toHaveAttribute("href", "/datos/");
+  await expect(alert.getByRole("button", { name: "Reintentar" })).toBeVisible();
+  await expectAccessible(page);
+});

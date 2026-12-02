@@ -220,3 +220,7 @@ commercial use); Dagster; `n_services` as a capacity metric (deferred).
   kernels are 1σ SDE ellipses floored at `min_bandwidth_m`; indicator ratios are fractions (0-1), r² is NaN
   for a constant reference, range ratio = p90/p10. `tests/fixtures/access/make_legacy_fixture.py` imports
   legacy and must be removed or frozen in S11.
+- 2026-12-02 — S2 (K-means) and S3 (SCHAC2) merged after lead review. K-means: legacy reproduced exactly, 5
+  fixes (CHANGELOG #10). SCHAC2: legacy reproduced exactly; the "unused R-tree" of the inventory was in fact a
+  300 m centroid filter on merges — removed in fix (d) and flagged as an author decision (CHANGELOG #11),
+  together with three thesis divergences (land-use constraint in merges, density units, contiguity shape).

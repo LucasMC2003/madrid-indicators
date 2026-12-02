@@ -18,6 +18,7 @@ yet**; the "Status" column says what remains.
 | 8 | Dasymetric model lost population by truncating each parcel's share with `int()` | Carabaña 1,615 of 2,169 (conservation 0.74) in `carabana_dasymetric_summary.json` | `apportion()` largest-remainder rounding (8c3a100) | all dasymetric outputs and everything downstream (K-means, SCHAC2, Tables 6.1-6.2, Figs. 6.1-6.16); effect largest in rural municipalities | fixed, not rerun |
 | 9 | Hospital capacity came from a hand-curated table of 5 hospitals whose bed counts do not match the official catalogue, and "José Germain" beds were attached to the wrong site | `hospitales_capacidad.csv` vs CNH 2025: Fuenlabrada 611/413, Severo Ochoa 436/386, Fundación Alcorcón 439/401, Quirónsalud Sur 236/81; Germain 134 belong to Aragón (CH2669), Luna (CH0060) has 41 | **Author decision 2026-12-01: use CNH 2025.** Capacity, ownership and type for 89 of 92 hospitals from CNH via `reference/hospital_cnh_crosswalk.csv`; curated table removed | Table 6.2, Fig. 6.11 (both 2SFCA variants) | fixed in stage 1, not rerun |
 | 10 | K-means: per-axis `StandardScaler` (anisotropic distances), global RNG, unweighted WCSS, empty cluster reset to (0,0), stale convergence check | legacy `kmeans_clustering/` (inventory 2026-12-01) | `engine.models.kmeans`, one commit per fix (stage 2 S2); legacy result still pinned by `expected_legacy_*` | Carabaña (k = 7): max centroid shift 1,281.6 m, 223 of 1,615 people change cluster, ARI 0.746 vs legacy — almost all from the isotropic metric; Table 6.1 and K-means figures | fixed, not rerun |
+| 11 | SCHAC2: O(n²) contiguity graph with dangling ids, density in /km² swamping the priority score, distance matrix rebuilt per merge, and a hidden 300 m centroid-distance filter (`max_search_distance`) that blocked merges of touching pre-clusters | legacy `schac2/` (inventory + S3 agent) | `engine.models.schac2`, one commit per fix (stage 2 S3). Fixes (a)-(c) change nothing on Carabaña; fix (d) removes the 300 m filter (thesis describes contiguity only) — **pending author decision**, see plan S3 notes | Carabaña: populations [129, 18, 1, 1460, 7] → [18, 6, 1, 1, 1589], max nucleus shift 54.3 m, 129 people move, ARI 0.585; Table 6.1, SCHAC2 figures | fixed, decision pending, not rerun |
 
 Verified correct (no change): standard 2SFCA matches a hand-computed example; Gaussian decay
 W(d) = exp(-d²/2β²); MAE, RMSE and SSIM implementations; min-max normalization.
@@ -31,3 +32,10 @@ Notes:
   dasymetric output is regenerated.
 - Ownership is now normalized to `public` / `private` / `mutual` (CNH functional dependency). The legacy
   enhanced 2SFCA keys its weights on `Público (SERMAS)` / `Privado`; the stage 2 port must map them.
+- SCHAC2 divergences from the thesis found in S3, recorded but not changed (author decisions): density uses
+  an assumed 0.01 km² cell instead of the parcel area; `top_n_priority_nodes`, `max_preclusters_per_landuse`,
+  `min_population_threshold` and `random_state` have no effect; the land-use constraint applies only when
+  building pre-clusters (merging only prefers same land use, 1.5 vs 0.8), so final clusters can mix uses;
+  contiguity uses 100 m squares around parcel points, not parcel polygons.
+- The legacy Carabaña dasymetric fixture has a duplicate fine `node_id` (`parcel_9866628VK7596N`, two
+  zero-population rows); harmless for tests, but legacy outputs could not be written as `node_membership`.

@@ -1,1 +1,342 @@
-{}
+{
+  "toc": "En esta página",
+  "scrollHint": "Desliza → para ver todas las columnas.",
+  "methodology": {
+    "title": "Metodología y fuentes",
+    "lead": "Cómo se calculan los indicadores de accesibilidad hospitalaria, qué datos se usan, qué límites tienen y con qué licencias se publican.",
+    "sections": {
+      "measures": {
+        "id": "que-mide",
+        "title": "Qué mide",
+        "paragraphs": [
+          "Se publican dos indicadores para cada sección censal, zona básica de salud (ZBS) y municipio de la Comunidad de Madrid. Los dos comparan las camas hospitalarias con la población que puede usarlas dentro de un área de influencia medida en distancia en línea recta.",
+          "La accesibilidad hospitalaria (E2SFCA) es el indicador principal del mapa: pondera las camas según el tipo y la titularidad del hospital, da menos peso a los hospitales más lejanos y solo cuenta los más cercanos. Las camas por 1.000 habitantes (2SFCA) son el indicador estándar, sin ponderaciones, que sirve de referencia.",
+          "Un valor más alto indica más capacidad hospitalaria al alcance de cada habitante. Los valores se publican por 1.000 habitantes y no son tiempos de viaje ni distancias."
+        ]
+      },
+      "indicators": {
+        "id": "indicadores",
+        "title": "Indicadores y fórmulas",
+        "intro": "Los dos indicadores siguen el método de dos pasos de áreas de influencia flotantes (2SFCA, Luo y Wang, 2003) descrito en los apartados 2.1.3 y 4.4 de la memoria del TFG. Cada fórmula se acompaña de una explicación en palabras.",
+        "symbolsTitle": "Símbolos",
+        "inWords": "En palabras:",
+        "twoSfca": {
+          "title": "Camas por 1.000 habitantes (2SFCA)",
+          "step1": "Paso 1 (hospitales): razón de camas por habitante de cada hospital j.",
+          "step2": "Paso 2 (población): accesibilidad del punto de población i.",
+          "words": "cada hospital reparte sus camas entre toda la población que vive a menos de la distancia del área de influencia. Cada punto de población suma lo que le corresponde de todos los hospitales que tiene dentro de esa misma distancia.",
+          "symbols": [
+            "S_j: camas instaladas del hospital j según el Catálogo Nacional de Hospitales (CNH).",
+            "P_k: población del punto de demanda k.",
+            "d_kj: distancia en línea recta, en metros, entre el punto k y el hospital j.",
+            "d₀: radio del área de influencia (tabla de parámetros)."
+          ]
+        },
+        "e2sfca": {
+          "title": "Accesibilidad hospitalaria (E2SFCA)",
+          "decay": "Decaimiento gaussiano: peso de un hospital o de una población según la distancia.",
+          "capacity": "Capacidad ponderada del hospital j.",
+          "step1": "Paso 1 (hospitales): razón entre la capacidad ponderada y la población ponderada por distancia.",
+          "step2": "Paso 2 (población): suma de las razones de los k hospitales más cercanos dentro del área de influencia, ponderadas otra vez por la distancia.",
+          "words": "es el mismo método con tres mejoras. El peso de un hospital disminuye de forma continua con la distancia en lugar de caer a cero de golpe; la capacidad de cada hospital no son solo sus camas, sino sus camas más una bonificación según su clase, multiplicadas por un factor si es de titularidad pública; y cada punto de población solo cuenta sus k hospitales más cercanos.",
+          "symbols": [
+            "W(d): peso por distancia; vale 1 a distancia 0 y unos 0,61 cuando la distancia es igual a β.",
+            "β: parámetro de decaimiento (tabla de parámetros).",
+            "f_j: factor de titularidad: 1,2 para hospitales públicos y 1 para privados y mutuas.",
+            "b_j: bonificación por clase de hospital del CNH: 50 para hospitales generales, 20 para hospitales de salud mental y tratamiento de toxicomanías y 30 para el resto.",
+            "K(i): los k hospitales más cercanos al punto i."
+          ]
+        },
+        "aggregation": {
+          "title": "Del punto de población a la sección, la ZBS y el municipio",
+          "paragraphs": [
+            "Los puntos de población son las parcelas del modelo de población publicado (apartado Población). El valor de una sección censal, una ZBS o un municipio es la media de los valores de sus puntos ponderada por su población estimada.",
+            "Los valores se multiplican por 1.000 para publicarlos por 1.000 habitantes. En la E2SFCA la unidad son camas ponderadas por 1.000 habitantes."
+          ]
+        },
+        "publishedValue": "Valor publicado = A × 1.000"
+      },
+      "parameters": {
+        "id": "parametros",
+        "title": "Parámetros",
+        "intro": "Valores con los que se ha calculado la versión de datos publicada, leídos del manifiesto (manifest.json) de esa versión.",
+        "caption": "Parámetros del cálculo de la versión de datos {version}",
+        "columns": {
+          "name": "Parámetro",
+          "value": "Valor",
+          "key": "Clave en manifest.json"
+        },
+        "labels": {
+          "distance": "Medida de distancia",
+          "d0_m": "Área de influencia (d₀)",
+          "beta_m": "Decaimiento gaussiano (β)",
+          "k": "Hospitales más cercanos considerados (k)",
+          "unit": "Unidad publicada",
+          "demand_model": "Modelo de población (demanda)"
+        },
+        "values": {
+          "euclidean": "distancia en línea recta (en metros)",
+          "per 1,000 inhabitants": "por 1.000 habitantes",
+          "dasymetric_landuse": "dasimétrico por usos del suelo (método de la memoria)"
+        },
+        "weightsCaption": "Pesos de la capacidad ponderada (E2SFCA): valores por defecto del motor de cálculo, no incluidos en el manifiesto",
+        "weightsColumns": {
+          "name": "Concepto",
+          "value": "Valor"
+        },
+        "weights": [
+          {
+            "name": "Peso de las camas",
+            "value": "1"
+          },
+          {
+            "name": "Peso de la bonificación por clase",
+            "value": "0,3"
+          },
+          {
+            "name": "Bonificación: hospitales generales",
+            "value": "50"
+          },
+          {
+            "name": "Bonificación: salud mental y tratamiento de toxicomanías",
+            "value": "20"
+          },
+          {
+            "name": "Bonificación: resto de clases",
+            "value": "30"
+          },
+          {
+            "name": "Factor de titularidad pública",
+            "value": "1,2"
+          },
+          {
+            "name": "Factor de titularidad privada o mutua",
+            "value": "1"
+          }
+        ]
+      },
+      "population": {
+        "id": "poblacion",
+        "title": "Población",
+        "paragraphs": [
+          "La población de partida es el Censo de Población y Viviendas 2021 del INE por sección censal. Para saber dónde vive la población dentro de cada municipio se reparte entre las parcelas catastrales con un modelo dasimétrico.",
+          "El modelo publicado es el dasimétrico por usos del suelo, el método de la memoria: la población censal del municipio se reparte entre sus parcelas en proporción a la superficie de cada parcela multiplicada por un peso según su uso (residencial, oficinas, comercio…). El reparto usa redondeo por restos mayores, de modo que el total del municipio se conserva exactamente. Este modelo es la demanda de los dos indicadores y la base de la población estimada (modelo) de la cuadrícula de 250 m.",
+          "Las fichas de municipio comparan además el resultado con otros modelos: dasimétrico por viviendas (añadido en este proyecto), K-means, SCHAC2 y centroides (simple y ponderado). Esas comparaciones son solo estadísticas por sección en las fichas: los puntos y agrupaciones de esos modelos no se publican.",
+          "Diferencia con la memoria: el apartado 4.4 propone usar los nodos del modelo SCHAC como demanda. La versión publicada usa el modelo dasimétrico por usos del suelo en todos los municipios, porque cubre toda la Comunidad con el mismo método."
+        ],
+        "modelParameter": "Modelo de demanda de esta versión: {model}."
+      },
+      "limits": {
+        "id": "limites",
+        "title": "Límites",
+        "intro": "Conviene tener en cuenta estos límites al interpretar los valores.",
+        "items": [
+          {
+            "title": "Distancia en línea recta",
+            "text": "Las distancias son en línea recta (euclídeas), sin red viaria ni transporte público. No reflejan barreras como la M-30, ríos o vías de tren. La memoria describe el área de influencia en minutos de viaje, pero su implementación ya usaba metros: 3.600 y 1.800 son metros, no segundos."
+          },
+          {
+            "title": "Límite de la Comunidad de Madrid",
+            "text": "Solo se cuentan hospitales de la Comunidad de Madrid. En los municipios a menos de 3,6 km del límite autonómico puede infravalorarse el acceso, porque no se cuentan hospitales cercanos de otras comunidades. Las fichas lo indican."
+          },
+          {
+            "title": "Perturbación del Censo 2021",
+            "text": "El INE perturba las cifras publicadas del Censo para proteger el secreto estadístico. Por eso la suma de las secciones no coincide exactamente con el total del municipio; las diferencias son múltiplos de 3. Los modelos parten de las cifras por sección."
+          },
+          {
+            "title": "Diseminados",
+            "text": "Las viviendas en diseminado no tienen parcela dibujada en la cartografía catastral urbana. El modelo publicado reparte la población del municipio solo entre parcelas con polígono, así que la población de los diseminados se asigna a parcelas cercanas del mismo municipio. Afecta sobre todo a municipios rurales."
+          },
+          {
+            "title": "Hospitales del Catálogo Nacional de Hospitales",
+            "text": "La capacidad son las camas instaladas del CNH 2025 (datos a 31-12-2024), que solo recoge hospitales de 10 camas o más. Los hospitales sin capacidad en el CNH, o los del CNH sin ubicación en el nomenclátor de la Comunidad, no entran en los indicadores; en la tabla de hospitales aparecen sin camas."
+          },
+          {
+            "title": "Secciones de 2024 y Censo de 2021",
+            "text": "Las secciones censales dibujadas son las de 2024 y la población es la del Censo 2021. 41 secciones de 2021 no tienen geometría en 2024 (sobre todo en Madrid); las secciones de 2024 sin correspondencia aparecen sin población."
+          },
+          {
+            "title": "Zonificación de las ZBS de 2019",
+            "text": "Los límites de las zonas básicas de salud son los únicos publicados en abierto (zonificación de 2019, con población del padrón de 2019). Pueden no reflejar cambios posteriores del Servicio Madrileño de Salud."
+          }
+        ],
+        "disclosureTitle": "Protección de datos en la cuadrícula de 250 m",
+        "disclosureIntro": "La población estimada (modelo) de la cuadrícula se publica con estas reglas, leídas del manifiesto:",
+        "disclosure": {
+          "grid_cell_m": "Celdas de {grid_cell_m} m de lado.",
+          "rounding_base": "La población estimada de cada celda se redondea a múltiplos de {rounding_base} y se muestra por tramos.",
+          "min_population": "Se suprimen las celdas con menos de {min_population} habitantes estimados.",
+          "min_dwellings": "Se suprimen las celdas con menos de {min_dwellings} viviendas.",
+          "complementary": "Supresión complementaria por {complementary}: nunca queda exactamente una celda poblada suprimida, de modo que su valor no puede deducirse restando las celdas publicadas del total publicado."
+        },
+        "complementaryValues": {
+          "section and municipality": "sección censal y municipio"
+        },
+        "disclosureOutro": "Las celdas suprimidas no se publican. Tampoco se publican valores por parcela ni los puntos de población de ningún modelo."
+      },
+      "downloads": {
+        "id": "datos-publicados",
+        "title": "Datos publicados y descargas",
+        "paragraphs": [
+          "Cada versión de datos es una carpeta inmutable: una corrección es una versión nueva, nunca una sobrescritura. El nombre de la versión indica la fecha de exportación y el identificador del cálculo.",
+          "Las tablas se descargan en CSV (UTF-8, separador coma, decimal con punto). El manifiesto (manifest.json) lista los parámetros, las fuentes, las reglas de protección y la suma de comprobación SHA-256 de cada archivo, que permite comprobar que un archivo descargado no se ha alterado."
+        ],
+        "versionLine": "Versión publicada: {version}. Generada el {created} con el motor {engine}.",
+        "manifestLink": "Descargar el manifiesto (manifest.json)",
+        "caption": "Tablas descargables de la versión {version} con su tamaño y suma de comprobación",
+        "columns": {
+          "file": "Archivo",
+          "size": "Tamaño",
+          "sha256": "SHA-256"
+        }
+      },
+      "versions": {
+        "id": "versiones",
+        "title": "Versiones y cambios respecto a la memoria",
+        "intro": "Al revisar el código de la memoria (junio de 2025) se encontraron errores que cambian sus resultados. Se corrigieron antes de publicar; el registro completo está en docs/CHANGELOG.md del repositorio. Los cambios que afectan a lo publicado:",
+        "items": [
+          "Capacidad de los hospitales: la memoria usaba una tabla manual de 5 hospitales con camas que no coinciden con el catálogo oficial. Ahora las camas, la titularidad y la clase salen del Catálogo Nacional de Hospitales 2025.",
+          "Titularidad y clase en la E2SFCA: en la memoria todos los hospitales se trataban igual, así que el factor público y la bonificación por clase no se aplicaban. Ahora se aplican.",
+          "Población: el modelo dasimétrico perdía población al truncar el reparto de cada parcela. Ahora se usa redondeo por restos mayores y el total se conserva.",
+          "Unidades: los parámetros que la memoria describe en minutos (60 y 30) se aplicaban en realidad como metros. Se mantiene la distancia en línea recta en metros y se dice así.",
+          "La E2SFCA fallaba cuando k era igual al número de hospitales. Corregido.",
+          "K-means y SCHAC2 (solo en las comparaciones de las fichas): se corrigieron la métrica de distancia, la semilla aleatoria y otros detalles de K-means, y la eficiencia de SCHAC2, manteniendo el filtro de distancia de la memoria."
+        ],
+        "outro": "Las evaluaciones de modelos de la memoria (comparaciones con puntos de interés y referencia sintética) también tenían errores; no forman parte de los datos publicados."
+      },
+      "glossary": {
+        "id": "glosario",
+        "title": "Glosario",
+        "terms": [
+          {
+            "term": "municipio",
+            "definition": "Cada uno de los 179 municipios de la Comunidad de Madrid (código INE)."
+          },
+          {
+            "term": "sección censal",
+            "definition": "Unidad territorial del INE para el censo; es la unidad más detallada con población oficial."
+          },
+          {
+            "term": "zona básica de salud (ZBS)",
+            "definition": "Área de atención primaria de la Comunidad de Madrid (zonificación de 2019)."
+          },
+          {
+            "term": "población (Censo 2021)",
+            "definition": "Cifra publicada por el INE en el Censo de Población y Viviendas 2021."
+          },
+          {
+            "term": "población estimada (modelo)",
+            "definition": "Valor calculado por el modelo de población, no una cifra oficial; se publica redondeado y por tramos."
+          },
+          {
+            "term": "accesibilidad hospitalaria (E2SFCA)",
+            "definition": "Indicador principal: camas ponderadas por 1.000 habitantes al alcance de cada punto."
+          },
+          {
+            "term": "camas por 1.000 habitantes (2SFCA)",
+            "definition": "Indicador estándar: camas instaladas por 1.000 habitantes del área de influencia."
+          },
+          {
+            "term": "distancia en línea recta",
+            "definition": "Distancia euclídea entre dos puntos, sin tener en cuenta calles ni transporte."
+          },
+          {
+            "term": "área de influencia",
+            "definition": "Distancia máxima a la que se considera que un hospital atiende a una población."
+          }
+        ]
+      },
+      "sources": {
+        "id": "fuentes",
+        "title": "Fuentes y licencias",
+        "intro": "Cada fuente se cita con el texto de atribución del manifiesto. Las condiciones de reutilización se han comprobado en la página de términos de cada editor en la fecha indicada.",
+        "caption": "Fuentes y licencias: editor, fecha de los datos, texto de atribución y términos del editor",
+        "columns": {
+          "source": "Editor y licencia",
+          "text": "Texto de atribución",
+          "licence": "Licencia",
+          "date": "Fecha de los datos",
+          "terms": "Términos del editor"
+        },
+        "noDate": "Sin fecha en el manifiesto",
+        "checkedOn": "consultado el {date}",
+        "pending": "pendiente de verificar",
+        "dateLabels": {
+          "censo": "Censo",
+          "padron": "Padrón",
+          "catastro": "Catastro",
+          "cnh": "CNH",
+          "boundaries": "Límites",
+          "zbs": "Zonificación ZBS"
+        }
+      }
+    }
+  },
+  "accessibility": {
+    "title": "Declaración de accesibilidad",
+    "intro": "[PENDIENTE: organismo responsable] se ha comprometido a hacer accesible este sitio web de conformidad con el Real Decreto 1112/2018, de 7 de septiembre, sobre accesibilidad de los sitios web y aplicaciones para dispositivos móviles del sector público.",
+    "scope": "La presente declaración de accesibilidad se aplica a este sitio web (mapa, fichas de municipio, tabla de datos y páginas de contenido).",
+    "sections": {
+      "status": {
+        "id": "situacion",
+        "title": "Situación de cumplimiento",
+        "text": "Este sitio web es parcialmente conforme con el RD 1112/2018 y con la norma UNE-EN 301549:2022 (nivel AA de las WCAG 2.2) debido a las excepciones y a la falta de conformidad de los aspectos que se indican a continuación."
+      },
+      "nonAccessible": {
+        "id": "contenido-no-accesible",
+        "title": "Contenido no accesible",
+        "intro": "El contenido que se recoge a continuación no es accesible por lo siguiente:",
+        "lackTitle": "Falta de conformidad con el RD 1112/2018",
+        "items": [
+          "El mapa interactivo se dibuja con WebGL. No permite recorrer cada sección censal, ZBS u hospital con el teclado ni leer sus valores con un lector de pantalla directamente sobre el mapa (requisitos 1.1.1 y 2.1.1 de las WCAG).",
+          "No se ha probado todavía con lectores de pantalla (NVDA, JAWS, VoiceOver); pueden existir problemas no detectados por las pruebas automáticas."
+        ],
+        "alternativesTitle": "Alternativas accesibles",
+        "alternatives": {
+          "before": "Toda la información del mapa está disponible sin él: la ",
+          "table": "tabla de datos",
+          "middle": " de municipios, secciones censales y ZBS, con descarga en CSV; la ",
+          "search": "búsqueda",
+          "after": " por nombre o código, que lleva a cada zona; y las fichas de cada municipio, que se pueden imprimir."
+        },
+        "burdenTitle": "Carga desproporcionada",
+        "burden": "No aplica.",
+        "outOfScopeTitle": "Contenido no sujeto a la normativa aplicable",
+        "outOfScope": "El mapa base procede de terceros (OpenStreetMap, Protomaps) y no está bajo el control del responsable del sitio."
+      },
+      "preparation": {
+        "id": "preparacion",
+        "title": "Preparación de la presente declaración",
+        "date": "La presente declaración fue preparada el 2 de diciembre de 2026.",
+        "method": "El método empleado para preparar la declaración ha sido una autoevaluación llevada a cabo por el propio responsable: pruebas automáticas con axe-core (criterios WCAG 2.0, 2.1 y 2.2, niveles A y AA) en cada página y estado del sitio, y revisión manual de la navegación con teclado, el orden de encabezados, el foco y la adaptación a 320 px de ancho.",
+        "review": "Última revisión de la declaración: 2 de diciembre de 2026."
+      },
+      "contact": {
+        "id": "contacto",
+        "title": "Observaciones y datos de contacto",
+        "intro": "Puede realizar comunicaciones sobre requisitos de accesibilidad (artículo 10.2.a del RD 1112/2018), por ejemplo:",
+        "items": [
+          "informar sobre cualquier posible incumplimiento por parte de este sitio web;",
+          "transmitir otras dificultades de acceso al contenido;",
+          "formular cualquier otra consulta o sugerencia de mejora relativa a la accesibilidad del sitio web."
+        ],
+        "channel": "A través de: [PENDIENTE: contacto del responsable].",
+        "requests": "También puede presentar solicitudes de información accesible y quejas (artículo 10.2.b del RD 1112/2018) por el mismo medio. Se responderá en el plazo de veinte días hábiles."
+      },
+      "procedure": {
+        "id": "procedimiento",
+        "title": "Procedimiento de aplicación",
+        "text": "Si una vez realizada una solicitud de información accesible o queja ésta hubiera sido desestimada, no se estuviera de acuerdo con la decisión adoptada, o la respuesta no cumpliera los requisitos contemplados en el artículo 12.5 del RD 1112/2018, la persona interesada podrá iniciar una reclamación ante [PENDIENTE: unidad responsable de accesibilidad]."
+      },
+      "optional": {
+        "id": "contenido-opcional",
+        "title": "Contenido opcional",
+        "items": [
+          "Tecnologías: HTML, CSS, JavaScript y WebGL (solo el mapa). Las fichas, la tabla y estas páginas funcionan sin WebGL.",
+          "Navegador usado en las pruebas: Google Chrome en escritorio y en emulación de móvil.",
+          "El sitio respeta la preferencia del sistema de reducir el movimiento y admite ampliación hasta el 400 % sin pérdida de contenido."
+        ]
+      }
+    }
+  }
+}

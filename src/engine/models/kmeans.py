@@ -90,8 +90,8 @@ def _scale(points: Array) -> tuple[Array, _Frame]:
 
 
 def _distances(data: Array, centroids: Array) -> Array:
-    """(n, k) Euclidean distances from every point to every centroid."""
-    return np.linalg.norm(data[:, None, :] - centroids[None, :, :], axis=2)
+    """(n, k) Euclidean distances from every point to every centroid (bit-identical to ``np.linalg.norm``)."""
+    return _pair_distances(data, centroids)
 
 
 def _init_centroids(
@@ -169,35 +169,83 @@ def _lloyd(data: Array, initial: Array, weights: Array | None, params: KMeansPar
 # --- k selection -------------------------------------------------------------------------------
 
 
-def _weighted_silhouette(data: Array, labels: Array, weights: Array | None) -> float:
-    """Population-weighted mean silhouette: weighted mean distances a(i), b(i) (legacy), and s(i) = 0 when
-    no other member of the cluster has population (Rousseeuw; the legacy gave 1, CHANGELOG #12)."""
+@dataclass(frozen=True)
+class _Partition:
+    """One labelling prepared for the silhouette: member weights per cluster (n, k) and cluster totals."""
+
+    index: Array
+    member_weight: Array
+    cluster_weight: Array
+
+
+def _partition(labels: Array, w: Array) -> _Partition | None:
+    """``None`` when the labelling has fewer than two clusters (silhouette 0)."""
     classes, index = np.unique(labels, return_inverse=True)
     if len(classes) < 2:
-        return 0.0
+        return None
+    member_weight = np.zeros((len(labels), len(classes)))
+    member_weight[np.arange(len(labels)), index] = w
+    return _Partition(index, member_weight, member_weight.sum(axis=0))
+
+
+def _pair_distances(rows: Array, data: Array) -> Array:
+    """(len(rows), n) Euclidean distances computed in place, without the 3-D temporary.
+
+    Bit-identical to ``np.linalg.norm(rows[:, None] - data, axis=2)``: numpy computes
+    ``sqrt(add.reduce(d * d))``, a left-to-right sum over the coordinates.
+    """
+    distances = np.subtract.outer(rows[:, 0], data[:, 0])
+    distances *= distances
+    for axis in range(1, data.shape[1]):
+        delta = np.subtract.outer(rows[:, axis], data[:, axis])
+        delta *= delta
+        distances += delta
+    return np.sqrt(distances, out=distances)
+
+
+def _chunk_scores(block: Array, rows: slice, part: _Partition, w: Array) -> Array:
+    """Silhouette s(i) of one chunk of rows; ``block`` = their summed weighted distance to each cluster."""
+    own = part.index[rows]
+    at = np.arange(len(own))
+    own_denominator = part.cluster_weight[own] - w[rows]
+    intra = np.divide(block[at, own], own_denominator, out=np.zeros(len(own)), where=own_denominator > 0)
+    mean_to_cluster = np.divide(
+        block, part.cluster_weight, out=np.full(block.shape, np.inf), where=part.cluster_weight > 0
+    )
+    mean_to_cluster[at, own] = np.inf
+    nearest = mean_to_cluster.min(axis=1)
+    widest = np.maximum(intra, nearest)
+    valid = np.isfinite(nearest) & (widest > 0) & (own_denominator > 0)  # singleton: s = 0
+    return np.divide(nearest - intra, widest, out=np.zeros(len(own)), where=valid)
+
+
+def _weighted_silhouettes(data: Array, labellings: list[Array], weights: Array | None) -> list[float]:
+    """Population-weighted mean silhouette of each labelling: weighted mean distances a(i), b(i) (legacy), and
+    s(i) = 0 when no other member of the cluster has population (Rousseeuw; the legacy gave 1, CHANGELOG #12).
+
+    The pairwise distances of each chunk of rows are computed once and shared by every labelling (T0c): the
+    O(n²) work no longer repeats per k, and every score is bit-identical to one labelling at a time.
+    """
     n = len(data)
     w = np.ones(n) if weights is None else weights.astype(float)
-    member_weight = np.zeros((n, len(classes)))
-    member_weight[np.arange(n), index] = w
-    cluster_weight = member_weight.sum(axis=0)
-    scores = np.zeros(n)
-    for start in range(0, n, SILHOUETTE_CHUNK):
-        rows = slice(start, min(start + SILHOUETTE_CHUNK, n))
-        block = np.linalg.norm(data[rows, None, :] - data[None, :, :], axis=2) @ member_weight
-        own = index[rows]
-        at = np.arange(len(own))
-        others = w[rows]
-        own_denominator = cluster_weight[own] - others
-        intra = np.divide(block[at, own], own_denominator, out=np.zeros(len(own)), where=own_denominator > 0)
-        mean_to_cluster = np.divide(
-            block, cluster_weight, out=np.full(block.shape, np.inf), where=cluster_weight > 0
-        )
-        mean_to_cluster[at, own] = np.inf
-        nearest = mean_to_cluster.min(axis=1)
-        widest = np.maximum(intra, nearest)
-        valid = np.isfinite(nearest) & (widest > 0) & (own_denominator > 0)  # singleton: s = 0
-        scores[rows] = np.divide(nearest - intra, widest, out=np.zeros(len(own)), where=valid)
-    return float(np.average(scores, weights=w))
+    parts = [_partition(labels, w) for labels in labellings]
+    scores = [np.zeros(n) for _ in parts]
+    if any(part is not None for part in parts):
+        for start in range(0, n, SILHOUETTE_CHUNK):
+            rows = slice(start, min(start + SILHOUETTE_CHUNK, n))
+            distances = _pair_distances(data[rows], data)
+            for part, score in zip(parts, scores, strict=True):
+                if part is not None:
+                    score[rows] = _chunk_scores(distances @ part.member_weight, rows, part, w)
+    return [
+        0.0 if part is None else float(np.average(score, weights=w))
+        for part, score in zip(parts, scores, strict=True)
+    ]
+
+
+def _weighted_silhouette(data: Array, labels: Array, weights: Array | None) -> float:
+    """Weighted mean silhouette of one labelling (see :func:`_weighted_silhouettes`)."""
+    return _weighted_silhouettes(data, [labels], weights)[0]
 
 
 def _elbow_k(ks: list[int], wcss: list[float]) -> int | None:
@@ -217,28 +265,37 @@ def _elbow_k(ks: list[int], wcss: list[float]) -> int | None:
 
 
 def _select_k(data: Array, weights: Array | None, params: KMeansParams, rng: np.random.Generator) -> int:
-    """Best k in ``k_range`` by silhouette or elbow, best of ``n_trials`` restarts per k."""
+    """Best k in ``k_range`` by silhouette or elbow, best of ``n_trials`` restarts per k.
+
+    Every k is fitted first (same random draws, in the same order), then the silhouettes of all k are
+    scored in one shared pass over the pairwise distances (T0c).
+    """
     lo, hi = params.k_range[0], min(params.k_range[1], len(data))
     ks = list(range(lo, hi + 1))
-    wcss_by_k: list[float] = []
-    silhouettes: list[float] = []
-    for k in ks:
-        best: _Fit | None = None
-        for _ in range(params.n_trials):
-            initial = _init_centroids(data, k, params.initialization_method, weights, rng)
-            fit = _lloyd(data, initial, weights, params)
-            if best is None or fit.wcss < best.wcss:
-                best = fit
-        wcss_by_k.append(best.wcss if best else 0.0)
-        if params.k_selection_method == "silhouette":
-            silhouettes.append(_weighted_silhouette(data, best.labels, weights) if best else 0.0)
+    fits = [_best_fit(data, k, weights, params, rng) for k in ks]
     if params.k_selection_method == "silhouette":
+        silhouettes = _weighted_silhouettes(data, [fit.labels for fit in fits], weights)
         return ks[int(np.argmax(silhouettes))]
-    elbow = _elbow_k(ks, wcss_by_k)
+    elbow = _elbow_k(ks, [fit.wcss for fit in fits])
     if elbow is None:
         logger.warning("elbow undetectable on k_range %s, using the middle of the range", params.k_range)
         return (params.k_range[0] + params.k_range[1]) // 2
     return elbow
+
+
+def _best_fit(
+    data: Array, k: int, weights: Array | None, params: KMeansParams, rng: np.random.Generator
+) -> _Fit:
+    """Lowest-WCSS fit of ``n_trials`` restarts (the first one on ties)."""
+    best: _Fit | None = None
+    for _ in range(params.n_trials):
+        initial = _init_centroids(data, k, params.initialization_method, weights, rng)
+        fit = _lloyd(data, initial, weights, params)
+        if best is None or fit.wcss < best.wcss:
+            best = fit
+    if best is None:
+        raise ValueError("n_trials must be positive")
+    return best
 
 
 # --- model -------------------------------------------------------------------------------------

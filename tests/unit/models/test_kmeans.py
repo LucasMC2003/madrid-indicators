@@ -316,3 +316,66 @@ def test_node_whose_cluster_mates_have_no_population_counts_as_a_singleton() -> 
     data = np.array([[0.0, 0.0], [1.0, 0.0], [50.0, 0.0], [51.0, 0.0]])
     score = _weighted_silhouette(data, np.array([0, 0, 1, 1]), np.array([5.0, 0.0, 5.0, 0.0]))
     assert score == pytest.approx(0.0)
+
+
+def _reference_silhouette(data, labels, weights) -> float:
+    """The pre-T0c implementation, verbatim: one pairwise-distance pass per labelling (np.linalg.norm)."""
+    chunk = 512
+    classes, index = np.unique(labels, return_inverse=True)
+    if len(classes) < 2:
+        return 0.0
+    n = len(data)
+    w = np.ones(n) if weights is None else weights.astype(float)
+    member_weight = np.zeros((n, len(classes)))
+    member_weight[np.arange(n), index] = w
+    cluster_weight = member_weight.sum(axis=0)
+    scores = np.zeros(n)
+    for start in range(0, n, chunk):
+        rows = slice(start, min(start + chunk, n))
+        block = np.linalg.norm(data[rows, None, :] - data[None, :, :], axis=2) @ member_weight
+        own = index[rows]
+        at = np.arange(len(own))
+        others = w[rows]
+        own_denominator = cluster_weight[own] - others
+        intra = np.divide(block[at, own], own_denominator, out=np.zeros(len(own)), where=own_denominator > 0)
+        mean_to_cluster = np.divide(
+            block, cluster_weight, out=np.full(block.shape, np.inf), where=cluster_weight > 0
+        )
+        mean_to_cluster[at, own] = np.inf
+        nearest = mean_to_cluster.min(axis=1)
+        widest = np.maximum(intra, nearest)
+        valid = np.isfinite(nearest) & (widest > 0) & (own_denominator > 0)
+        scores[rows] = np.divide(nearest - intra, widest, out=np.zeros(len(own)), where=valid)
+    return float(np.average(scores, weights=w))
+
+
+@pytest.mark.parametrize("weighted", [True, False])
+def test_silhouettes_of_many_labellings_equal_the_one_at_a_time_reference_bit_for_bit(weighted) -> None:
+    """T0c: one distance pass shared by every k must not change a single bit of any score."""
+    from engine.models.kmeans import _weighted_silhouettes
+
+    rng = np.random.default_rng(7)
+    n = 1300  # not a multiple of the 512-row chunk
+    data = rng.normal(size=(n, 2)) * [3.0, 1.0]
+    weights = rng.integers(0, 40, size=n).astype(float) if weighted else None
+    labellings = [rng.integers(0, k, size=n) for k in (2, 3, 5, 9)]
+    labellings.append(np.zeros(n, dtype=int))  # a single cluster scores 0
+    singleton = labellings[1].copy()
+    singleton[0] = 9  # a cluster with one member
+    labellings.append(singleton)
+
+    expected = [_reference_silhouette(data, labels, weights) for labels in labellings]
+
+    assert _weighted_silhouettes(data, labellings, weights) == expected
+
+
+def test_point_to_centroid_distances_equal_numpy_norm_bit_for_bit() -> None:
+    """Characterization pinned before T0c: Lloyd's assignment distances keep numpy's norm arithmetic."""
+    from engine.models.kmeans import _distances
+
+    rng = np.random.default_rng(3)
+    data, centroids = rng.normal(size=(1000, 2)) * 1e3, rng.normal(size=(7, 2)) * 1e3
+
+    expected = np.linalg.norm(data[:, None, :] - centroids[None, :, :], axis=2)
+
+    assert np.array_equal(_distances(data, centroids), expected)

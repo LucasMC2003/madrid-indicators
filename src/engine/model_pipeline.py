@@ -155,7 +155,7 @@ def run_models(
     """Run ``models`` for ``cmun``; return ``{model: run_id}``. Aggregated models also run ``fine``.
 
     With ``max_nodes``, aggregated models are skipped (logged and reported in the manifest) when the fine run
-    has more populated nodes than that: K-means and SCHAC2 do not scale to Madrid (plan stage 3, T0b).
+    has more populated nodes than that. A safety valve only: since T0c both run on Madrid in < 2 min.
     """
     settings = settings or Settings()
     unknown = sorted(set(models) - set(MODELS))

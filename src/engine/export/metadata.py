@@ -45,9 +45,10 @@ ATTRIBUTIONS = [
     ),
     Attribution(
         source="Catastro",
-        text="Dirección General del Catastro, datos a 17-01-2025.",
-        licence="Catastro terms of use (pending verification before publication)",
-        url="https://www.catastro.hacienda.gob.es",
+        text="Fuente: Dirección General del Catastro (Ministerio de Hacienda), datos a 17-01-2025. "
+        "Elaboración propia a partir de datos transformados.",
+        licence="Licencia-tipo de descarga masiva, Resolución DGC 23-03-2011 (docs/LICENSING.md)",
+        url="https://www.catastro.hacienda.gob.es/documentos/normativa/res_230311.pdf",
     ),
     Attribution(
         source="Comunidad de Madrid",

@@ -93,8 +93,9 @@ written to `manifest.json` (`class_breaks.<field>`); the legend shows the numeri
 
 ## Attribution texts (map footer, fact sheets, manifest)
 - Población: "Fuente: INE. Censo de Población y Viviendas 2021."
-- Catastro: "Dirección General del Catastro, datos a 17-01-2025." Reuse terms of the bulk files under verification:
-  nothing is published until they are clarified (plan decision log, 2026-12-02).
+- Catastro: "Fuente: Dirección General del Catastro (Ministerio de Hacienda), datos a 17-01-2025. Elaboración propia
+  a partir de datos transformados." Licence-tipo of the bulk download (Resolución DGC 23-03-2011): see
+  `docs/LICENSING.md` (access date of the download still to be confirmed by the author).
 - Límites, centros y ZBS: "Fuente de los datos: Comunidad de Madrid (Instituto de Estadística, Nomecalles;
   zonas básicas de salud, datos a 03-06-2024)." CC BY 4.0 (wording required by its reuse terms).
 - Camas: "Ministerio de Sanidad, Catálogo Nacional de Hospitales 2025 (datos a 31-12-2024). Elaboración propia;

@@ -114,4 +114,21 @@ written to `manifest.json` (`class_breaks.<field>`); the legend shows the numeri
 Tools (Homebrew, author approval): tippecanoe 2.79.0, pmtiles CLI 1.31.2, pnpm 12.25.1.
 
 ## Region-wide run (T0b) — timings and memory
-Recorded after the run.
+Local run on 2026-12-02 (Apple silicon laptop, `OMP_NUM_THREADS` unset; peak = maximum resident set size).
+
+| Step | Command | Wall time | Peak memory |
+|---|---|---|---|
+| Stage 1 ingest, 179 municipalities | `uv run engine ingest --all` | 83 s | 4.2 GB |
+| Fast models (dasymetric ×2, centroid ×2), 179 | `engine model --all --model …` | 48.5 s | 1.34 GB |
+| K-means + SCHAC2, 178 (28079 skipped) | `engine model --all --model kmeans --model schac2 --max-nodes 20000` | 388 s | 1.58 GB |
+| Per-model accessibility, 179 | `engine evaluate --muni <cmun> --evaluation indicator_benchmark` (loop) | 250 s | 1.73 GB |
+| Region export (tiles, sheets, tables) | `engine export --version 20261202-695578a26ee9` | 101.7 s | 0.81 GB |
+
+Madrid capital spike (28079, 122,061 populated fine nodes): dasymetric_landuse 1.7 s, dasymetric_dwellings 7.3 s,
+centroid 2.2 s, weighted_centroid 3.4 s, K-means 3,480 s / 3.8 GB, SCHAC2 not finished in 1 h. Next largest
+municipality: 28065 with 14,304 nodes. Until plan step T0c lands, 28079 has no K-means/SCHAC2 scores
+(`models_available` omits them).
+
+Local version `20261202-695578a26ee9` (not published): 13 MB; `indicators.pmtiles` 9.2 MB; 4,480 sections,
+286 ZBS, 179 municipalities, 11,704 published grid cells, 92 hospitals; E2SFCA class upper bounds
+2.01 / 5.044 / 16.023 / 58.167 / 350.464 per 1,000.

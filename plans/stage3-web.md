@@ -47,7 +47,7 @@ Spike SCHAC2 + dasymetric on Madrid capital (28079) first; decide SCHAC2 scope (
 UI states when missing). Then stage 1 + 2 for all 179 municipalities. Verify: `uv run engine ingest --all`,
 `uv run engine model --all`; timings and memory recorded in DATA_PRODUCT.md.
 
-### T0c — Faster K-means and SCHAC2 up to Madrid capital (lead, Python) — depends T0b; blocks public release
+### T0c — Faster K-means and SCHAC2 up to Madrid capital (lead, Python) — depends T0b — DONE 2026-12-02
 The Madrid spike (122,061 populated fine nodes) took 3,480 s and 3.8 GB for K-means and did not finish SCHAC2 in
 1 h. Profile both, then speed them up (vectorised/sparse neighbour structures, mini-batch or warm-started K-means,
 chunked distance work) until every municipality, 28079 included, runs. TDD: a golden-master test pins the current
@@ -179,3 +179,13 @@ T0a ─┬─> T1a ─> T1b ─┐
   `worker-src blob:`, pre-release checklist). Deviation from ADR-0010: CI does not run tippecanoe (no fixture
   re-export in CI); it checks the committed fixture against the pydantic contracts instead. Release blocked on
   the Catastro access date, T0c, the accessibility contact email and the author's Cloudflare credentials.
+- 2026-12-02 — T0c done (commit 0516994; author approval relayed by the lead session). Profiling: K-means spent
+  89 % of its time in the weighted silhouette, which rebuilt the O(n²) distances once per k. Fix: one shared
+  distance pass, bit-identical. Madrid K-means went from 3,480 s / 3.8 GB to 90 s / 1.8 GB. SCHAC2 already ran
+  on Madrid in 73 s / 2.2 GB and was left unchanged. The spike's "SCHAC2 not finished" was K-means using up
+  the hour; its runs had already written Madrid, so the earlier export carried those scores.
+  Golden master of 178 municipalities written by the pre-T0c code; all reproduce. Budget: 300 s and 3 GB
+  per model on Madrid (`test_madrid_budget.py`, ENGINE_E2E=1). No method decision was needed: no
+  approximation, no sampling.
+  T0b rerun for 28079: models in 131 s. Re-export to `20261202-695578a26ee9-2` (new `-<n>` suffix for a
+  same-day re-export): tables and sheets identical to the previous version; the search index adds hospitals.

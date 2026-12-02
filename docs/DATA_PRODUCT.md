@@ -6,7 +6,8 @@ The web reads **only** these artifacts; anything not listed here is never publis
 
 ## Version scheme
 - A data version is `<YYYYMMDD>-<run>`: export date (UTC) and a 12-hex run id of the region-wide
-  accessibility run it publishes (e.g. `20261202-3fa9c41b07de`). Tests and fixtures use any `[a-z0-9-]+` label.
+  accessibility run it publishes (e.g. `20261202-3fa9c41b07de`). A re-export of the same run on the same day adds
+  `-<n>` (e.g. `20261202-695578a26ee9-2`). Tests and fixtures use any `[a-z0-9-]+` label.
 - One immutable folder per version: `../data/public/<version>/` locally, `/<version>/` on R2 (ADR-0010).
   A folder is never rewritten; a correction is a new version. The site build pins one version.
 - `manifest.json` lists: version, created, engine version, source run ids, parameters, sources with dates,
@@ -125,10 +126,31 @@ Local run on 2026-12-02 (Apple silicon laptop, `OMP_NUM_THREADS` unset; peak = m
 | Region export (tiles, sheets, tables) | `engine export --version 20261202-695578a26ee9` | 101.7 s | 0.81 GB |
 
 Madrid capital spike (28079, 122,061 populated fine nodes): dasymetric_landuse 1.7 s, dasymetric_dwellings 7.3 s,
-centroid 2.2 s, weighted_centroid 3.4 s, K-means 3,480 s / 3.8 GB, SCHAC2 not finished in 1 h. Next largest
-municipality: 28065 with 14,304 nodes. Until plan step T0c lands, 28079 has no K-means/SCHAC2 scores
-(`models_available` omits them).
+centroid 2.2 s, weighted_centroid 3.4 s, K-means 3,480 s / 3.8 GB. SCHAC2 was reported as not finished in 1 h, but
+its run (`5ee2ea31366c`) did write Madrid, so version `20261202-695578a26ee9` already carried K-means and SCHAC2
+scores for 28079. Next largest municipality: 28065 with 14,304 nodes.
 
-Local version `20261202-695578a26ee9` (not published): 13 MB; `indicators.pmtiles` 9.2 MB; 4,480 sections,
+### T0c — K-means and SCHAC2 on Madrid (2026-12-02, `OMP_NUM_THREADS=1`)
+Profiled with cProfile. K-means spent 89 % of its time in the weighted silhouette, which rebuilt the O(n²)
+pairwise distances for each k; it now shares one distance pass across k. The results are bit-identical: the golden
+master holds digests of 178 municipalities, Madrid included, written by the pre-T0c code
+(`tests/integration/test_golden_master_region_aggregated.py`). SCHAC2 needed no change.
+
+| Run | Before | After |
+|---|---|---|
+| K-means, 28065 (14,304 nodes) | 28.4 s / 0.71 GB | 4.0 s / 0.55 GB |
+| K-means, Madrid 28079 (122,061 nodes) | 3,480 s / 3.8 GB | 90.4 s / 1.78 GB |
+| SCHAC2, Madrid 28079 | 73.2 s / 2.16 GB (unchanged) | 73.2 s / 2.16 GB |
+| K-means + SCHAC2, all 178 municipalities | 388 s (Madrid skipped) | 211 s (Madrid included) |
+| `engine model --muni 28079 --model kmeans --model schac2` (+ fine run) | — | 130.6 s / 3.55 GB |
+| `engine evaluate --muni 28079 --evaluation indicator_benchmark` | — | 4.7 s / 1.65 GB |
+| `engine export --version 20261202-695578a26ee9-2` | 101.7 s / 0.81 GB | 80.1 s / 0.97 GB |
+
+Budget, enforced by `tests/integration/test_madrid_budget.py` (`ENGINE_E2E=1`): K-means and SCHAC2 on Madrid
+take under 300 s and 3 GB each, in separate processes. The Madrid rerun reproduced the earlier tables and fact
+sheets byte for byte.
+
+Local version `20261202-695578a26ee9-2` (not published) is the current one. Its tables and sheets are identical to
+`20261202-695578a26ee9`; its search index adds the 92 hospitals. Version `20261202-695578a26ee9`: 13 MB; `indicators.pmtiles` 9.2 MB; 4,480 sections,
 286 ZBS, 179 municipalities, 11,704 published grid cells, 92 hospitals; E2SFCA class upper bounds
 2.01 / 5.044 / 16.023 / 58.167 / 350.464 per 1,000.

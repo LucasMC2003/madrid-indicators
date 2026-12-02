@@ -88,7 +88,7 @@ Rollback: promote the previous Pages deployment; the previous data version stays
 
 - [ ] Catastro: access date filled in `docs/LICENSING.md` and in the attribution (`src/engine/export/metadata.py`);
       optional DGC query sent by the author (draft in `docs/LICENSING.md`).
-- [ ] T0c done: K-means/SCHAC2 cover Madrid (28079) and the region export is regenerated.
+- [x] T0c done: K-means/SCHAC2 cover Madrid (28079); region version `20261202-695578a26ee9-2` (2026-12-02).
 - [ ] Contact email of the accessibility statement confirmed by the author (`web/src/copy/es/content.json`,
       `[PENDIENTE: correo de contacto]`).
 - [ ] INE, Comunidad de Madrid and CNH reuse terms re-checked on release day (`docs/LICENSING.md`).

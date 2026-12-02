@@ -2,7 +2,7 @@
   "title": "Mapa de accesibilidad hospitalaria",
   "intro": "Accesibilidad a camas hospitalarias por sección censal en la Comunidad de Madrid.",
   "methodNote": "Distancia en línea recta, área de influencia 3,6 km. No incluye hospitales fuera de la Comunidad de Madrid.",
-  "methodLink": "Más información",
+  "methodLink": "Más información sobre el método",
   "seeTable": "Ver como tabla",
   "mapLabel": "Mapa de accesibilidad; arrastra o usa las flechas para desplazar, + y − para el zoom; para consultar zonas usa la búsqueda o la tabla",
   "loading": "Cargando datos…",

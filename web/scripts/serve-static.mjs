@@ -1,7 +1,9 @@
-// Minimal static server for out/ with HTTP Range support (PMTiles needs byte ranges). Tests and previews only.
+// Minimal static server for out/ with HTTP Range support (PMTiles needs byte ranges) and gzip for text, like the
+// production CDN, so local performance traces are realistic. Tests and previews only.
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
+import { createGzip } from "node:zlib";
 
 const root = path.resolve(process.argv[2] ?? "out");
 const port = Number(process.argv[3] ?? 4173);
@@ -29,6 +31,11 @@ createServer((req, res) => {
     const end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
     res.writeHead(206, { ...headers, "content-range": `bytes ${start}-${end}/${size}`, "content-length": end - start + 1 });
     return createReadStream(file, { start, end }).pipe(res);
+  }
+  const compressible = /^(text\/|application\/json|image\/svg)/.test(headers["content-type"]);
+  if (compressible && /\bgzip\b/.test(req.headers["accept-encoding"] ?? "")) {
+    res.writeHead(200, { ...headers, "content-encoding": "gzip", vary: "accept-encoding" });
+    return createReadStream(file).pipe(createGzip()).pipe(res);
   }
   res.writeHead(200, { ...headers, "content-length": size });
   createReadStream(file).pipe(res);

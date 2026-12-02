@@ -136,7 +136,8 @@ export function LevelTable({ level, state, setState, query, breaks }: Props) {
 
   if (data.status === "loading") {
     return (
-      <p aria-busy="true" className="py-6 text-muted-foreground">
+      // Reserves a screen of height: a page of rows is taller, so the footer never jumps when the CSV arrives (CLS).
+      <p aria-busy="true" className="min-h-dvh py-6 text-muted-foreground">
         {states.loading}
       </p>
     );

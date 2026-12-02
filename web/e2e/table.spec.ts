@@ -95,3 +95,23 @@ test("at 320 px the table scrolls inside its own region with a hint", async ({ p
   expect(scrolls).toBe(true);
   await expectAccessible(page);
 });
+
+test("the table loads without shifting the layout (CLS < 0.1)", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { __cls: number }).__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) {
+        if (!entry.hadRecentInput) (window as unknown as { __cls: number }).__cls += entry.value;
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.route("**/tables/*.csv", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await route.continue();
+  });
+  await page.goto("/datos/?nivel=secciones");
+  await expect(page.getByTestId("row-count")).toBeVisible();
+  await page.waitForTimeout(300);
+  const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+  expect(cls).toBeLessThan(0.1);
+});

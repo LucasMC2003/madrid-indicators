@@ -156,8 +156,7 @@ def run_models(
     unknown = sorted(set(models) - set(MODELS))
     if unknown:
         raise ValueError(f"unknown model {unknown}; known: {list(MODELS)}")
-    if fine not in DASYMETRIC:
-        raise ValueError(f"the fine model must be one of {list(DASYMETRIC)}, not {fine!r}")
+    _check_fine(fine)
     manifest_id = stage_one_manifest(cmun, settings)
     wanted = set(models) | ({fine} if set(models) & set(AGGREGATED) else set())
     manifest = Manifest(settings=settings, cmuns=[cmun], stage="models")
@@ -183,8 +182,21 @@ def run_models(
         raise
     finally:
         manifest.reports["runs"] = {cmun: runs}
-        manifest.write()
+        _write_manifest(manifest)
     return runs
+
+
+def _check_fine(fine: str) -> None:
+    if fine not in DASYMETRIC:
+        raise ValueError(f"the fine model must be one of {list(DASYMETRIC)}, not {fine!r}")
+
+
+def _write_manifest(manifest: Manifest) -> None:
+    """Write the manifest without masking an exception raised by the run itself."""
+    try:
+        manifest.write()
+    except OSError:
+        logger.exception("could not write the %s manifest", manifest.stage)
 
 
 def _write(manifest: Manifest, frame: pd.DataFrame, table: str, cmun: str, run_id: str) -> None:
@@ -289,6 +301,9 @@ class _FineNodes(Mapping[str, gpd.GeoDataFrame]):
     def __getitem__(self, cmun: str) -> gpd.GeoDataFrame:
         return _read_nodes(self._runs[cmun], cmun, self._settings)
 
+    def __contains__(self, cmun: object) -> bool:
+        return cmun in self._runs
+
     def __iter__(self) -> Iterator[str]:
         return iter(sorted(self._runs))
 
@@ -314,6 +329,7 @@ def run_evaluations(
     unknown = sorted(set(evaluations) - set(EVALUATIONS))
     if unknown:
         raise ValueError(f"unknown evaluation {unknown}; known: {list(EVALUATIONS)}")
+    _check_fine(fine)
     manifest_id = stage_one_manifest(cmun, settings)
     fine_run = latest_runs(cmun, settings=settings).get(fine)
     if fine_run is None:
@@ -332,7 +348,7 @@ def run_evaluations(
     finally:
         manifest.reports["runs"] = {cmun: done}
         manifest.reports["model_runs"] = {cmun: runs}
-        manifest.write()
+        _write_manifest(manifest)
     return done
 
 

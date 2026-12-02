@@ -212,3 +212,17 @@ def test_cli_reports_missing_stage_one_cleanly(mini_settings: Settings, monkeypa
     result = runner.invoke(app, ["model", "--muni", "28035"])
     assert result.exit_code == 1
     assert "engine ingest" in result.output
+
+
+def test_evaluations_reject_an_aggregated_model_as_fine_reference(modelled) -> None:
+    settings, _ = modelled
+    with pytest.raises(ValueError, match="fine model must be one of"):
+        run_evaluations("28035", fine="kmeans", settings=settings)
+
+
+def test_neighbour_lookup_does_not_read_nodes_to_test_membership(modelled, monkeypatch) -> None:
+    settings, _ = modelled
+    neighbours = model_pipeline._FineNodes("dasymetric_landuse", exclude="28004", settings=settings)
+    monkeypatch.setattr(model_pipeline, "_read_nodes", lambda *a: pytest.fail("nodes read for `in`"))
+    assert "28035" in neighbours
+    assert "28007" not in neighbours

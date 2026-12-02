@@ -1,5 +1,6 @@
 """Integer apportionment of a population total across weighted units."""
 
+import math
 from collections.abc import Sequence
 
 
@@ -20,10 +21,12 @@ def apportion(weights: Sequence[float], total: int) -> list[int]:
         Integer population per unit, in the order of ``weights``.
 
     Raises:
-        ValueError: If ``total`` or any weight is negative.
+        ValueError: If ``total`` or any weight is negative, or a weight is NaN.
     """
     if total < 0:
         raise ValueError(f"total must be non-negative, got {total}")
+    if any(math.isnan(w) for w in weights):
+        raise ValueError("weights must not be NaN (a missing area or proxy upstream)")
     if any(w < 0 for w in weights):
         raise ValueError("weights must be non-negative")
     if not weights:

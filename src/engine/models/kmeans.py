@@ -170,7 +170,8 @@ def _lloyd(data: Array, initial: Array, weights: Array | None, params: KMeansPar
 
 
 def _weighted_silhouette(data: Array, labels: Array, weights: Array | None) -> float:
-    """Population-weighted mean silhouette (legacy definition: weighted mean distances a(i), b(i))."""
+    """Population-weighted mean silhouette: weighted mean distances a(i), b(i) (legacy), and s(i) = 0 when
+    no other member of the cluster has population (Rousseeuw; the legacy gave 1, CHANGELOG #12)."""
     classes, index = np.unique(labels, return_inverse=True)
     if len(classes) < 2:
         return 0.0
@@ -194,7 +195,7 @@ def _weighted_silhouette(data: Array, labels: Array, weights: Array | None) -> f
         mean_to_cluster[at, own] = np.inf
         nearest = mean_to_cluster.min(axis=1)
         widest = np.maximum(intra, nearest)
-        valid = np.isfinite(nearest) & (widest > 0)
+        valid = np.isfinite(nearest) & (widest > 0) & (own_denominator > 0)  # singleton: s = 0
         scores[rows] = np.divide(nearest - intra, widest, out=np.zeros(len(own)), where=valid)
     return float(np.average(scores, weights=w))
 

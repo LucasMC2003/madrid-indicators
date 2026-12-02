@@ -295,3 +295,24 @@ def test_silhouette_is_high_for_well_separated_clusters() -> None:
     score = _weighted_silhouette(data, np.array([0, 0, 1, 1]), np.ones(4))
 
     assert score > 0.95
+
+
+def test_silhouette_of_a_singleton_cluster_is_zero() -> None:
+    """Rousseeuw (1987): s(i) = 0 when i is alone in its cluster (the legacy gave 1, rewarding k values
+    that isolate one outlier; review S10). Labels [0, 0, 0, 1], unit weights: only the three members of
+    cluster 0 contribute, each with s = 1 - a/b."""
+    from engine.models.kmeans import _weighted_silhouette
+
+    data = np.array([[0.0, 0.0], [1.0, 0.0], [2.0, 0.0], [100.0, 0.0]])
+    a = np.array([1.5, 1.0, 1.5])
+    b = np.array([100.0, 99.0, 98.0])
+    expected = ((b - a) / b).sum() / 4
+    assert _weighted_silhouette(data, np.array([0, 0, 0, 1]), np.ones(4)) == pytest.approx(expected)
+
+
+def test_node_whose_cluster_mates_have_no_population_counts_as_a_singleton() -> None:
+    from engine.models.kmeans import _weighted_silhouette
+
+    data = np.array([[0.0, 0.0], [1.0, 0.0], [50.0, 0.0], [51.0, 0.0]])
+    score = _weighted_silhouette(data, np.array([0, 0, 1, 1]), np.array([5.0, 0.0, 5.0, 0.0]))
+    assert score == pytest.approx(0.0)

@@ -1,5 +1,6 @@
 """Command-line interface (plan S5b)."""
 
+import click
 import pytest
 from typer.testing import CliRunner
 
@@ -35,7 +36,8 @@ def test_ingest_requires_a_selection(env: Settings) -> None:
     result = runner.invoke(app, ["ingest"])
 
     assert result.exit_code != 0
-    assert "--muni" in result.output
+    # Rich styles the help on CI (GITHUB_ACTIONS forces a terminal); compare the plain text.
+    assert "--muni" in click.unstyle(result.output)
 
 
 def test_ingest_unknown_municipality_exits_with_error(env: Settings) -> None:

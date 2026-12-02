@@ -12,7 +12,7 @@
     "budget:js": "node scripts/js-budget.mjs out",
     "serve": "node scripts/serve-static.mjs out 4173",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },

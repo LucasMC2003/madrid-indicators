@@ -5,6 +5,7 @@ Runs on the miniature raw tree of ``mini_settings`` (Carabaña sample: 3 parcels
 
 import json
 
+import click
 import pytest
 from typer.testing import CliRunner
 
@@ -242,4 +243,5 @@ def test_cli_model_all_runs_every_ingested_municipality(env: Settings) -> None:
 def test_cli_model_requires_muni_or_all(env: Settings) -> None:
     result = runner.invoke(app, ["model"])
     assert result.exit_code != 0
-    assert "--muni" in result.output
+    # Rich styles the help on CI (GITHUB_ACTIONS forces a terminal); compare the plain text.
+    assert "--muni" in click.unstyle(result.output)

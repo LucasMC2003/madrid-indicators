@@ -69,7 +69,7 @@ def weighted_capacity(
     return factor * (params.bed_weight * np.asarray(beds, dtype=float) + params.class_bonus_weight * bonus)
 
 
-def _k_nearest_mask(cost: Array, k: int) -> Array:
+def k_nearest_mask(cost: Array, k: int) -> Array:
     """Boolean ``(n_demand, n_supply)`` mask of the k nearest facilities (stable ties by index)."""
     k = min(max(k, 0), cost.shape[1])
     order = np.argsort(cost, axis=1, kind="stable")[:, :k]
@@ -93,5 +93,5 @@ def enhanced_two_step_fca(
     decay = np.exp(-(cost**2) / (2.0 * params.beta_m**2))
     weighted_population = np.asarray(population, dtype=float) @ (within * decay)
     ratios = _safe_divide(np.asarray(capacity, dtype=float), weighted_population)
-    reachable = within & _k_nearest_mask(cost, params.k)
+    reachable = within & k_nearest_mask(cost, params.k)
     return ratios, (reachable * decay) @ ratios

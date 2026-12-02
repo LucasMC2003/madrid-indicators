@@ -18,8 +18,8 @@
 | S5 2SFCA / E2SFCA (sub-agent) | done | `indicators/two_step_fca.py` (= legacy at 1e-9) |
 | S6 surfaces, metrics, proximity (sub-agent) | done | `evaluation/surfaces.py`, `metrics.py`, `indicators/proximity.py` |
 | S7 indicator statistics (sub-agent) | done | `evaluation/indicator_stats.py` |
-| **S8a model benchmark** | todo | `evaluation/model_benchmark.py` |
-| **S8b indicator benchmark** | todo | `evaluation/indicator_benchmark.py` |
+| S8a model benchmark | done | `evaluation/model_benchmark.py` |
+| S8b indicator benchmark | done | `evaluation/indicator_benchmark.py` |
 | **S9 pipeline and CLI** | todo | `pipeline.py`, `cli.py` |
 | **S10 end-to-end + review** | todo | `tests/integration/` |
 | **S11 retire legacy** | todo | `legacy/` |
@@ -109,3 +109,12 @@ exit criterion met.
 - 2026-12-02 ADRs 0005-0008 accepted; S0-S7 implemented (S2-S7 by six sub-agents in sibling worktrees, every
   diff reviewed before merge). Allocation balance per municipality; land use = V when a parcel has dwellings.
 - 2026-12-02 SCHAC2 merge-distance filter kept as `merge_max_distance` (author decision).
+- 2026-12-02 S8a: the fine run is also benchmarked against the ground truth (thesis label); the addition
+  compares only the other models with the fine run. Ground truth uses the populated fine nuclei and all
+  region POIs (a nucleus near the border may have its nearest pharmacy in the next municipality).
+- 2026-12-02 S8b, demand rule made operational: a municipality is *needed* when its territory (boundary
+  polygon) lies within `d0_m` of a hospital reachable from any target node of any evaluated run; only its
+  nodes within `d0_m` of a reachable hospital enter the demand (no other node can change a target score).
+  Runs without membership are scored at the fine node locations with their own provider ratios (equals
+  identity when the nodes are the fine nodes; also covers dwellings vs land-use parcels). Section ranking
+  is skipped below two sections (Carabaña has one). Census hold-out rows are `evaluation = census_holdout`.

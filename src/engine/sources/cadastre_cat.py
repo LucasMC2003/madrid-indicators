@@ -30,6 +30,7 @@ PARCEL_FIELDS = {
     "x": (334, 9),
     "y": (343, 10),
 }
+MIN_YEAR, MAX_YEAR = 1000, 2100  # plausible construction years (cadastral_units contract)
 UNIT_FIELDS = {
     "delegation": (24, 2),
     "dgc_municipality": (26, 3),
@@ -184,6 +185,7 @@ def _tidy_units(raw: pd.DataFrame, cmun: str, source: str) -> pd.DataFrame:
             "unit_class": raw["unit_class"],
             "use_code": raw["use_code"].replace("", None),
             "built_area_m2": _number(raw["built_area_m2"]).fillna(0.0),
-            "year_built": year.where(year > 0),
+            # 0 = unknown; out-of-range values are source typos (Alcobendas has a year 0187, DATA.md)
+            "year_built": year.where(year.between(MIN_YEAR, MAX_YEAR)),
         }
     )

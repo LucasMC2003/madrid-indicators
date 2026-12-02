@@ -61,6 +61,8 @@ attribution: check each publisher's current terms before redistributing any file
   `J` farm industry, `Z` agricultural.
   Carabaña has 1,741 residential units (dwellings) in 1,260 parcels.
 - Madrid (28900U, 6.6 GB, 2.28 M units) parses in ~11 s with ~4.9 GB peak memory (records 01/11/15 only).
+- Construction year (rec. 15): `0000` means unknown; Alcobendas 28006 has one unit with year `0187`
+  (4965806VK4846S, unit 223, a garage; typo). Years outside 1000-2100 are stored as null.
 - The legacy parser read wrong offsets (refcat `596S      28Madrid`); see ADR-0004.
 ### Boundaries (`engine.sources.boundaries`)
 - `muni2024`/`secc2024`: UTF-8 (`.cpg`), EPSG:25830, Polygon + MultiPolygon. 179 municipalities, 4,480 sections.

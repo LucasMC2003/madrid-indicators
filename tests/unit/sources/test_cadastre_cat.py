@@ -122,3 +122,17 @@ def test_dominant_use_ties_are_broken_by_use_code() -> None:
     attrs = derive_parcel_attributes(parcels, units)
 
     assert attrs["dominant_use"].item() == "A"
+
+
+def test_implausible_construction_year_is_null(tmp_path: Path) -> None:
+    """Alcobendas 4965806VK4846S unit 223 carries year 0187 (a typo in the source; DATA.md)."""
+    lines = FIXTURE.read_bytes().decode("iso-8859-1").split("\r\n")
+    target = next(i for i, line in enumerate(lines) if line.startswith("15") and line[371:375] == "1940")
+    lines[target] = lines[target][:371] + "0187" + lines[target][375:]
+    corrupted = tmp_path / "28035U_typo.CAT"
+    corrupted.write_bytes("\r\n".join(lines).encode("iso-8859-1"))
+
+    _, units = parse_cat(corrupted, cmun="28035")
+
+    assert units["year_built"].isna().sum() == 1
+    validate(units, get_spec("cadastral_units"), cmun="28035")

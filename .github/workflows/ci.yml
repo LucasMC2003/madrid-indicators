@@ -1,0 +1,96 @@
+# Stage 3 CI (plan T8): engine tests, contract drift, web build, JS budget, E2E with axe, Lighthouse.
+# Runs on the committed fixtures only: no raw data, no credentials.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    name: engine (ruff, pytest, schema drift)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      # Includes tests/unit/export/test_contracts.py: committed fixture schemas == pydantic contracts.
+      - run: uv run pytest -q
+
+  web:
+    name: web (lint, types, unit, build, budget, E2E + axe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Generated types match the fixture schemas
+        run: |
+          pnpm gen:types
+          git diff --exit-code -- src/types/generated
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Initial JS budget (220 KB gz per route, ADR-0010)
+        run: pnpm budget:js
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: E2E (desktop + mobile, axe WCAG 2.2 AA on every state)
+        run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: web/playwright-report
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-out
+          path: web/out
+          retention-days: 3
+
+  lighthouse:
+    name: lighthouse (accessibility, best practices, LCP)
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-out
+          path: web/out
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Lighthouse CI
+        run: npx --yes @lhci/cli@0.16.1 autorun --config=lighthouserc.json

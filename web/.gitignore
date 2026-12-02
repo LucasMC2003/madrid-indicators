@@ -44,3 +44,6 @@ next-env.d.ts
 /public/data/
 /test-results/
 /playwright-report/
+
+# Lighthouse CI reports
+/.lighthouseci/

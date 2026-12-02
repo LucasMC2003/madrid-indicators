@@ -1,5 +1,7 @@
 """Unit tests of the SCHAC2 port (engine.models.schac2 and its private phase modules)."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
@@ -112,15 +114,20 @@ def _chain_inputs(n: int, population: int = 5, land_use: list[str] | None = None
     return ModelInputs(cmun="28035", fine_nodes=fine, sections=sections, boundary=boundary)
 
 
-def test_contiguous_preclusters_are_neighbours_whatever_their_centroid_distance() -> None:
+def test_merge_filter_blocks_distant_contiguous_preclusters_by_default() -> None:
     from engine.models.schac2 import SCHAC2Model, SCHAC2Params
 
     # Two pre-clusters of 10 cells each: contiguous, but centroids 1 km apart (> 300 m).
     params = SCHAC2Params(
         population_threshold_pct=0.5, min_clusters=1, max_clusters=1, max_search_distance=300.0
     )
-    output = SCHAC2Model(params).run(_chain_inputs(20))
-    assert len(output.nodes) == 1
+    assert len(SCHAC2Model(params).run(_chain_inputs(20)).nodes) == 2  # legacy filter (default)
+
+    unfiltered = SCHAC2Model(replace(params, merge_max_distance=float("inf"))).run(_chain_inputs(20))
+    assert len(unfiltered.nodes) == 1  # pure contiguity
+
+    explicit = SCHAC2Model(replace(params, merge_max_distance=2000.0)).run(_chain_inputs(20))
+    assert len(explicit.nodes) == 1  # filter wider than the 1 km gap
 
 
 def test_toml_defaults_and_carabana_configuration() -> None:
@@ -280,7 +287,12 @@ def test_land_use_constraint_off_lets_phase_1_mix(synthetic_inputs) -> None:
     mixed = _chain_inputs(6, land_use=["V", "M", "V", "M", "V", "M"])
     constrained = _run(mixed, population_threshold_pct=0.5, min_clusters=6, max_clusters=6)
     free = _run(
-        mixed, population_threshold_pct=0.5, min_clusters=1, max_clusters=1, land_use_constraint=False
+        mixed,
+        population_threshold_pct=0.5,
+        min_clusters=1,
+        max_clusters=1,
+        land_use_constraint=False,
+        merge_max_distance=float("inf"),
     )
     assert len(constrained.nodes) == 6 and len(free.nodes) == 1
 

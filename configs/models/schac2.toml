@@ -10,6 +10,8 @@ max_preclusters_per_landuse = 10
 min_clusters = 3
 max_clusters = 30
 max_search_distance = 200.0            # metres, phase 1 cell graph
+# merge_max_distance: metres between centroids of touching pre-clusters allowed to merge (legacy filter).
+# Omitted = max_search_distance (thesis implementation, default); `merge_max_distance = inf` = pure contiguity.
 population_weight = 0.3                # density-difference weight of the merge distance
 early_termination_threshold = 0.01     # stop when the best merge quality falls below it (after step 10)
 min_population_threshold = 1.0

@@ -24,6 +24,7 @@ from shapely.geometry.base import BaseGeometry
 from engine.models._schac2_merge import (
     MergeConfig,
     hierarchical_merge,
+    restrict_neighbours,
     target_clusters,
 )
 from engine.models._schac2_precluster import Cluster, PreclusterConfig, initial_cells, precluster
@@ -54,6 +55,9 @@ class SCHAC2Params:
     land_use_constraint: bool = True
     contiguity_requirement: bool = True
     random_state: int | None = 42
+    # Author decision 2026-12-02: legacy merge-phase filter, configurable. None = max_search_distance
+    # (legacy behaviour, default); inf = pure contiguity (thesis text).
+    merge_max_distance: float | None = None
 
 
 class SCHAC2Model:
@@ -92,7 +96,8 @@ class SCHAC2Model:
             contiguity_requirement=p.contiguity_requirement,
             same_landuse_only=p.land_use_constraint,
         )
-        preclusters = precluster(cells, config)
+        merge_distance = p.max_search_distance if p.merge_max_distance is None else p.merge_max_distance
+        preclusters = restrict_neighbours(precluster(cells, config), merge_distance)
         target = target_clusters(len(preclusters), p.min_clusters, p.max_clusters, p.target_reduction_ratio)
         logger.info("SCHAC2: %d cells → %d pre-clusters, target %d", len(cells), len(preclusters), target)
         merge = MergeConfig(target, p.population_weight, p.early_termination_threshold)

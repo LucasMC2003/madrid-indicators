@@ -98,37 +98,49 @@ def merge_pair(a: Cluster, b: Cluster) -> Cluster:
     )
 
 
-def _distance_matrix(nodes: list[Cluster], population_weight: float) -> np.ndarray:
-    """Legacy full matrix: weighted distance for neighbouring pairs, ``inf`` elsewhere."""
-    matrix = np.full((len(nodes), len(nodes)), np.inf)
-    for i, a in enumerate(nodes):
-        for j in range(i + 1, len(nodes)):
-            if nodes[j].node_id in a.neighbors:
-                matrix[i, j] = matrix[j, i] = pair_distance(a, nodes[j], population_weight)
-    return matrix
+Distances = dict[tuple[int, int], float]
 
 
-def _best_merge(nodes: list[Cluster], matrix: np.ndarray) -> tuple[int, int, float] | None:
-    """Pair with the highest merge quality; ties go to the first pair in active order."""
+def _key(a: int, b: int) -> tuple[int, int]:
+    return (a, b) if a < b else (b, a)
+
+
+def _initial_distances(nodes: list[Cluster], population_weight: float) -> Distances:
+    """Weighted distance of every neighbouring pair (non-neighbours are implicitly infinite)."""
+    by_id = {n.node_id: n for n in nodes}
+    distances: Distances = {}
+    for node in nodes:
+        for other in node.neighbors:
+            if other in by_id and _key(node.node_id, other) not in distances:
+                distances[_key(node.node_id, other)] = pair_distance(node, by_id[other], population_weight)
+    return distances
+
+
+def _best_merge(nodes: list[Cluster], distances: Distances) -> tuple[int, int, float] | None:
+    """Pair with the highest merge quality; ties go to the first pair in active order (legacy)."""
+    position = {n.node_id: k for k, n in enumerate(nodes)}
     best, best_quality = None, -np.inf
     for i, a in enumerate(nodes):
-        for j in range(i + 1, len(nodes)):
+        later = sorted(position[b] for b in a.neighbors if position.get(b, -1) > i)
+        for j in later:
             b = nodes[j]
-            if b.node_id not in a.neighbors or np.isinf(matrix[i, j]):
-                continue
-            quality = merge_quality(a, b, matrix[i, j])
+            distance = distances[_key(a.node_id, b.node_id)]
+            quality = merge_quality(a, b, distance)
             if quality > best_quality:
                 best, best_quality = (a.node_id, b.node_id, quality), quality
     return best
 
 
 def hierarchical_merge(clusters: list[Cluster], config: MergeConfig) -> list[Cluster]:
-    """Merge the best neighbouring pair until the target count or early termination."""
+    """Merge the best neighbouring pair until the target count or early termination.
+
+    Distances are updated incrementally: only the pairs of the merged node are recomputed.
+    """
     active = {c.node_id: c for c in clusters}
+    distances = _initial_distances(clusters, config.population_weight)
     steps = 0
     while len(active) > config.target_clusters:
-        nodes = list(active.values())
-        best = _best_merge(nodes, _distance_matrix(nodes, config.population_weight))
+        best = _best_merge(list(active.values()), distances)
         if best is None:  # legacy retries the same search three times, then stops
             break
         first, second, quality = best
@@ -136,9 +148,23 @@ def hierarchical_merge(clusters: list[Cluster], config: MergeConfig) -> list[Clu
             logger.info("SCHAC2 early termination at step %d (quality %.4f)", steps, quality)
             break
         active = _apply_merge(active, first, second)
+        distances = _update_distances(distances, active, first, second, config.population_weight)
         steps += 1
     logger.info("SCHAC2 merged %d → %d clusters in %d steps", len(clusters), len(active), steps)
     return list(active.values())
+
+
+def _update_distances(
+    distances: Distances, active: dict[int, Cluster], first: int, second: int, weight: float
+) -> Distances:
+    """Drop the pairs of the two merged nodes and add the pairs of the merged node."""
+    gone = {first, second}
+    kept = {k: d for k, d in distances.items() if not gone & set(k)}
+    merged = active[min(first, second)]
+    for other in merged.neighbors:
+        if other in active:
+            kept[_key(merged.node_id, other)] = pair_distance(merged, active[other], weight)
+    return kept
 
 
 def _apply_merge(active: dict[int, Cluster], first: int, second: int) -> dict[int, Cluster]:

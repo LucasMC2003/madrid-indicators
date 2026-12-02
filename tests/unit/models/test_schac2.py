@@ -61,3 +61,27 @@ def test_priority_score_of_identical_cells_is_zero() -> None:
     from engine.models._schac2_precluster import priority_scores
 
     np.testing.assert_array_equal(priority_scores(np.array([3.0, 3.0]), np.array([0.01, 0.01])), [0, 0])
+
+
+def _chain(n: int):
+    from engine.models._schac2_merge import rebuild_neighbours
+
+    xy = np.column_stack([np.arange(n) * 100.0, np.zeros(n)])
+    return rebuild_neighbours(_cells(xy, population=np.arange(1, n + 1)), 300.0)
+
+
+def test_merge_updates_distances_incrementally(monkeypatch: pytest.MonkeyPatch) -> None:
+    from engine.models import _schac2_merge as merge
+
+    calls = {"n": 0}
+    original = merge.pair_distance
+
+    def counting(*args, **kwargs):
+        calls["n"] += 1
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(merge, "pair_distance", counting)
+    result = merge.hierarchical_merge(_chain(30), merge.MergeConfig(1, 0.3, 0.0))
+    assert len(result) == 1
+    # 29 initial edges + at most 2 new edges per merge (chain); a rebuild per merge costs ~435.
+    assert calls["n"] <= 29 + 2 * 29

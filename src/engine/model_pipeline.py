@@ -150,8 +150,13 @@ def run_models(
     fine: str = FINE_DEFAULT,
     settings: Settings | None = None,
     config_dir: Path | None = None,
+    max_nodes: int | None = None,
 ) -> dict[str, str]:
-    """Run ``models`` for ``cmun``; return ``{model: run_id}``. Aggregated models also run ``fine``."""
+    """Run ``models`` for ``cmun``; return ``{model: run_id}``. Aggregated models also run ``fine``.
+
+    With ``max_nodes``, aggregated models are skipped (logged and reported in the manifest) when the fine run
+    has more populated nodes than that: K-means and SCHAC2 do not scale to Madrid (plan stage 3, T0b).
+    """
     settings = settings or Settings()
     unknown = sorted(set(models) - set(MODELS))
     if unknown:
@@ -166,10 +171,15 @@ def run_models(
         for model in (m for m in DASYMETRIC if m in wanted):
             runs[model] = _run_dasymetric(model, dasymetric_inputs, manifest_id, manifest, config_dir)
         aggregated = [m for m in AGGREGATED if m in wanted]
+        fine_nodes = _read_nodes(runs[fine], cmun, settings) if aggregated else None
+        if aggregated and max_nodes is not None and int((fine_nodes["population"] > 0).sum()) > max_nodes:
+            logger.warning("%s: %s skipped (more than %d populated fine nodes)", cmun, aggregated, max_nodes)
+            manifest.reports["skipped"] = {cmun: aggregated}
+            aggregated = []
         if aggregated:
             inputs = ModelInputs(
                 cmun=cmun,
-                fine_nodes=_read_nodes(runs[fine], cmun, settings),
+                fine_nodes=fine_nodes,
                 sections=dasymetric_inputs.sections,
                 boundary=boundary_of(cmun, settings),
                 fine_run_id=runs[fine],

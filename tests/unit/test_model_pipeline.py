@@ -226,3 +226,20 @@ def test_neighbour_lookup_does_not_read_nodes_to_test_membership(modelled, monke
     monkeypatch.setattr(model_pipeline, "_read_nodes", lambda *a: pytest.fail("nodes read for `in`"))
     assert "28035" in neighbours
     assert "28007" not in neighbours
+
+
+def test_aggregated_models_are_skipped_above_max_nodes(ingested: Settings, config_dir) -> None:
+    runs = run_models("28035", ["kmeans"], settings=ingested, config_dir=config_dir, max_nodes=1)
+    assert set(runs) == {"dasymetric_landuse"}
+
+
+def test_cli_model_all_runs_every_ingested_municipality(env: Settings) -> None:
+    result = runner.invoke(app, ["model", "--all", "--model", "dasymetric_landuse", "--max-nodes", "1"])
+    assert result.exit_code == 0, result.output
+    assert "28035" in result.output and "dasymetric_landuse" in result.output
+
+
+def test_cli_model_requires_muni_or_all(env: Settings) -> None:
+    result = runner.invoke(app, ["model"])
+    assert result.exit_code != 0
+    assert "--muni" in result.output

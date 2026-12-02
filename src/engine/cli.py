@@ -84,21 +84,43 @@ def _fail(error: Exception) -> typer.Exit:
 
 @app.command()
 def model(
-    muni: Annotated[str, typer.Option("--muni", "-m", help="INE code, e.g. 28035.")],
+    muni: Annotated[
+        list[str] | None, typer.Option("--muni", "-m", help="INE code, e.g. 28035. Repeatable.")
+    ] = None,
+    all_municipalities: Annotated[
+        bool, typer.Option("--all", help="Every municipality with stage 1 tables.")
+    ] = False,
     model_names: Annotated[
         list[str] | None, typer.Option("--model", help=f"Repeatable; default all of {', '.join(MODELS)}.")
     ] = None,
     fine: Annotated[
         str, typer.Option(help="Dasymetric model that the aggregated models start from.")
     ] = FINE_DEFAULT,
+    max_nodes: Annotated[
+        int | None, typer.Option(help="Skip aggregated models above this many populated fine nodes.")
+    ] = None,
 ) -> None:
-    """Run population models (stage 2) for one municipality and register their runs."""
-    try:
-        runs = run_models(muni, model_names or MODELS, fine=fine)
-    except (KeyError, FileNotFoundError, ValueError) as error:
-        raise _fail(error) from error
-    for name, run_id in runs.items():
-        typer.echo(f"{name:<22} {run_id}")
+    """Run population models (stage 2) for municipalities and register their runs."""
+    settings = Settings()
+    if all_municipalities:
+        muni = sorted(p.name.removeprefix("cmun=") for p in (settings.silver_dir / "parcels").glob("cmun=*"))
+    if not muni:
+        raise typer.BadParameter("pass --muni <INE code> (repeatable) or --all", param_hint="--muni")
+    failed = []
+    for cmun in muni:
+        try:
+            runs = run_models(cmun, model_names or MODELS, fine=fine, settings=settings, max_nodes=max_nodes)
+        except (KeyError, FileNotFoundError, ValueError) as error:
+            if len(muni) == 1:
+                raise _fail(error) from error
+            typer.echo(f"{cmun} error: {error}", err=True)
+            failed.append(cmun)
+            continue
+        for name, run_id in runs.items():
+            typer.echo(f"{cmun} {name:<22} {run_id}")
+    if failed:
+        typer.echo(f"failed: {', '.join(failed)}", err=True)
+        raise typer.Exit(code=1)
 
 
 @app.command()

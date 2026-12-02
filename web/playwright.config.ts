@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /** E2E against the static export (pnpm build first). FROZEN contract (stage 3 T3). */
-const PORT = 4173;
+// E2E_PORT lets parallel worktrees run their own server (each reuses only its own port).
+const PORT = Number(process.env.E2E_PORT ?? 4173);
 
 export default defineConfig({
   testDir: "./e2e",

@@ -121,3 +121,26 @@ def test_contiguous_preclusters_are_neighbours_whatever_their_centroid_distance(
     )
     output = SCHAC2Model(params).run(_chain_inputs(20))
     assert len(output.nodes) == 1
+
+
+def test_toml_defaults_and_carabana_configuration() -> None:
+    from engine.models.base import load_params
+    from engine.models.schac2 import SCHAC2Params
+
+    assert load_params(SCHAC2Params) == SCHAC2Params()
+    carabana = load_params(SCHAC2Params, cmun="28035")
+    assert carabana == SCHAC2Params(
+        top_n_priority_nodes=30,
+        population_threshold_pct=0.08,
+        max_preclusters_per_landuse=8,
+        min_clusters=5,
+        max_clusters=20,
+        target_reduction_ratio=15.0,
+        max_search_distance=300.0,
+        population_weight=0.4,
+        early_termination_threshold=0.02,
+        min_population_threshold=1.0,
+        land_use_constraint=True,
+        contiguity_requirement=True,
+        random_state=42,
+    )

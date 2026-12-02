@@ -4,12 +4,12 @@ These are frozen contracts between ``engine export`` and the web (plan stage 3, 
 with a new data version and regenerated TypeScript types.
 """
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 VERSION_PATTERN = r"^[a-z0-9][a-z0-9-]*$"
-BBox = tuple[float, float, float, float]
+BBox = Annotated[list[float], Field(min_length=4, max_length=4)]
 
 
 class _Frozen(BaseModel):

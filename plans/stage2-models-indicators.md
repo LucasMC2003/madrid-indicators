@@ -142,3 +142,6 @@ exit criterion met.
   not in git history) were moved, not deleted, to `../legacy_results/` with their relative paths.
   Engine `apportion` cases were ported to `tests/unit/models/test_apportion.py` first (the legacy test
   was its only coverage).
+- 2026-12-02 — Author decision: K-means keeps silhouette k-selection (k = 2 in Carabaña, Alcorcón and
+  Alcobendas with stage 1 data, vs k = 7 in the thesis); matching the thesis numbers is not a goal. The
+  territory-based demand rule (S8b) is accepted.

@@ -6,7 +6,7 @@ import path from "node:path";
 const root = path.resolve(process.argv[2] ?? "out");
 const port = Number(process.argv[3] ?? 4173);
 const types = {
-  ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".csv": "text/csv; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".pmtiles": "application/octet-stream",
   ".txt": "text/plain", ".ico": "image/x-icon", ".png": "image/png",
 };

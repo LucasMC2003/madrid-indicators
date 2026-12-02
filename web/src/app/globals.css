@@ -33,7 +33,12 @@
   --shadow-sm: 0 1px 2px rgb(11 31 42 / .10), 0 0 0 1px rgb(11 31 42 / .06);
   --shadow-md: 0 4px 12px rgb(11 31 42 / .12), 0 0 0 1px rgb(11 31 42 / .06);
   --dur-1: 120ms; --dur-2: 180ms; --dur-3: 240ms;
-  --header-height: 4rem;
+  /* The header is sticky only from xl, where it fits on one line (4rem + 1px border); below it scrolls away. */
+  --header-height: 0px;
+}
+
+@media (width >= 80rem) {
+  :root { --header-height: calc(4rem + 1px); }
 }
 
 @theme inline {

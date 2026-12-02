@@ -274,7 +274,7 @@
   },
   "accessibility": {
     "title": "Declaración de accesibilidad",
-    "intro": "[PENDIENTE: organismo responsable] se ha comprometido a hacer accesible este sitio web de conformidad con el Real Decreto 1112/2018, de 7 de septiembre, sobre accesibilidad de los sitios web y aplicaciones para dispositivos móviles del sector público.",
+    "intro": "Este sitio es un proyecto personal de Lucas Monzón Castaño, autor del Trabajo Fin de Grado del que procede, que es su responsable. No pertenece al sector público, pero se ha comprometido a hacerlo accesible siguiendo de forma voluntaria el Real Decreto 1112/2018, de 7 de septiembre, sobre accesibilidad de los sitios web y aplicaciones para dispositivos móviles del sector público.",
     "scope": "La presente declaración de accesibilidad se aplica a este sitio web (mapa, fichas de municipio, tabla de datos y páginas de contenido).",
     "sections": {
       "status": {
@@ -326,7 +326,7 @@
       "procedure": {
         "id": "procedimiento",
         "title": "Procedimiento de aplicación",
-        "text": "Si una vez realizada una solicitud de información accesible o queja ésta hubiera sido desestimada, no se estuviera de acuerdo con la decisión adoptada, o la respuesta no cumpliera los requisitos contemplados en el artículo 12.5 del RD 1112/2018, la persona interesada podrá iniciar una reclamación ante [PENDIENTE: unidad responsable de accesibilidad]."
+        "text": "Si una vez realizada una solicitud de información accesible o queja ésta hubiera sido desestimada, no se estuviera de acuerdo con la decisión adoptada, o la respuesta no cumpliera los requisitos contemplados en el artículo 12.5 del RD 1112/2018, la persona interesada puede pedir al responsable que revise su respuesta por el mismo medio de contacto. Al tratarse de un proyecto personal y no de un organismo del sector público, no existe una unidad responsable de accesibilidad ante la que presentar una reclamación conforme al RD 1112/2018."
       },
       "optional": {
         "id": "contenido-opcional",

@@ -7,7 +7,7 @@ import { MainNav } from "./MainNav";
 export function SiteHeader() {
   const text = copy.common;
   return (
-    <header data-shell className="sticky top-0 z-40 border-b bg-card">
+    <header data-shell className="z-40 border-b bg-card xl:sticky xl:top-0">
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2"

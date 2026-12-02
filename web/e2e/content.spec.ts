@@ -63,10 +63,10 @@ test("methodology shows every attribution text, licence and parameter of the man
   await expect(page.getByTestId("downloads")).toContainText(manifest.version);
 });
 
-test("accessibility statement shows the pending author decisions and the alternatives to the map", async ({ page }) => {
+test("accessibility statement names the author, shows the pending contact and the alternatives to the map", async ({ page }) => {
   await page.goto("/accesibilidad/");
   await expect(page.getByText("[PENDIENTE: contacto del responsable]").first()).toBeVisible();
-  await expect(page.getByText("[PENDIENTE: organismo responsable]").first()).toBeVisible();
+  await expect(page.locator("main")).toContainText("Lucas Monzón Castaño");
   const nonAccessible = page.getByTestId("non-accessible");
   await expect(nonAccessible.getByRole("link", { name: /tabla de datos/ })).toHaveAttribute("href", "/datos/");
   await expectAccessible(page);

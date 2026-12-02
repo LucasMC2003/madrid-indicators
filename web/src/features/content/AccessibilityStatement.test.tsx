@@ -39,9 +39,11 @@ describe("AccessibilityStatement", () => {
     expect(prep).toHaveTextContent(/manual/);
   });
 
-  it("shows the author decisions as visible placeholders", () => {
-    render(<AccessibilityStatement />);
+  it("names the author as responsible and keeps only the contact as a visible placeholder", () => {
+    const { container } = render(<AccessibilityStatement />);
+    expect(container).toHaveTextContent("Lucas Monzón Castaño");
+    expect(container).toHaveTextContent(/proyecto personal/);
     expect(screen.getAllByText(/\[PENDIENTE: contacto del responsable\]/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/\[PENDIENTE: organismo responsable\]/).length).toBeGreaterThan(0);
+    expect(container).not.toHaveTextContent(/PENDIENTE: organismo responsable|PENDIENTE: unidad responsable/);
   });
 });

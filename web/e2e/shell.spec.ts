@@ -39,3 +39,16 @@ test("unknown fact sheet is a 404 page in Spanish", async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Página no encontrada" })).toBeVisible();
 });
+
+for (const width of [320, 375, 768, 1024, 1280]) {
+  test(`sticky header never hides scrolled-to content at ${width} px (WCAG 2.4.11)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/metodologia/");
+    const header = await page.locator("header[data-shell]").boundingBox();
+    const padding = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop));
+    const position = await page.locator("header[data-shell]").evaluate((el) => getComputedStyle(el).position);
+    expect(header).not.toBeNull();
+    if (position === "sticky" || position === "fixed") expect(padding).toBeGreaterThanOrEqual(Math.ceil(header!.height));
+    if (width < 1280) expect(position, "a wrapped header must not stay sticky on small screens").toBe("static");
+  });
+}

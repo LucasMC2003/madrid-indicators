@@ -104,3 +104,32 @@ test("tile failure shows the error state with table and fact-sheet links", async
   await expect(alert.getByRole("button", { name: "Reintentar" })).toBeVisible();
   await expectAccessible(page);
 });
+
+test("manifest failure offers retry and the table, and retry recovers", async ({ page }) => {
+  let fail = true;
+  await page.route("**/manifest.json", (route) => (fail ? route.abort() : route.continue()));
+  await page.goto("/");
+  const alert = page.getByTestId("map-error");
+  await expect(alert).toContainText("No se ha podido cargar el mapa.");
+  await expect(alert.getByRole("link", { name: "Ver como tabla" })).toHaveAttribute("href", "/datos/");
+  await expectAccessible(page);
+  fail = false;
+  await alert.getByRole("button", { name: "Reintentar" }).click();
+  await expect(page.getByTestId("map-legend")).toBeVisible();
+});
+
+test("the focused map canvas draws its focus ring inside its clipped container (WCAG 2.4.7)", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard journey on desktop");
+  await page.goto("/");
+  await expect(map(page)).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
+  const canvas = page.locator(".maplibregl-canvas");
+  await canvas.focus();
+  const ring = await canvas.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const inner = getComputedStyle(el.closest(".maplibregl-map")!, "::after");
+    return { width: parseFloat(style.outlineWidth), offset: parseFloat(style.outlineOffset), inner: inner.borderTopColor };
+  });
+  expect(ring.width).toBeGreaterThanOrEqual(2);
+  expect(ring.offset + ring.width).toBeLessThanOrEqual(0);
+  expect(ring.inner).toBe("rgb(255, 255, 255)");
+});

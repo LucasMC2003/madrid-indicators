@@ -9,6 +9,7 @@ import commonCopy from "@/copy/es/common.json";
 import { fill } from "@/copy/fill";
 import { panels } from "@/features/panels/registry";
 import { useSearchLabels } from "@/lib/data/client";
+import { PanelBoundary } from "./PanelBoundary";
 import { useSelection } from "./store";
 
 const copy = { common: commonCopy };
@@ -42,7 +43,9 @@ export function SelectionPanel({ className }: { className?: string }) {
               {text.close}
             </Button>
           </div>
-          <Panel id={selection.id} />
+          <PanelBoundary key={`${selection.kind}:${selection.id}`}>
+            <Panel id={selection.id} />
+          </PanelBoundary>
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">{text.empty}</p>

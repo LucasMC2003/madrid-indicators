@@ -136,24 +136,7 @@ export function MapView(props: Props) {
       ) : null}
       {status.state === "error" ? (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-card/95 p-4">
-          <Alert variant="destructive" className="max-w-md" data-testid="map-error">
-            <AlertTitle>{text.error.title}</AlertTitle>
-            <AlertDescription>
-              <p>{status.failure === "webgl" ? text.error.webgl : text.error.tiles}</p>
-              <p className="text-foreground">{text.error.help}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-3">
-                <Button type="button" onClick={retry} className="h-10 px-4">
-                  {text.error.retry}
-                </Button>
-                <Link href="/datos/" className="text-primary underline underline-offset-2">
-                  {text.seeTable}
-                </Link>
-                <Link href="/datos/?nivel=municipios" className="text-primary underline underline-offset-2">
-                  {text.error.factsheets}
-                </Link>
-              </div>
-            </AlertDescription>
-          </Alert>
+          <MapErrorAlert message={status.failure === "webgl" ? text.error.webgl : text.error.tiles} onRetry={retry} />
         </div>
       ) : null}
       <div role="group" aria-label={text.zoom.group} className="absolute top-3 right-3 z-10 flex flex-col gap-2">
@@ -182,5 +165,29 @@ export function MapView(props: Props) {
       ) : null}
       {overlay}
     </div>
+  );
+}
+
+/** Map failure (tiles, WebGL or the manifest): what happened, retry, and the same data without the map. */
+export function MapErrorAlert({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <Alert variant="destructive" className="max-w-md" data-testid="map-error">
+      <AlertTitle>{text.error.title}</AlertTitle>
+      <AlertDescription>
+        <p>{message}</p>
+        <p className="text-foreground">{text.error.help}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <Button type="button" onClick={onRetry} className="h-10 px-4">
+            {text.error.retry}
+          </Button>
+          <Link href="/datos/" className="text-primary underline underline-offset-2">
+            {text.seeTable}
+          </Link>
+          <Link href="/datos/?nivel=municipios" className="text-primary underline underline-offset-2">
+            {text.error.factsheets}
+          </Link>
+        </div>
+      </AlertDescription>
+    </Alert>
   );
 }

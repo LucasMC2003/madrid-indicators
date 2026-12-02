@@ -18,7 +18,7 @@ import type { SearchEntry } from "@/types/generated/search-index";
 import { useInitialSearch, useIsDesktop, useReducedMotion } from "./hooks";
 import { LayerSwitcher } from "./LayerSwitcher";
 import { Legend } from "./Legend";
-import { MapView, type FitRequest } from "./MapView";
+import { MapErrorAlert, MapView, type FitRequest } from "./MapView";
 import { SearchBox } from "./SearchBox";
 import type { IndicatorBreaks } from "./style";
 import { queryWith } from "./view";
@@ -189,9 +189,11 @@ export function MapPage() {
           />
         ) : (
           <div className="min-h-[60svh] flex-1 bg-[var(--muted)] p-3" data-testid="map" data-state={manifest.status === "error" ? "error" : "loading"} aria-busy="true">
-            <p className="inline-block rounded-md bg-card px-3 py-1.5 text-sm shadow-sm">
-              {manifest.status === "error" ? text.error.title : text.loading}
-            </p>
+            {manifest.status === "error" ? (
+              <MapErrorAlert message={text.error.tiles} onRetry={manifest.retry} />
+            ) : (
+              <p className="inline-block rounded-md bg-card px-3 py-1.5 text-sm shadow-sm">{text.loading}</p>
+            )}
           </div>
         )}
       </div>

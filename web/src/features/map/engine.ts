@@ -165,6 +165,8 @@ function wireEvents(map: MapLibreMap, callbacks: MapCallbacks) {
   });
 
   let ready = false;
+  // Once an error was reported, a later "idle" must not clear it (the map would show no data and no message).
+  let failed = false;
   const images = new Map(mapImages().map((image) => [image.id, image.data]));
   map.setMissingStyleImageResolver((id) => {
     const data = images.get(id);
@@ -173,14 +175,20 @@ function wireEvents(map: MapLibreMap, callbacks: MapCallbacks) {
   map.once("load", () => {
     map.once("idle", () => {
       ready = true;
-      callbacks.onReady();
+      if (!failed) callbacks.onReady();
     });
   });
   map.on("error", (event) => {
     const sourceId = (event as { sourceId?: string }).sourceId;
-    if (sourceId === INDICATOR_SOURCE || (!ready && !isGlyphError(event))) callbacks.onError("tiles");
+    if (sourceId === INDICATOR_SOURCE || (!ready && !isGlyphError(event))) {
+      failed = true;
+      callbacks.onError("tiles");
+    }
   });
-  map.getCanvas().addEventListener("webglcontextlost", () => callbacks.onError("webgl"));
+  map.getCanvas().addEventListener("webglcontextlost", () => {
+    failed = true;
+    callbacks.onError("webgl");
+  });
 }
 
 const NOOP: MapController = { setLayers() {}, setSelection() {}, fitBbox() {}, zoomBy() {}, resetView() {}, destroy() {} };

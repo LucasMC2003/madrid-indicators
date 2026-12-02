@@ -8,8 +8,10 @@ export function SelectionUrlSync() {
   const selection = useSelection((s) => s.selection);
 
   useEffect(() => {
+    // The store outlives client navigation: the URL decides, so a selection from an earlier visit is dropped.
     const initial = parseMapUrlState(window.location.search).sel;
     if (initial) useSelection.getState().select(initial, "url");
+    else useSelection.setState({ selection: null, source: null });
   }, []);
 
   useEffect(() => {
@@ -17,7 +19,7 @@ export function SelectionUrlSync() {
     const next = serializeMapUrlState({ ...state, sel: selection });
     const current = window.location.search.replace(/^\?/, "");
     if (next !== current) {
-      window.history.replaceState(null, "", `${window.location.pathname}${next ? `?${next}` : ""}`);
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${next ? `?${next}` : ""}`);
     }
   }, [selection]);
 

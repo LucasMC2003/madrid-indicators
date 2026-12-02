@@ -76,6 +76,12 @@
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  /* The map canvas fills an overflow-hidden box: draw its ring inside (outlines paint above the canvas), with a white
+     inner line so it keeps 3:1 over dark choropleth classes too (WCAG 2.4.7, 1.4.11). */
+  .maplibregl-canvas:focus-visible { outline: 3px solid var(--ring); outline-offset: -3px; }
+  .maplibregl-map:has(.maplibregl-canvas:focus-visible)::after {
+    content: ""; position: absolute; inset: 3px; z-index: 1; pointer-events: none; border: 2px solid #fff;
+  }
   .tabular { font-variant-numeric: tabular-nums; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0ms !important; transition-duration: 0ms !important; }

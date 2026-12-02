@@ -1,12 +1,16 @@
 "use client";
 import Link from "next/link";
-import { copy, fill } from "@/copy";
+import commonCopy from "@/copy/es/common.json";
+import factsheetCopy from "@/copy/es/factsheet.json";
+import { fill } from "@/copy/fill";
 import { isWithoutAccess } from "@/features/factsheet/chart-data";
 import { ClassChip } from "@/features/factsheet/ClassChip";
 import { fetchFactSheet, fetchManifest, useData } from "@/lib/data/client";
 import { formatIndicator, formatInteger, formatPercent, formatRank } from "@/lib/format";
 import type { PanelProps } from "@/features/selection/types";
 import { Facts, PanelData, panelLink } from "./PanelStates";
+
+const copy = { common: commonCopy, factsheet: factsheetCopy };
 
 const text = copy.factsheet;
 export const catchmentOf = (parameters: Record<string, number | string>) => Number(parameters.d0_m) || 3600;

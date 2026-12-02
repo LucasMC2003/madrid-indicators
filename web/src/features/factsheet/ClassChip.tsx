@@ -1,7 +1,10 @@
 /** Class chip "■ clase 2 de 5" (DESIGN.md §1 signature detail): swatch plus text, never colour alone. */
-import { copy, fill } from "@/copy";
+import factsheetCopy from "@/copy/es/factsheet.json";
+import { fill } from "@/copy/fill";
 import { classOf, type Breaks } from "@/lib/classes";
 import { sequentialPalette } from "@/lib/tokens";
+
+const copy = { factsheet: factsheetCopy };
 
 export function ClassChip({ value, breaks }: { value: number | null | undefined; breaks: Breaks | undefined }) {
   if (!breaks) return null;

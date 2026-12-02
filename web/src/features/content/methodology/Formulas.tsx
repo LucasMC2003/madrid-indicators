@@ -4,8 +4,10 @@
  * ``engine.indicators.two_step_fca``).
  */
 import type { ReactNode } from "react";
-import { copy } from "@/copy";
+import contentCopy from "@/copy/es/content.json";
 import { SubHeading } from "../ContentLayout";
+
+const copy = { content: contentCopy };
 
 const text = copy.content.methodology.sections.indicators;
 

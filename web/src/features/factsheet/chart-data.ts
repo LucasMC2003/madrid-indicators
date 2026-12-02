@@ -1,7 +1,9 @@
 /** Data mapping for the fact-sheet charts and tables (pure, unit-tested). */
-import { copy } from "@/copy";
+import factsheetCopy from "@/copy/es/factsheet.json";
 import { classOf, type Breaks } from "@/lib/classes";
 import type { FactSheet, SectionSummary } from "@/types/generated/fact-sheet";
+
+const copy = { factsheet: factsheetCopy };
 
 export interface ChartRow {
   key: string;

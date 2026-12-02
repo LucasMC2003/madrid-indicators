@@ -9,6 +9,7 @@
     "dev": "next dev",
     "prebuild": "node scripts/sync-data.mjs",
     "build": "next build",
+    "budget:js": "node scripts/js-budget.mjs out",
     "serve": "node scripts/serve-static.mjs out 4173",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",

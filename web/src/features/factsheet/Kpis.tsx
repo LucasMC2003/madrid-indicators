@@ -1,10 +1,13 @@
 /** KPI blocks of the fact sheet (E2SFCA, 2SFCA, population, supply from other municipalities). */
 import type { ReactNode } from "react";
-import { copy, fill } from "@/copy";
+import factsheetCopy from "@/copy/es/factsheet.json";
+import { fill } from "@/copy/fill";
 import { formatIndicator, formatInteger, formatPercent, formatRank } from "@/lib/format";
 import type { FactSheet } from "@/types/generated/fact-sheet";
 import type { Manifest } from "@/types/generated/manifest";
 import { ClassChip } from "./ClassChip";
+
+const copy = { factsheet: factsheetCopy };
 
 const text = copy.factsheet.kpi;
 

@@ -4,8 +4,10 @@
  * visible ``[PENDIENTE: …]`` placeholders until the author fills them in ``copy/es/content.json``.
  */
 import Link from "next/link";
-import { copy } from "@/copy";
+import contentCopy from "@/copy/es/content.json";
 import { ContentLayout, ContentSection, SubHeading, WithPlaceholders } from "./ContentLayout";
+
+const copy = { content: contentCopy };
 
 const text = copy.content.accessibility;
 const s = text.sections;

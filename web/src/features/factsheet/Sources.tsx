@@ -1,8 +1,11 @@
 /** "Fuentes y versión": data version, reference dates, attributions and CSV downloads. */
-import { copy, fill } from "@/copy";
+import factsheetCopy from "@/copy/es/factsheet.json";
+import { fill } from "@/copy/fill";
 import { dataUrl } from "@/lib/config";
 import type { TableName } from "@/lib/data/client";
 import type { Manifest } from "@/types/generated/manifest";
+
+const copy = { factsheet: factsheetCopy };
 
 const text = copy.factsheet.sources;
 const dateNames: Record<string, string> = text.dateNames;

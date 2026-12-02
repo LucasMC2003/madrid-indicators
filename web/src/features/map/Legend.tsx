@@ -1,11 +1,14 @@
 "use client";
 /** HTML legend (DESIGN §7.4): numeric ranges as text, unit, notes; never drawn in the canvas. */
 import type { CSSProperties } from "react";
-import { copy, fill } from "@/copy";
+import mapCopy from "@/copy/es/map.json";
+import { fill } from "@/copy/fill";
 import { classLabels } from "@/lib/classes";
 import { POPULATION_BANDS, TOKENS, sequentialPalette } from "@/lib/tokens";
 import type { Layer } from "@/lib/url-state";
 import type { IndicatorBreaks } from "./style";
+
+const copy = { map: mapCopy };
 
 const text = copy.map.legend;
 

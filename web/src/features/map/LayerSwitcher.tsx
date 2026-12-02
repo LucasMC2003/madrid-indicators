@@ -3,8 +3,10 @@
 import { useId } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { copy } from "@/copy";
+import mapCopy from "@/copy/es/map.json";
 import { LAYERS, type Layer } from "@/lib/url-state";
+
+const copy = { map: mapCopy };
 
 const text = copy.map.layers;
 

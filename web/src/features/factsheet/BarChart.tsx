@@ -2,11 +2,13 @@
  * Horizontal bar chart as an accessible SVG (role="img", labelled by its title and description), always
  * followed by a data table with the same values. No chart library; colours from @/lib/tokens.
  */
-import { copy } from "@/copy";
+import commonCopy from "@/copy/es/common.json";
 import { formatIndicator } from "@/lib/format";
 import { TOKENS } from "@/lib/tokens";
 import { niceMax, type ChartRow } from "./chart-data";
 import { ScrollTable, td, tdNum, th, thNum } from "./ScrollTable";
+
+const copy = { common: commonCopy };
 
 export interface ChartSeries {
   key: string;

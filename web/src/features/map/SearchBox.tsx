@@ -2,10 +2,13 @@
 /** Combobox over the search index (ARIA 1.2 combobox + listbox): municipios, secciones censales, ZBS. */
 import { SearchIcon } from "lucide-react";
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
-import { copy, fill } from "@/copy";
+import mapCopy from "@/copy/es/map.json";
+import { fill } from "@/copy/fill";
 import { fetchSearchIndex, useData } from "@/lib/data/client";
 import type { SearchEntry } from "@/types/generated/search-index";
 import { searchEntries } from "./search";
+
+const copy = { map: mapCopy };
 
 const text = copy.map.search;
 

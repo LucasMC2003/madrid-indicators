@@ -102,7 +102,7 @@ Censo perturbation, diseminados, CNH ≥ 10 beds, suppression), CHANGELOG summar
 "Declaración de accesibilidad". Verify as T3.
 
 ### T7 — Quality gate (lead + `ecc:react-reviewer`, `ecc:accessibility`) — depends T4-T6
-Axe in CI with zero serious issues; Lighthouse CI: initial route ≤ 150 KB JS gz (fallback 220 KB, see decision log; map chunk lazy), LCP < 2.5 s on
+Axe in CI with zero serious issues; Lighthouse CI: initial route ≤ 220 KB JS gz (150 KB tried; ADR-0010 amendment; map chunk lazy), LCP < 2.5 s on
 4G; Playwright journeys for the three personas incl. keyboard-only; `ecc:make-interfaces-feel-better` pass;
 fix CRITICAL/HIGH.
 
@@ -158,3 +158,6 @@ T0a ─┬─> T1a ─> T1b ─┐
   5. **Product name: "Alcance".**
   6. **Accessibility statement:** the responsible party is the author, Lucas Monzón Castaño (personal project, author
      of the thesis); the contact email stays a placeholder until he confirms it.
+- 2026-12-02 — T7 JS budget: 150 KB not reachable (framework ~132 KB gz); after splitting copy per namespace and
+  lazy panels: content 139, fact sheets 141, table 168, map 180 KB gz. Official limit 220 KB gz, `pnpm budget:js`
+  (ADR-0010 amendment). Region data version `20261202-695578a26ee9` exported locally (not published).

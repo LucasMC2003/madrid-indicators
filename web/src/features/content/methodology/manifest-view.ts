@@ -1,7 +1,10 @@
 /** Pure view helpers that turn manifest fields into Spanish display rows (no hard-coded values). */
-import { copy, fill } from "@/copy";
+import contentCopy from "@/copy/es/content.json";
+import { fill } from "@/copy/fill";
 import { formatDistance, formatInteger } from "@/lib/format";
 import type { Manifest } from "@/types/generated/manifest";
+
+const copy = { content: contentCopy };
 
 const text = copy.content.methodology.sections;
 

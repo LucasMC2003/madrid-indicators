@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { copy } from "@/copy";
+import commonCopy from "@/copy/es/common.json";
 import { getManifest } from "@/lib/data/server";
+
+const copy = { common: commonCopy };
 
 /** Footer: source attributions from the manifest, method note, statement link. FROZEN (stage 3 T3). */
 export function SiteFooter() {

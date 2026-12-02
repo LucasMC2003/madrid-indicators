@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { SiteFooter } from "@/components/shell/SiteFooter";
 import { SiteHeader } from "@/components/shell/SiteHeader";
-import { copy } from "@/copy";
+import commonCopy from "@/copy/es/common.json";
 import { atkinson, atkinsonMono } from "./fonts";
 import "./globals.css";
+
+const copy = { common: commonCopy };
 
 export const metadata: Metadata = {
   title: { default: `${copy.common.product.name} · ${copy.common.product.tagline}`, template: `%s · ${copy.common.product.name}` },

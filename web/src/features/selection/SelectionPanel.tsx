@@ -5,10 +5,13 @@
  */
 import { useId } from "react";
 import { Button } from "@/components/ui/button";
-import { copy, fill } from "@/copy";
+import commonCopy from "@/copy/es/common.json";
+import { fill } from "@/copy/fill";
 import { panels } from "@/features/panels/registry";
 import { useSearchLabels } from "@/lib/data/client";
 import { useSelection } from "./store";
+
+const copy = { common: commonCopy };
 
 export function SelectionPanel({ className }: { className?: string }) {
   const { selection, clear } = useSelection();

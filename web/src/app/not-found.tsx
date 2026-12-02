@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { copy } from "@/copy";
+import commonCopy from "@/copy/es/common.json";
+
+const copy = { common: commonCopy };
 
 export default function NotFound() {
   return (

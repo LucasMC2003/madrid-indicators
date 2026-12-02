@@ -2,7 +2,9 @@
 /** One level of the data table: sortable headers, filter, pagination (50 rows per page) and live count. */
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { copy, fill } from "@/copy";
+import commonCopy from "@/copy/es/common.json";
+import tableCopy from "@/copy/es/table.json";
+import { fill } from "@/copy/fill";
 import { fetchTable, useData } from "@/lib/data/client";
 import { NO_DATA } from "@/lib/format";
 import { sequentialPalette } from "@/lib/tokens";
@@ -24,6 +26,8 @@ import {
   type ColumnDef,
   type Row,
 } from "./table-model";
+
+const copy = { common: commonCopy, table: tableCopy };
 
 const text = copy.table;
 const states = copy.common.states;

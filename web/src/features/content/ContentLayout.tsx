@@ -1,6 +1,8 @@
 /** Shared layout for long-form content pages: one h1, in-page table of contents, prose column. */
 import type { ReactNode } from "react";
-import { copy } from "@/copy";
+import contentCopy from "@/copy/es/content.json";
+
+const copy = { content: contentCopy };
 
 export interface TocEntry {
   id: string;

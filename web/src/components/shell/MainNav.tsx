@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { copy } from "@/copy";
+import commonCopy from "@/copy/es/common.json";
+
+const copy = { common: commonCopy };
 
 const ITEMS = [
   { href: "/", label: copy.common.nav.map },

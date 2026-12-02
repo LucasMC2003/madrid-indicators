@@ -1,6 +1,7 @@
 /** Tables of the fact sheet: sections with least access, nearest hospitals, ZBS. */
 import Link from "next/link";
-import { copy, fill } from "@/copy";
+import factsheetCopy from "@/copy/es/factsheet.json";
+import { fill } from "@/copy/fill";
 import { classOf, type Breaks } from "@/lib/classes";
 import { formatDistance, formatIndicator, formatInteger, formatRank, NO_DATA } from "@/lib/format";
 import type { FactSheet } from "@/types/generated/fact-sheet";
@@ -8,6 +9,8 @@ import { classDistribution, lowestSections } from "./chart-data";
 import { ClassChip } from "./ClassChip";
 import { ownershipLabel } from "./ownership";
 import { ScrollTable, td, tdNum, th, thNum } from "./ScrollTable";
+
+const copy = { factsheet: factsheetCopy };
 
 const SECTIONS_SHOWN = 10;
 const link = "text-primary underline underline-offset-2 hover:text-primary-hover";

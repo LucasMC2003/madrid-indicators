@@ -4,12 +4,15 @@ import { useState } from "react";
 import { Download } from "lucide-react";
 import Link from "next/link";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { copy, fill } from "@/copy";
+import tableCopy from "@/copy/es/table.json";
+import { fill } from "@/copy/fill";
 import { tableUrl } from "@/lib/data/client";
 import { TABLE_LEVELS, type TableLevel } from "@/lib/url-state";
 import { LevelTable } from "./LevelTable";
 import { formatBytes, TABLE_FILE, type BreaksByField } from "./table-model";
 import { useTableUrlState } from "./useTableUrlState";
+
+const copy = { table: tableCopy };
 
 const text = copy.table;
 

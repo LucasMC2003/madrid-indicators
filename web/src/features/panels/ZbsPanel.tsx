@@ -1,12 +1,15 @@
 "use client";
 import Link from "next/link";
-import { copy } from "@/copy";
+import commonCopy from "@/copy/es/common.json";
+import factsheetCopy from "@/copy/es/factsheet.json";
 import { ClassChip } from "@/features/factsheet/ClassChip";
 import { fetchManifest, fetchTable, useData } from "@/lib/data/client";
 import { formatIndicator, formatInteger, formatPercent, NO_DATA } from "@/lib/format";
 import { parseNumber } from "@/features/table/table-model";
 import type { PanelProps } from "@/features/selection/types";
 import { Facts, PanelData, PanelEmpty, panelLink } from "./PanelStates";
+
+const copy = { common: commonCopy, factsheet: factsheetCopy };
 
 const text = copy.factsheet;
 

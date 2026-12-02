@@ -1,10 +1,13 @@
 /** Methodology sections whose content comes from the data version's manifest. */
-import { copy, fill } from "@/copy";
+import contentCopy from "@/copy/es/content.json";
+import { fill } from "@/copy/fill";
 import { dataUrl } from "@/lib/config";
 import type { Manifest } from "@/types/generated/manifest";
 import { SubHeading, TableScroll, captionClass, tableClass } from "../ContentLayout";
 import { displayUrl, licenceChecks } from "./licence-checks";
 import { csvFiles, disclosureRules, formatBytes, formatDataDate, parameterRows, sourceDates } from "./manifest-view";
+
+const copy = { content: contentCopy };
 
 const text = copy.content.methodology.sections;
 

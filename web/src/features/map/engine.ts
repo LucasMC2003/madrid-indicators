@@ -15,7 +15,7 @@ import {
   type MapGeoJSONFeature,
 } from "maplibre-gl";
 import { PMTiles, Protocol } from "pmtiles";
-import { copy } from "@/copy";
+import mapCopy from "@/copy/es/map.json";
 import { TOKENS } from "@/lib/tokens";
 import type { Layer, MapView, Selection } from "@/lib/url-state";
 import { mapImages, PIXEL_RATIO } from "./icons";
@@ -30,6 +30,8 @@ import {
   type IndicatorBreaks,
 } from "./style";
 import type { PickedFeature } from "./view";
+
+const copy = { map: mapCopy };
 
 /** Region extent (basemap extract bbox), used when the URL has no view. */
 export const REGION_BOUNDS: [number, number, number, number] = [-4.58, 39.88, -3.05, 41.17];

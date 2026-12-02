@@ -7,7 +7,8 @@ import { InfoIcon } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { copy } from "@/copy";
+import commonCopy from "@/copy/es/common.json";
+import mapCopy from "@/copy/es/map.json";
 import { fetchManifest, fetchSearchIndex, useData } from "@/lib/data/client";
 import { parseMapUrlState, type Layer, type MapView as View, type Selection } from "@/lib/url-state";
 import { SelectionPanel } from "@/features/selection/SelectionPanel";
@@ -21,6 +22,8 @@ import { MapView, type FitRequest } from "./MapView";
 import { SearchBox } from "./SearchBox";
 import type { IndicatorBreaks } from "./style";
 import { queryWith } from "./view";
+
+const copy = { common: commonCopy, map: mapCopy };
 
 const text = copy.map;
 const LINK = "text-primary underline underline-offset-2 hover:text-primary-hover";

@@ -1,7 +1,9 @@
 /** Municipality fact sheet, pre-rendered per municipio (wireframe docs/design/fact-sheet.md, print DESIGN.md §9). */
 import Link from "next/link";
 import { Download, Info, MapPin } from "lucide-react";
-import { copy, fill } from "@/copy";
+import commonCopy from "@/copy/es/common.json";
+import factsheetCopy from "@/copy/es/factsheet.json";
+import { fill } from "@/copy/fill";
 import { dataUrl } from "@/lib/config";
 import { formatDistance, formatInteger } from "@/lib/format";
 import { TOKENS } from "@/lib/tokens";
@@ -13,6 +15,8 @@ import { Kpis } from "./Kpis";
 import { PageUrl, PrintButton } from "./PrintControls";
 import { HospitalsBlock, SectionsBlock, ZbsBlock } from "./SheetTables";
 import { Sources } from "./Sources";
+
+const copy = { common: commonCopy, factsheet: factsheetCopy };
 
 const text = copy.factsheet;
 const DEFAULT_CATCHMENT_M = 3600;

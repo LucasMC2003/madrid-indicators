@@ -1,8 +1,11 @@
 "use client";
 /** Loading / error / empty states of the side panels (DESIGN.md §6 content states). */
 import type { ReactNode } from "react";
-import { copy } from "@/copy";
+import commonCopy from "@/copy/es/common.json";
+import factsheetCopy from "@/copy/es/factsheet.json";
 import type { AsyncState } from "@/lib/data/client";
+
+const copy = { common: commonCopy, factsheet: factsheetCopy };
 
 const states = copy.common.states;
 

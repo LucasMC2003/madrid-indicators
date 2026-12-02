@@ -8,12 +8,14 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { copy } from "@/copy";
+import mapCopy from "@/copy/es/map.json";
 import { BASEMAP_URL, dataUrl, GLYPHS_URL } from "@/lib/config";
 import type { Layer, MapView as View, Selection } from "@/lib/url-state";
 import type { MapController, MapFailure } from "./engine";
 import type { IndicatorBreaks } from "./style";
 import { cameraDuration, pickSelection, tooltipFor, type PickedFeature, type Tooltip } from "./view";
+
+const copy = { map: mapCopy };
 
 const text = copy.map;
 

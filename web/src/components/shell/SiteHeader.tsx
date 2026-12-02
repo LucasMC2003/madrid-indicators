@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { copy } from "@/copy";
+import commonCopy from "@/copy/es/common.json";
 import { DATA_VERSION } from "@/lib/config";
 import { MainNav } from "./MainNav";
+
+const copy = { common: commonCopy };
 
 /** Site header: skip link, product name, main navigation, data-version stamp. FROZEN (stage 3 T3). */
 export function SiteHeader() {

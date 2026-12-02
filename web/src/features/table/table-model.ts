@@ -1,9 +1,12 @@
 /** Pure helpers of the data table (columns, sorting, filtering, pagination, formatting). */
-import { copy, fill } from "@/copy";
+import tableCopy from "@/copy/es/table.json";
+import { fill } from "@/copy/fill";
 import { classOf, type Breaks } from "@/lib/classes";
 import type { TableName } from "@/lib/data/client";
 import { formatDistance, formatIndicator, formatInteger, formatPercent, NO_DATA } from "@/lib/format";
 import type { TableLevel, TableUrlState } from "@/lib/url-state";
+
+const copy = { table: tableCopy };
 
 export type Row = Record<string, string>;
 export type CellKind = "code" | "text" | "integer" | "indicator" | "percent" | "distance" | "class";

@@ -1,5 +1,6 @@
 /** Pure helpers of the map view: URL state, click picking, tooltip text, camera timing. */
-import { copy, fill } from "@/copy";
+import mapCopy from "@/copy/es/map.json";
+import { fill } from "@/copy/fill";
 import { classOf } from "@/lib/classes";
 import { formatIndicator, formatInteger, NO_DATA } from "@/lib/format";
 import { POPULATION_BANDS } from "@/lib/tokens";
@@ -12,6 +13,8 @@ import {
   type Selection,
 } from "@/lib/url-state";
 import type { IndicatorBreaks } from "./style";
+
+const copy = { map: mapCopy };
 
 export const FLY_DURATION_MS = 600;
 export const SECTION_PICK_MINZOOM = 11;

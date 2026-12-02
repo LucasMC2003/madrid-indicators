@@ -1,10 +1,13 @@
 /** Methodology, sources and licences (`/metodologia/`). Values that vary per data version come from the manifest. */
-import { copy, fill } from "@/copy";
+import contentCopy from "@/copy/es/content.json";
+import { fill } from "@/copy/fill";
 import type { Manifest } from "@/types/generated/manifest";
 import { ContentLayout, ContentSection, Paragraphs, SubHeading } from "./ContentLayout";
 import { E2sfcaFormulas, TwoSfcaFormulas } from "./methodology/Formulas";
 import { DisclosureRules, Downloads, ParametersTables, SourcesTable } from "./methodology/ManifestSections";
 import { parameterRows } from "./methodology/manifest-view";
+
+const copy = { content: contentCopy };
 
 const text = copy.content.methodology;
 const s = text.sections;

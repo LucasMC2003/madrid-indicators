@@ -1,7 +1,9 @@
 /** Data tables (municipios / secciones / ZBS) at `/datos/` (wireframe docs/design/table-view.md). */
-import { copy } from "@/copy";
+import tableCopy from "@/copy/es/table.json";
 import type { Manifest } from "@/types/generated/manifest";
 import { DataTableClient } from "./DataTableClient";
+
+const copy = { table: tableCopy };
 
 export function DataTableView({ manifest }: { manifest: Manifest }) {
   const sizes = Object.fromEntries(manifest.files.map((f) => [f.path, f.bytes]));

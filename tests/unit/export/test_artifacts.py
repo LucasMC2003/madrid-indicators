@@ -62,7 +62,9 @@ def test_version_folder_has_manifest_with_checksums_of_every_file(marts, tmp_pat
         assert entry.bytes == len(data)
     assert manifest.version == "test"
     assert manifest.scope == "partial"
-    assert set(manifest.class_breaks) == {"e2sfca", "two_sfca"} or manifest.class_breaks == {}
+    assert set(manifest.class_breaks) == {"e2sfca", "two_sfca"}
+    # three sections with values: fewer distinct values than 5 classes -> one class per value
+    assert len(manifest.class_breaks["e2sfca"].upper) == 3
 
 
 def test_versions_are_immutable(marts, tmp_path):

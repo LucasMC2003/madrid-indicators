@@ -32,6 +32,7 @@ logger = logging.getLogger(__name__)
 
 WGS84 = "EPSG:4326"
 CLASSES = 5
+MIN_CLASSES = 2
 COORD_DECIMALS = 6
 SECTION_COLUMNS = [
     "section_id",
@@ -184,12 +185,14 @@ def _write_contents(marts: Marts, folder: Path, version: str, created: str, tile
 
 
 def _class_breaks(sections: pd.DataFrame) -> dict[str, ClassBreaks]:
+    """Fisher-Jenks breaks with up to 5 classes (fewer when a partial export has fewer distinct values)."""
     breaks = {}
     for column in ("e2sfca", "two_sfca"):
-        if sections[column].dropna().nunique() >= CLASSES:
-            breaks[column] = ClassBreaks(**class_breaks(sections[column], k=CLASSES))
+        distinct = sections[column].dropna().nunique()
+        if distinct >= MIN_CLASSES:
+            breaks[column] = ClassBreaks(**class_breaks(sections[column], k=min(CLASSES, distinct)))
         else:
-            logger.warning("too few distinct %s values for %d classes: no class breaks", column, CLASSES)
+            logger.warning("%s has %d distinct values: no class breaks", column, distinct)
     return breaks
 
 

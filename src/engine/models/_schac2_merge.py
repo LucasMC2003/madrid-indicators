@@ -1,7 +1,8 @@
 """SCHAC2 phases 2-3: heuristic hierarchical merging with early termination (thesis §4.3.4).
 
-Port of ``legacy/src/data_processing/models/schac2/optimized_clustering.py`` and of the neighbour
-rebuild in ``spatial_optimization.py`` that the legacy runs between phase 1 and phase 2.
+Port of ``legacy/src/data_processing/models/schac2/optimized_clustering.py``. Neighbours are the
+phase 1 contiguity graph contracted onto pre-cluster ids; the legacy R-tree rebuild
+(``spatial_optimization.py``, which also required centroids within ``max_search_distance``) is gone.
 """
 
 import logging
@@ -27,19 +28,6 @@ class MergeConfig:
     target_clusters: int
     population_weight: float
     early_termination_threshold: float
-
-
-def rebuild_neighbours(clusters: list[Cluster], max_distance: float) -> list[Cluster]:
-    """Legacy ``create_fast_spatial_graph``: neighbours = intersecting geometries whose centroids
-    are within ``max_distance``. It replaces the phase 1 neighbour sets."""
-    graph: dict[int, set[int]] = {c.node_id: set() for c in clusters}
-    for a in clusters:
-        for b in clusters:
-            if a.node_id == b.node_id or euclidean(a.centroid, b.centroid) > max_distance:
-                continue
-            if a.geometry.intersects(b.geometry):
-                graph[a.node_id].add(b.node_id)
-    return [replace(c, neighbors=graph[c.node_id]) for c in clusters]
 
 
 def target_clusters(n_nodes: int, min_k: int, max_k: int, reduction_ratio: float | None) -> int:

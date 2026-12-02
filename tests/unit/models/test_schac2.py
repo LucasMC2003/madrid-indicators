@@ -64,10 +64,12 @@ def test_priority_score_of_identical_cells_is_zero() -> None:
 
 
 def _chain(n: int):
-    from engine.models._schac2_merge import rebuild_neighbours
+    from dataclasses import replace
 
     xy = np.column_stack([np.arange(n) * 100.0, np.zeros(n)])
-    return rebuild_neighbours(_cells(xy, population=np.arange(1, n + 1)), 300.0)
+    cells = _cells(xy, population=np.arange(1, n + 1))
+    graph = cell_graph(cells, 300.0, contiguity=True)
+    return [replace(c, neighbors=graph[c.node_id]) for c in cells]
 
 
 def test_merge_updates_distances_incrementally(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -85,3 +87,37 @@ def test_merge_updates_distances_incrementally(monkeypatch: pytest.MonkeyPatch) 
     assert len(result) == 1
     # 29 initial edges + at most 2 new edges per merge (chain); a rebuild per merge costs ~435.
     assert calls["n"] <= 29 + 2 * 29
+
+
+def _chain_inputs(n: int, population: int = 5, land_use: list[str] | None = None):
+    import geopandas as gpd
+    from shapely.geometry import box
+
+    from engine.models.base import ModelInputs
+
+    xy = np.column_stack([50.0 + np.arange(n) * 100.0, np.full(n, 50.0)])
+    boundary = box(0, 0, n * 100.0, 100.0)
+    fine = gpd.GeoDataFrame(
+        {
+            "node_id": [f"c{i:03d}" for i in range(n)],
+            "section_id": "2803501001",
+            "land_use": land_use or ["V"] * n,
+            "population": [population] * n,
+            "area_m2": 10_000.0,
+        },
+        geometry=gpd.points_from_xy(xy[:, 0], xy[:, 1]),
+        crs="EPSG:25830",
+    )
+    sections = gpd.GeoDataFrame({"section_id": ["2803501001"]}, geometry=[boundary], crs="EPSG:25830")
+    return ModelInputs(cmun="28035", fine_nodes=fine, sections=sections, boundary=boundary)
+
+
+def test_contiguous_preclusters_are_neighbours_whatever_their_centroid_distance() -> None:
+    from engine.models.schac2 import SCHAC2Model, SCHAC2Params
+
+    # Two pre-clusters of 10 cells each: contiguous, but centroids 1 km apart (> 300 m).
+    params = SCHAC2Params(
+        population_threshold_pct=0.5, min_clusters=1, max_clusters=1, max_search_distance=300.0
+    )
+    output = SCHAC2Model(params).run(_chain_inputs(20))
+    assert len(output.nodes) == 1

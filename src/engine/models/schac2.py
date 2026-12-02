@@ -24,7 +24,6 @@ from shapely.geometry.base import BaseGeometry
 from engine.models._schac2_merge import (
     MergeConfig,
     hierarchical_merge,
-    rebuild_neighbours,
     target_clusters,
 )
 from engine.models._schac2_precluster import Cluster, PreclusterConfig, initial_cells, precluster
@@ -93,7 +92,7 @@ class SCHAC2Model:
             contiguity_requirement=p.contiguity_requirement,
             same_landuse_only=p.land_use_constraint,
         )
-        preclusters = rebuild_neighbours(precluster(cells, config), p.max_search_distance)
+        preclusters = precluster(cells, config)
         target = target_clusters(len(preclusters), p.min_clusters, p.max_clusters, p.target_reduction_ratio)
         logger.info("SCHAC2: %d cells → %d pre-clusters, target %d", len(cells), len(preclusters), target)
         merge = MergeConfig(target, p.population_weight, p.early_termination_threshold)

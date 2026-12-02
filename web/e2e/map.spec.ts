@@ -146,3 +146,21 @@ test("the focused map canvas draws its focus ring inside its clipped container (
   expect(ring.offset + ring.width).toBeLessThanOrEqual(0);
   expect(ring.inner).toBe("rgb(255, 255, 255)");
 });
+
+test("the hover tooltip can be dismissed with Escape without moving the pointer (WCAG 1.4.13)", async ({ page, isMobile }) => {
+  test.skip(isMobile, "hover needs a pointer");
+  await page.goto("/");
+  await waitForMap(page);
+  await page.getByRole("combobox", { name: /Buscar municipio/ }).fill("alcorcon");
+  await page.getByRole("combobox", { name: /Buscar municipio/ }).press("Enter");
+  const canvas = page.locator("[data-testid=map] canvas");
+  const box = (await canvas.boundingBox())!;
+  const tooltip = page.getByTestId("map-tooltip");
+  await expect(async () => {
+    await page.mouse.move(box.x + box.width / 2 + 1, box.y + box.height / 2);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(tooltip).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 10_000 });
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toBeHidden();
+});

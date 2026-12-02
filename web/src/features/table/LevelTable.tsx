@@ -131,6 +131,8 @@ export function LevelTable({ level, state, setState, query, breaks }: Props) {
     [rows, query, level, sortColumn, state.dir],
   );
   const page = paginate(prepared, requestedPage);
+  const isFirst = page.page === 0;
+  const isLast = page.page >= page.pageCount - 1;
   const levelName = text.levels[level];
   const caption = fill(text.caption, { level: levelName });
 
@@ -207,18 +209,19 @@ export function LevelTable({ level, state, setState, query, breaks }: Props) {
         <nav aria-label={text.pagination.label} className="flex flex-wrap items-center gap-3 text-sm">
           <button
             type="button"
-            disabled={page.page === 0}
-            onClick={() => goTo(page.page - 1)}
-            className="min-h-10 rounded-md border border-input bg-card px-3 font-medium hover:bg-muted disabled:bg-muted disabled:text-muted-foreground"
+            // aria-disabled, not disabled: a disabled button drops keyboard focus to <body> (WCAG 2.4.3).
+            aria-disabled={isFirst}
+            onClick={() => !isFirst && goTo(page.page - 1)}
+            className="min-h-10 rounded-md border border-input bg-card px-3 font-medium hover:bg-muted aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground"
           >
             {text.pagination.previous}
           </button>
           <span className="tabular">{fill(text.pagination.page, { page: page.page + 1, pages: page.pageCount })}</span>
           <button
             type="button"
-            disabled={page.page >= page.pageCount - 1}
-            onClick={() => goTo(page.page + 1)}
-            className="min-h-10 rounded-md border border-input bg-card px-3 font-medium hover:bg-muted disabled:bg-muted disabled:text-muted-foreground"
+            aria-disabled={isLast}
+            onClick={() => !isLast && goTo(page.page + 1)}
+            className="min-h-10 rounded-md border border-input bg-card px-3 font-medium hover:bg-muted aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground"
           >
             {text.pagination.next}
           </button>

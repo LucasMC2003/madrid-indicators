@@ -29,7 +29,7 @@ export function ZbsPanel({ id }: PanelProps) {
               items={[
                 [text.zbs.cols.code, <span key="c" className="font-mono">{zbs.zbs_code}</span>],
                 [text.kpi.e2sfca, formatIndicator(e2sfca)],
-                ["", <ClassChip key="k" value={e2sfca} breaks={manifest.class_breaks.e2sfca} />],
+                [text.panel.accessClass, <ClassChip key="k" value={e2sfca} breaks={manifest.class_breaks.e2sfca} />],
                 [text.kpi.twoSfca, formatIndicator(parseNumber(zbs.two_sfca))],
                 [text.panel.rankRegion, rank === null ? NO_DATA : `${formatInteger(rank)}.º`],
                 [text.panel.populationEst, formatInteger(parseNumber(zbs.population_est))],

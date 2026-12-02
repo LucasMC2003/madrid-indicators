@@ -83,4 +83,18 @@ describe("panels", () => {
     await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     expect(await screen.findByRole("heading", { name: "Alcorcón" })).toBeInTheDocument();
   });
+
+  test.each([
+    ["municipio", "28007", "Alcorcón"],
+    ["seccion", "2800701001", /2800701001/],
+    ["zbs", "069", "Doctor Laín Entralgo"],
+  ] as const)("%s panel names every fact: no empty <dt> (WCAG 1.3.1)", async (kind, id, heading) => {
+    const Panel = panels[kind];
+    const { container } = render(<Panel id={id} />);
+    expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument();
+    const terms = [...container.querySelectorAll("dt")].map((dt) => dt.textContent?.trim());
+    expect(terms.length).toBeGreaterThan(0);
+    expect(terms).not.toContain("");
+    expect(terms).toContain("Clase de accesibilidad");
+  });
 });

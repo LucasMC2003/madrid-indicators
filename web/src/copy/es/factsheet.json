@@ -104,6 +104,7 @@
   "panel": {
     "sheet": "Ver ficha de {name}",
     "sheetOf": "Ficha de {name}",
+    "accessClass": "Clase de accesibilidad",
     "rankRegion": "Puesto en la Comunidad",
     "rankMunicipality": "Puesto en el municipio",
     "nearest": "Hospital más cercano",

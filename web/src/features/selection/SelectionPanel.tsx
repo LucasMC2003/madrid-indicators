@@ -3,7 +3,7 @@
  * Side-panel slot: announces the selection (aria-live) and renders the panel registered for its kind.
  * FROZEN contract (stage 3 T3). Layout (docking, bottom sheet) belongs to the map page (T4).
  */
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import commonCopy from "@/copy/es/common.json";
 import { fill } from "@/copy/fill";
@@ -18,10 +18,22 @@ export function SelectionPanel({ className }: { className?: string }) {
   const { selection, clear } = useSelection();
   const labels = useSearchLabels();
   const headingId = useId();
+  const emptyRef = useRef<HTMLParagraphElement>(null);
+  // Set by "Cerrar": focus must not fall to <body> when the button unmounts (WCAG 2.4.3).
+  const [closedByButton, setClosedByButton] = useState(false);
   const text = copy.common.selection;
 
   const label = selection ? (labels.get(`${selection.kind}:${selection.id}`) ?? selection.id) : null;
-  const announcement = label ? fill(text.announce, { label }) : "";
+  const announcement = label ? fill(text.announce, { label }) : closedByButton ? text.cleared : "";
+
+  useEffect(() => {
+    if (closedByButton && !selection) emptyRef.current?.focus();
+  }, [closedByButton, selection]);
+
+  const close = () => {
+    setClosedByButton(true);
+    clear();
+  };
 
   const Panel = selection ? panels[selection.kind] : null;
   return (
@@ -39,7 +51,7 @@ export function SelectionPanel({ className }: { className?: string }) {
               {text.kinds[selection.kind]}
               <span className="sr-only">: {label}</span>
             </p>
-            <Button variant="ghost" size="sm" onClick={clear}>
+            <Button variant="ghost" size="sm" onClick={close}>
               {text.close}
             </Button>
           </div>
@@ -48,7 +60,13 @@ export function SelectionPanel({ className }: { className?: string }) {
           </PanelBoundary>
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">{text.empty}</p>
+        <p
+          ref={emptyRef}
+          tabIndex={-1}
+          className="rounded-sm text-sm text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {text.empty}
+        </p>
       )}
     </section>
   );

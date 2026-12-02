@@ -40,7 +40,7 @@ export function SeccionPanel({ id }: PanelProps) {
             <Facts
               items={[
                 [text.kpi.e2sfca, formatIndicator(section.e2sfca)],
-                ["", <ClassChip key="c" value={section.e2sfca} breaks={manifest.class_breaks.e2sfca} />],
+                [text.panel.accessClass, <ClassChip key="c" value={section.e2sfca} breaks={manifest.class_breaks.e2sfca} />],
                 [text.kpi.twoSfca, formatIndicator(section.two_sfca)],
                 [text.panel.rankMunicipality, formatRank(section.rank_municipality, sheet.sections.length)],
                 [text.panel.rankRegion, section.rank_region === null ? NO_DATA : `${formatInteger(section.rank_region)}.º`],

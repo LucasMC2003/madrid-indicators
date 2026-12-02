@@ -28,7 +28,7 @@ export function MunicipioPanel({ id }: PanelProps) {
           <Facts
             items={[
               [text.kpi.e2sfca, formatIndicator(sheet.e2sfca)],
-              ["", <ClassChip key="c" value={sheet.e2sfca} breaks={manifest.class_breaks.e2sfca} />],
+              [text.panel.accessClass, <ClassChip key="c" value={sheet.e2sfca} breaks={manifest.class_breaks.e2sfca} />],
               [text.kpi.twoSfca, formatIndicator(sheet.two_sfca)],
               [text.panel.rankRegion, formatRank(sheet.rank_region, sheet.n_ranked)],
               [text.panel.population, formatInteger(sheet.population_censo_2021)],

@@ -50,6 +50,17 @@ export function MapView(props: Props) {
   const [status, setStatus] = useState<Status>({ state: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [tip, setTip] = useState<{ tooltip: Tooltip; x: number; y: number } | null>(null);
+  const tipShown = tip !== null;
+
+  // Hover content must be dismissible without moving the pointer (WCAG 1.4.13).
+  useEffect(() => {
+    if (!tipShown) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setTip(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [tipShown]);
 
   // Latest values for callbacks registered once per map instance.
   const latest = useRef({ capa, zbs, breaks, selection, onSelect, onMoveEnd, initialView, reducedMotion, fitRequest });

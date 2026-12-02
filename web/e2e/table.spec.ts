@@ -115,3 +115,21 @@ test("the table loads without shifting the layout (CLS < 0.1)", async ({ page })
   const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
   expect(cls).toBeLessThan(0.1);
 });
+
+test("paging to the last page with the keyboard keeps focus on the pager (WCAG 2.4.3)", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard check on desktop");
+  await page.goto("/datos/?nivel=secciones");
+  await expect(page.getByTestId("row-count")).toHaveText(/120 secciones/);
+  const next = page.getByRole("button", { name: /Siguiente/ });
+  await next.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Página 3 de 3")).toBeVisible();
+  await expect(next).toBeFocused();
+  await expect(next).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Enter"); // a no-op at the last page
+  await expect(page.getByText("Página 3 de 3")).toBeVisible();
+  // axe's target-size rule counts row links scrolled under the sticky header as undersized; audit from the top.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expectAccessible(page);
+});

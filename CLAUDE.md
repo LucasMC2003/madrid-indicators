@@ -30,7 +30,8 @@ All geometry in EPSG:25830 (ETRS89 / UTM 30N).
 ## Build & Run
 - Setup: `uv sync`
 - Lint: `uv run ruff check .`
-- New pipeline: `uv run engine --help` (package `src/engine`).
+- Pipeline: `uv run engine --help` (package `src/engine`): `ingest` (stage 1), `model`, `evaluate`, `runs` (stage 2).
+- End to end on real data: `ENGINE_E2E=1 uv run pytest tests/integration/test_stage2_end_to_end.py`.
 - Legacy code is frozen in `legacy/` (ADR-0001): reference only, its scripts are no longer runnable in place.
 
 ## Conventions

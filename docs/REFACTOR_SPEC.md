@@ -60,16 +60,16 @@ Status: `TODO` = not written · `RED` = written and failing for the intended rea
 | 4 | Package imports without `sys.path` manipulation (`import engine`) | J6 | unit | 3 | PASS |
 | 5 | No absolute paths in `src/` (static check) | J6 | unit | 3 | PASS |
 | 6 | Config loads from TOML/env; missing data dir fails with a clear error | J2, J6 | unit | 3 | PASS |
-| 7 | Every population model implements the base interface and outputs the Node schema (`node_id, model, nucleus, polygon, land_use, area, population`) | J3 | contract | 4 | TODO |
+| 7 | Every population model implements the base interface and outputs the Node schema (`population_nodes`: `run_id, node_id, cmun, section_id, land_use, population, area_m2`, Point nucleus; polygons in `node_regions`, model in `model_runs`) | J3 | contract | 4 | PASS |
 | 8 | Min-max normalization maps any non-constant surface to [0,1]; constant surface handled without NaN | J4 | unit | 2 | PASS |
 | 9 | MAE and RMSE between two normalized surfaces are ≤ 1 (Carabaña regression: was 718) | J4 | unit + regression | 2 | PASS |
 | 10 | SSIM of a surface with itself is 1; with its inverse is low | J4 | unit | 2 | PASS |
 | 11 | Standard 2SFCA matches a hand-computed 3-supply × 4-demand example | J5 | unit | 2 | PASS |
 | 12 | Enhanced 2SFCA with β→∞, k=all and unit capacities reduces to standard 2SFCA | J5 | unit | 2 | PASS |
-| 13 | Indicator evaluation compares a node-based indicator against the dasymetric one, never against itself (R²=1 regression) | J4, J5 | regression | 2 | RED (diagnosed) |
+| 13 | Indicator evaluation compares a node-based indicator against the dasymetric one, never against itself (R²=1 regression) | J4, J5 | regression | 2 | PASS |
 | 14 | Dasymetric model distributes the full census population of the municipality (Carabaña: 1615 of 2169 today) | J1 | regression | 2 | PASS |
-| 15 | `engine run --muni 28035 --model schac2` produces the same output as test 2 | J2 | integration | 3 | TODO |
-| 16 | Coverage of `src/engine` ≥ 80 % | all | coverage | 5 | TODO |
+| 15 | `engine model --muni 28035 --model schac2` runs SCHAC2 end to end; on the legacy fine nodes the engine model reproduces test 2 | J2 | integration | 3 | PASS |
+| 16 | Coverage of `src/engine` ≥ 80 % | all | coverage | 5 | PASS (97 %) |
 
 ## Known issues (each becomes a RED test before any fix)
 | Issue | Evidence | Test |
@@ -113,3 +113,24 @@ Status: `TODO` = not written · `RED` = written and failing for the intended rea
 - End-to-end: `uv run engine ingest --muni 28035 --muni 28004` → 15 tables in ~2 s;
   `tests/integration/test_ingest.py` (8 tests, marker `data`).
 - #7 (common model interface) and #15 (`engine run ... --model schac2`) move to stage 2.
+
+### Phase 3, stage 2 — models and indicators (2026-12-02)
+- Plan: `plans/stage2-models-indicators.md`; ADRs 0005-0008. S0-S7 ported the models, indicators and
+  evaluation primitives (six by sub-agents, reviewed by the lead); S8-S11 below.
+- #7 `tests/unit/test_contracts_stage2.py`, `tests/unit/models/test_base.py`: every model returns
+  `ModelOutput` checked by `finalize_nodes` and written as `population_nodes` / `node_regions` /
+  `node_membership` under its contract; `tests/unit/test_model_pipeline.py` runs all six models.
+- #13 `tests/unit/evaluation/test_indicator_benchmark.py`: the reference is 2SFCA / E2SFCA on the fine
+  dasymetric nodes (hand-computed: (1, 1.5, 1); a one-node model scores R² = -0.5, not 1). RED at
+  collection (module missing) → GREEN (cb8e69d). CHANGELOG #5 fixed in code, thesis Table 6.2 not rerun.
+- #15 `engine model --muni 28035 --model schac2` (`tests/unit/test_model_pipeline.py`); on the legacy
+  fine nodes the engine SCHAC2 equals test 2 (`tests/integration/test_golden_master_schac2_engine.py`).
+  On the stage 1 tables the fine nodes differ from the legacy CSV (CHANGELOG #8, ADR-0005), so the
+  output differs by design.
+- #16 `uv run pytest --cov=src/engine`: 97 % (2,742 statements, 72 missed); every stage 2 module ≥ 90 %
+  (`model_pipeline` 93 %, `cli` 86 %).
+- End to end (`tests/integration/test_stage2_end_to_end.py`): Carabaña + El Álamo twice → identical run
+  ids and frames; with `ENGINE_E2E=1` the six thesis municipalities plus the 16 neighbours their
+  indicator benchmark needs (Madrid included), stage 1 + 2 in 85 s.
+- Python review (sub-agent): 0 CRITICAL, 1 HIGH (K-means silhouette of singletons, CHANGELOG #12,
+  7a6dcf3), MEDIUM fixes in a10eeb2; remaining MEDIUM/LOW listed in the plan's decision log.

@@ -21,7 +21,7 @@
 | S8a model benchmark | done | `evaluation/model_benchmark.py` |
 | S8b indicator benchmark | done | `evaluation/indicator_benchmark.py` |
 | S9 pipeline and CLI | done | `model_pipeline.py`, `cli.py` (`engine model/evaluate/runs`) |
-| **S10 end-to-end + review** | todo | `tests/integration/` |
+| S10 end-to-end + review | done | `tests/integration/test_stage2_end_to_end.py`, review fixes 7a6dcf3, a10eeb2 |
 | **S11 retire legacy** | todo | `legacy/` |
 
 350 tests pass (`OMP_NUM_THREADS=1 uv run pytest -q`); ruff clean.
@@ -127,3 +127,13 @@ exit criterion met.
   `configs/models/<params name>.toml` when present (landuse, e2sfca, benchmark: defaults). Evaluations
   use the latest fine run and the latest aggregated runs built on it; neighbours' demand uses the latest
   fine-model run of each municipality. One `accessibility` run per evaluated population run.
+- 2026-12-02 S10: stage 1 + 2 on the six thesis municipalities (real silver): ingest 6.7 s (six) + 36 s
+  (16 neighbours incl. Madrid); models 0.4-10.2 s per municipality (Leganés slowest), neighbours'
+  land-use dasymetric ≤ 0.5 s each, evaluations 0.6-2.9 s. Isolated e2e test: 85 s. Alcobendas exposed a
+  CAT year typo (0187, fixed in 08dee33, DATA.md). Review findings fixed: HIGH silhouette (CHANGELOG #12),
+  MEDIUM NaN weights in `apportion`, `fine` validation in `run_evaluations`, lazy neighbour `in`,
+  manifest write masking errors. Not fixed (MEDIUM/LOW, recorded for the next phase): land-use
+  allocation report puts the unallocated remainder in the first section; partial `weights` overrides
+  replace the whole land-use table; `adaptive_kde` silently falls back to circular kernels when region
+  ids do not match; `run_id` hashes a static `__version__`, so code changes reuse run ids; clearer
+  errors for empty grid masks; duplicated `NODE_COLUMNS`; dead `ModelInputs.parcels`.

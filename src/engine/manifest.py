@@ -32,6 +32,7 @@ class Manifest:
     reports: dict[str, Any] = field(default_factory=dict)
     status: str = "running"
     error: str | None = None
+    stage: str = "ingest"  # "ingest" (stage 1), "models" or "evaluate" (stage 2)
 
     @property
     def run_id(self) -> str:
@@ -64,6 +65,7 @@ class Manifest:
         finished = datetime.now(UTC)
         document = {
             "run_id": self.run_id,
+            "stage": self.stage,
             "status": self.status,
             "error": self.error,
             "engine_version": __version__,
@@ -75,7 +77,8 @@ class Manifest:
             "checks": [check.to_dict() for check in self.checks],
             "reports": self.reports,
         }
-        path = directory / f"{self.run_id}.json"
+        suffix = "" if self.stage == "ingest" else f"-{self.stage}"
+        path = directory / f"{self.run_id}{suffix}.json"
         _atomic_write(path, json.dumps(document, indent=2, ensure_ascii=False, default=str))
         return path
 

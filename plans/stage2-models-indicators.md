@@ -20,7 +20,7 @@
 | S7 indicator statistics (sub-agent) | done | `evaluation/indicator_stats.py` |
 | S8a model benchmark | done | `evaluation/model_benchmark.py` |
 | S8b indicator benchmark | done | `evaluation/indicator_benchmark.py` |
-| **S9 pipeline and CLI** | todo | `pipeline.py`, `cli.py` |
+| S9 pipeline and CLI | done | `model_pipeline.py`, `cli.py` (`engine model/evaluate/runs`) |
 | **S10 end-to-end + review** | todo | `tests/integration/` |
 | **S11 retire legacy** | todo | `legacy/` |
 
@@ -118,3 +118,12 @@ exit criterion met.
   Runs without membership are scored at the fine node locations with their own provider ratios (equals
   identity when the nodes are the fine nodes; also covers dwellings vs land-use parcels). Section ranking
   is skipped below two sections (Carabaña has one). Census hold-out rows are `evaluation = census_holdout`.
+- 2026-12-02 S9: stage 2 assets live in `engine/model_pipeline.py` (not `pipeline.py`, which stays the
+  stage 1 ingest) to keep both modules small. Manifests gain `stage` (`ingest` / `models` / `evaluate`;
+  stage 2 files end in `-models.json` / `-evaluate.json`); `run_id` inputs = latest complete *ingest*
+  manifest that includes the municipality. A model `run_id` does not include `cmun` (same configuration
+  and manifest → same id, partitioned by `cmun`); aggregated runs carry `fine_run_id` in their params,
+  evaluation runs carry `cmun` (their table is partitioned by run only). Model configs are read from
+  `configs/models/<params name>.toml` when present (landuse, e2sfca, benchmark: defaults). Evaluations
+  use the latest fine run and the latest aggregated runs built on it; neighbours' demand uses the latest
+  fine-model run of each municipality. One `accessibility` run per evaluated population run.

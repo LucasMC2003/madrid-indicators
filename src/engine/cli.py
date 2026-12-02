@@ -10,6 +10,7 @@ import typer
 from engine import __version__
 from engine.config import DataDirError, Settings
 from engine.manifest import Manifest
+from engine.model_pipeline import EVALUATIONS, FINE_DEFAULT, MODELS, run_evaluations, run_models
 from engine.pipeline import Context, run_ingest
 
 app = typer.Typer(help="Geospatial indicator engine for the Community of Madrid.", no_args_is_help=True)
@@ -73,3 +74,61 @@ def tables() -> None:
     for path in sorted(settings.silver_dir.glob("*/*/part-0.parquet")):
         rows = pq.read_metadata(path).num_rows
         typer.echo(f"{path.parent.parent.name:<22} {path.parent.name:<12} {rows:>10}")
+
+
+def _fail(error: Exception) -> typer.Exit:
+    message = error.args[0] if error.args else str(error)
+    typer.echo(f"error: {message}", err=True)
+    return typer.Exit(code=1)
+
+
+@app.command()
+def model(
+    muni: Annotated[str, typer.Option("--muni", "-m", help="INE code, e.g. 28035.")],
+    model_names: Annotated[
+        list[str] | None, typer.Option("--model", help=f"Repeatable; default all of {', '.join(MODELS)}.")
+    ] = None,
+    fine: Annotated[
+        str, typer.Option(help="Dasymetric model that the aggregated models start from.")
+    ] = FINE_DEFAULT,
+) -> None:
+    """Run population models (stage 2) for one municipality and register their runs."""
+    try:
+        runs = run_models(muni, model_names or MODELS, fine=fine)
+    except (KeyError, FileNotFoundError, ValueError) as error:
+        raise _fail(error) from error
+    for name, run_id in runs.items():
+        typer.echo(f"{name:<22} {run_id}")
+
+
+@app.command()
+def evaluate(
+    muni: Annotated[str, typer.Option("--muni", "-m", help="INE code, e.g. 28035.")],
+    evaluation: Annotated[
+        list[str] | None,
+        typer.Option("--evaluation", help=f"Repeatable; default all of {', '.join(EVALUATIONS)}."),
+    ] = None,
+    fine: Annotated[str, typer.Option(help="Dasymetric model used as the fine reference.")] = FINE_DEFAULT,
+) -> None:
+    """Benchmark the latest model runs of one municipality (thesis benchmarks and additions)."""
+    try:
+        done = run_evaluations(muni, evaluation or EVALUATIONS, fine=fine)
+    except (KeyError, FileNotFoundError, ValueError) as error:
+        raise _fail(error) from error
+    for name, run_id in done.items():
+        typer.echo(f"{name:<22} {run_id}")
+
+
+@app.command()
+def runs() -> None:
+    """List registered model, indicator and evaluation runs (oldest first)."""
+    from engine.io import read_table
+    from engine.schemas import get_spec
+
+    try:
+        registry = read_table(get_spec("model_runs"), settings=Settings())
+    except FileNotFoundError:
+        typer.echo("no runs yet (engine model --muni <INE code>)")
+        return
+    for row in registry.sort_values(["created", "run_id"]).itertuples():
+        typer.echo(f"{row.run_id}  {row.model:<22} {row.created}")

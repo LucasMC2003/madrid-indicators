@@ -145,3 +145,10 @@ First inspection:
 - Result: 89 hospitals, 20,535 beds (CNH Madrid total 20,664). Two CNH hospitals have no Nomecalles point
   (HM Hospitales 1989, Cobos de Segovia 4, 90 beds; Alm Univass, 39 beds): the layer is out of date; they
   would need geocoding to be added as supply points.
+### Basic health zones (`raw/zbs/`, downloaded 2026-12-02)
+- Only open polygon source found: the SHP inside dataset `covid19_tia_zonas_basicas_salud` (CC BY 4.0,
+  file dated 2020-06-01, resource modified 2024-06-03). 286 zones, EPSG:25830, UTF-8.
+- Fields: `codigo_geo` (3-digit zone code, unique within the region), `zona_basic` (name), `pob_pad19`
+  (padrón 2019). Zonification predates later SERMAS changes; the UI names it "zonificación 2019".
+- GDAL warns "organizePolygons() received an unexpected geometry" (as `muni2024`): repair with `make_valid`.
+- The zip nests a second `zonas_basicas_salud.zip`; read the extracted `.shp`.

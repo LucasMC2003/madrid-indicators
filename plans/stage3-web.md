@@ -128,3 +128,7 @@ T0a ─┬─> T1a ─> T1b ─┐
   frozen contracts for T3; pre-rendered fact sheets; JS budget 150 KB initial; immutable version folders
   `<YYYYMMDD>-<run>`; E2SFCA main layer, model comparison only in fact sheets; one grid size.
 - 2026-12-02 — ADRs 0009 and 0010 accepted by the author; execution handed to a fresh session.
+- 2026-12-02 — T0a: `docs/DATA_PRODUCT.md`. Author approved downloading the ZBS boundaries (only open polygon
+  source: the COVID-19 TIA dataset, 286 zones, zonification 2019) and the Protomaps basemap extract, and installing
+  tippecanoe, pmtiles and pnpm with Homebrew (no Docker locally). Indicators published per 1,000 inhabitants; demand
+  = `dasymetric_landuse` fine nodes region-wide; grid complementary suppression per section and municipality.

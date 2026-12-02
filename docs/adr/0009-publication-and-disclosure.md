@@ -1,8 +1,8 @@
 # ADR-0009: Publication granularity and statistical disclosure control for the public map
 
 **Date**: 2026-12-02
-**Status**: proposed
-**Deciders**: Claude (pending author review)
+**Status**: accepted
+**Deciders**: Claude; accepted by the author on 2026-12-02
 
 ## Context
 The web map is public. Population comes from Censo 2021 (INE, perturbed in multiples of 3) and is spread to

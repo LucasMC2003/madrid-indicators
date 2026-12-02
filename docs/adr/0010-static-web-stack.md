@@ -1,8 +1,8 @@
 # ADR-0010: Static web stack — Next.js static export, MapLibre + PMTiles on R2, OSM basemap
 
 **Date**: 2026-12-02
-**Status**: proposed
-**Deciders**: Claude (pending author review)
+**Status**: accepted
+**Deciders**: Claude; accepted by the author on 2026-12-02
 
 ## Context
 MVP for public administrations, no accounts or API (author decision); hosting must be static and near-zero cost.

@@ -127,3 +127,4 @@ T0a ─┬─> T1a ─> T1b ─┐
   through polygons; WCAG 2.2 checklist and accessibility statement; basemap and attributions; T0 and T1 split;
   frozen contracts for T3; pre-rendered fact sheets; JS budget 150 KB initial; immutable version folders
   `<YYYYMMDD>-<run>`; E2SFCA main layer, model comparison only in fact sheets; one grid size.
+- 2026-12-02 — ADRs 0009 and 0010 accepted by the author; execution handed to a fresh session.

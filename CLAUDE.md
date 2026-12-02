@@ -8,6 +8,7 @@ Bachelor thesis engine: population models (dasymetric, K-means, SCHAC2) and heal
 - Raw data inventory, sources and their quirks: `docs/DATA.md` (add every new quirk you find)
 - Public data product (marts, version scheme, attributions): `docs/DATA_PRODUCT.md`
 - Reuse terms of every published source (Catastro licence-tipo): `docs/LICENSING.md`
+- Release runbook (Cloudflare Pages + R2, pre-release checklist): `docs/RELEASE.md`
 - Plans: `plans/` (blueprints); architecture decisions: `docs/adr/`
 - Findings that change thesis results: `docs/CHANGELOG.md`
 

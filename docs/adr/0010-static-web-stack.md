@@ -38,3 +38,8 @@ fact sheets 141 KB, table 168 KB, map 180 KB (MapLibre 316 KB gz stays lazy). 15
 interactive pages without lazy-loading most of their UI, which would delay the search and layer controls. Author
 decision ("try 150, accept 220"): the official limit is **220 KB gz per route**, enforced by `pnpm budget:js`
 in CI; content pages and fact sheets stay under 150 KB.
+
+## Amendment 2026-12-02 — tippecanoe in CI
+CI does not build tiles: the web job runs on the committed fixture (`web/fixtures/data/`), and the engine job
+checks that the fixture's JSON schemas equal the pydantic contracts. tippecanoe stays a pinned local tool
+(Homebrew) for `engine export`; a Docker image is only needed if CI ever re-exports data.

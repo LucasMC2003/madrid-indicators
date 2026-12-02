@@ -161,3 +161,21 @@ T0a ─┬─> T1a ─> T1b ─┐
 - 2026-12-02 — T7 JS budget: 150 KB not reachable (framework ~132 KB gz); after splitting copy per namespace and
   lazy panels: content 139, fact sheets 141, table 168, map 180 KB gz. Official limit 220 KB gz, `pnpm budget:js`
   (ADR-0010 amendment). Region data version `20261202-695578a26ee9` exported locally (not published).
+- 2026-12-02 — T7 review outcome. Fixed (TDD, commits 44c698a, 9aa3512, db34b50): React HIGH 1-2 (error boundaries,
+  map error hidden by a later ready), MEDIUM 4 (manifest retry) and 6 (stale selection); accessibility SERIOUS 1
+  (hospitals only reachable with a pointer: **contract change**, `SearchEntry.kind` gains `hospital`, fixture
+  `fixture-28035-28007-v4`, tables identical to v3), SERIOUS 2 (clipped canvas focus ring), MODERATE 3 (focus on
+  Cerrar), 5 (pager focus), 7 (Escape closes the tooltip), 9 (empty `<dt>`). Lighthouse on the region build:
+  accessibility, best practices and SEO 100 on map, Madrid sheet, table, methodology; map LCP 1.58 s and sheet
+  LCP 1.60 s (Slow 4G, 4x CPU), CLS 0 (table CLS 0.173 fixed). **Known, not fixed** (to list in the
+  accessibility statement or a follow-up): React MEDIUM 3 (one transient tile error covers the map), 5
+  (`useInitialSearch` module global under StrictMode), 7 (filtering on every keystroke), 8 (desktop hydration
+  flash), LOW 9-13; accessibility MODERATE 4 (no visible cue on mobile after a selection), 6 (sticky first table
+  column can cover focus when scrolling horizontally), 8 (no pan buttons; the keyboard pans the focused canvas),
+  MINOR 10-15. The `make-interfaces-feel-better` polish pass was not run.
+- 2026-12-02 — T8 prepared, not deployed: `.github/workflows/ci.yml` (engine ruff + pytest incl. fixture schema
+  drift, web lint/types/unit/build, generated-type drift, `budget:js`, Playwright + axe, Lighthouse CI) and the
+  runbook `docs/RELEASE.md` (Pages + R2 custom domain, immutable cache, CORS for ranges, `_headers` with
+  `worker-src blob:`, pre-release checklist). Deviation from ADR-0010: CI does not run tippecanoe (no fixture
+  re-export in CI); it checks the committed fixture against the pydantic contracts instead. Release blocked on
+  the Catastro access date, T0c, the accessibility contact email and the author's Cloudflare credentials.

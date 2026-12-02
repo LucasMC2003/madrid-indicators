@@ -47,6 +47,15 @@ Spike SCHAC2 + dasymetric on Madrid capital (28079) first; decide SCHAC2 scope (
 UI states when missing). Then stage 1 + 2 for all 179 municipalities. Verify: `uv run engine ingest --all`,
 `uv run engine model --all`; timings and memory recorded in DATA_PRODUCT.md.
 
+### T0c — Faster K-means and SCHAC2 up to Madrid capital (lead, Python) — depends T0b; blocks public release
+The Madrid spike (122,061 populated fine nodes) took 3,480 s and 3.8 GB for K-means and did not finish SCHAC2 in
+1 h. Profile both, then speed them up (vectorised/sparse neighbour structures, mini-batch or warm-started K-means,
+chunked distance work) until every municipality, 28079 included, runs. TDD: a golden-master test pins the current
+results of the municipalities already computed before any change; results must stay identical unless a change is
+justified and recorded in `docs/CHANGELOG.md`. Until T0c lands, `models_available` omits the skipped models and the
+UI states it. Verify: `uv run engine model --muni 28079 --model kmeans --model schac2` with timings recorded in
+DATA_PRODUCT.md.
+
 ### T1a — Public marts and disclosure control (lead, Python) — depends T0a
 `src/engine/export/marts.py`: `sections` (Censo population, E2SFCA, 2SFCA, ranks, `share_supply_outside_municipality`,
 per-model statistics), `zbs` (aggregates), `municipalities` (summary, neighbours), `grid_250m` (rounded, banded,
@@ -93,11 +102,11 @@ Censo perturbation, diseminados, CNH ≥ 10 beds, suppression), CHANGELOG summar
 "Declaración de accesibilidad". Verify as T3.
 
 ### T7 — Quality gate (lead + `ecc:react-reviewer`, `ecc:accessibility`) — depends T4-T6
-Axe in CI with zero serious issues; Lighthouse CI: initial route ≤ 150 KB JS gz (map chunk lazy), LCP < 2.5 s on
+Axe in CI with zero serious issues; Lighthouse CI: initial route ≤ 150 KB JS gz (fallback 220 KB, see decision log; map chunk lazy), LCP < 2.5 s on
 4G; Playwright journeys for the three personas incl. keyboard-only; `ecc:make-interfaces-feel-better` pass;
 fix CRITICAL/HIGH.
 
-### T8 — Deploy and release (lead) — depends T7, T0b
+### T8 — Deploy and release (lead) — depends T7, T0b, T0c, Catastro licence clarified
 Cloudflare Pages + R2 on a custom domain (not r2.dev), `Cache-Control: immutable, max-age=31536000` per version,
 CORS and range requests; GitHub Actions (pytest, fixture export, schema/type diff, web build, E2E, axe, Lighthouse);
 release runbook in `docs/RELEASE.md`. The author sets credentials; agents never handle secrets.
@@ -111,6 +120,7 @@ adds beds or a facility.
 T0a ─┬─> T1a ─> T1b ─┐
      ├─> T2 ─────────┴─> T3 ─┬─> T4 ─┐
      └─> T0b (region run) ───┼─> T5 ─┼─> T7 ─> T8
+         └─> T0c (fast K-means/SCHAC2) ─────────────┘
                              └─> T6 ─┘
 ```
 
@@ -132,3 +142,19 @@ T0a ─┬─> T1a ─> T1b ─┐
   source: the COVID-19 TIA dataset, 286 zones, zonification 2019) and the Protomaps basemap extract, and installing
   tippecanoe, pmtiles and pnpm with Homebrew (no Docker locally). Indicators published per 1,000 inhabitants; demand
   = `dasymetric_landuse` fine nodes region-wide; grid complementary suppression per section and municipality.
+- 2026-12-02 — T0b spike on Madrid capital (28079, 122,061 populated fine nodes): dasymetric_landuse 1.7 s,
+  dasymetric_dwellings 7.3 s, centroid 2.2 s, weighted_centroid 3.4 s; K-means 3,480 s / 3.8 GB; SCHAC2 not finished
+  in 1 h. Decision: `engine model --all --max-nodes 20000` skips the aggregated models above the threshold (only 28079;
+  next largest 28065 with 14,304 nodes), the manifest records the skip and `models_available` omits them.
+  Fast models region-wide: 48.5 s, 1.34 GB peak.
+- 2026-12-02 — author decisions relayed by the lead session:
+  1. **Catastro licence: verify, do not publish yet.** The Catastro terms of the downloaded bulk files are checked and,
+     if needed, an authorisation request is drafted for the author to send. Development continues, but nothing is
+     published or deployed publicly until this is clarified (T8 stops before deploy).
+  2. **K-means/SCHAC2 on Madrid: optimise before publishing.** New step T0c; it blocks the public release.
+  3. **Initial JS budget: try 150 KB gz, accept 220 KB.** If T7 cannot reach 150 KB, the official limit becomes
+     220 KB gz, recorded here and in ADR-0010.
+  4. **Protomaps glyphs/fonts: download approved** (URL and size stated in the report before downloading).
+  5. **Product name: "Alcance".**
+  6. **Accessibility statement:** the responsible party is the author, Lucas Monzón Castaño (personal project, author
+     of the thesis); the contact email stays a placeholder until he confirms it.

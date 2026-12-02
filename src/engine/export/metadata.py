@@ -5,6 +5,7 @@ from engine.export.disclosure import CELL_SIZE_M, MIN_DWELLINGS, MIN_POPULATION,
 from engine.indicators.two_step_fca import E2SFCAParams
 
 _PARAMS = E2SFCAParams()
+_MENTAL_HEALTH = "Hospitales de salud mental y tratamiento de toxicomanías"
 
 DATA_DATES = {
     "censo": "2021-01-01",
@@ -19,6 +20,12 @@ PARAMETERS: dict[str, float | int | str] = {
     "d0_m": _PARAMS.d0_m,
     "beta_m": _PARAMS.beta_m,
     "k": _PARAMS.k,
+    "bed_weight": _PARAMS.bed_weight,
+    "class_bonus_weight": _PARAMS.class_bonus_weight,
+    "class_bonus_general": _PARAMS.class_bonus["Hospitales Generales"],
+    "class_bonus_mental_health": _PARAMS.class_bonus[_MENTAL_HEALTH],
+    "class_bonus_other": _PARAMS.class_bonus["default"],
+    **{f"ownership_factor_{owner}": factor for owner, factor in _PARAMS.ownership_factor.items()},
     "unit": "per 1,000 inhabitants",
     "demand_model": "dasymetric_landuse",
 }
@@ -39,12 +46,13 @@ ATTRIBUTIONS = [
     Attribution(
         source="Catastro",
         text="Dirección General del Catastro, datos a 17-01-2025.",
-        licence="Catastro open data licence",
+        licence="Catastro terms of use (pending verification before publication)",
         url="https://www.catastro.hacienda.gob.es",
     ),
     Attribution(
         source="Comunidad de Madrid",
-        text="Comunidad de Madrid (Instituto de Estadística, Nomecalles, datos abiertos).",
+        text="Fuente de los datos: Comunidad de Madrid (Instituto de Estadística, Nomecalles; "
+        "zonas básicas de salud, datos a 03-06-2024).",
         licence="CC BY 4.0",
         url="https://datos.comunidad.madrid",
     ),

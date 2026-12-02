@@ -27,7 +27,9 @@ The web reads **only** these artifacts; anything not listed here is never publis
 Units: indicators are published **per 1,000 inhabitants** (raw score × 1000).
 - **2SFCA** (`two_sfca`): hospital beds per 1,000 inhabitants of the catchment, catchment 3.6 km in straight line.
 - **E2SFCA** (`e2sfca`, main layer): weighted beds (CNH beds + class bonus, public-ownership factor 1.2) with
-  Gaussian decay (β = 1.8 km), the 3 nearest hospitals within 3.6 km, per 1,000 inhabitants.
+  Gaussian decay (β = 1.8 km), the 3 nearest hospitals within 3.6 km, per 1,000 inhabitants. Weights in
+  `manifest.parameters`: `bed_weight` 1, `class_bonus_weight` 0.3, class bonus 50 (general) / 20 (mental health) /
+  30 (other), `ownership_factor_public` 1.2 (private and mutual 1).
 - Demand: fine nodes of the thesis model (`dasymetric_landuse`) of all municipalities; supply: hospitals with
   CNH 2025 beds. Section/ZBS/municipality values are population-weighted means of node scores.
 - Distances in metres; published coordinates WGS84 (EPSG:4326, 6 decimals); computation in EPSG:25830.
@@ -91,8 +93,10 @@ written to `manifest.json` (`class_breaks.<field>`); the legend shows the numeri
 
 ## Attribution texts (map footer, fact sheets, manifest)
 - Población: "Fuente: INE. Censo de Población y Viviendas 2021."
-- Catastro: "Dirección General del Catastro, datos a 17-01-2025."
-- Límites, centros y ZBS: "Comunidad de Madrid (Instituto de Estadística, Nomecalles, datos abiertos), CC BY 4.0."
+- Catastro: "Dirección General del Catastro, datos a 17-01-2025." Reuse terms of the bulk files under verification:
+  nothing is published until they are clarified (plan decision log, 2026-12-02).
+- Límites, centros y ZBS: "Fuente de los datos: Comunidad de Madrid (Instituto de Estadística, Nomecalles;
+  zonas básicas de salud, datos a 03-06-2024)." CC BY 4.0 (wording required by its reuse terms).
 - Camas: "Ministerio de Sanidad, Catálogo Nacional de Hospitales 2025 (datos a 31-12-2024). Elaboración propia;
   no altera el significado de los datos."
 - Mapa base: "© OpenStreetMap contributors (ODbL), Protomaps."

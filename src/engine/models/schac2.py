@@ -101,7 +101,11 @@ class SCHAC2Model:
 
 def _polygonal(geometry: BaseGeometry) -> Polygon | MultiPolygon:
     """Polygonal part of a (possibly mixed) geometry; raises when there is none."""
-    parts = [g for g in shapely.get_parts(shapely.make_valid(geometry)) if g.geom_type == "Polygon"]
+    parts = [
+        g
+        for g in shapely.get_parts(shapely.make_valid(geometry))
+        if g.geom_type == "Polygon" and not g.is_empty
+    ]
     if not parts:
         raise ValueError("SCHAC2 cluster region does not intersect the municipal boundary")
     return parts[0] if len(parts) == 1 else MultiPolygon(parts)

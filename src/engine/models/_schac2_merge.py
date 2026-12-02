@@ -66,12 +66,9 @@ def merge_quality(a: Cluster, b: Cluster, distance: float) -> float:
 
 def merge_pair(a: Cluster, b: Cluster) -> Cluster:
     """Legacy phase 2 ``_merge_nodes``: land use of the more populated side, id = min id."""
-    total = a.population + b.population
-    if total > 0:
-        x = (a.centroid[0] * a.population + b.centroid[0] * b.population) / total
-        y = (a.centroid[1] * a.population + b.centroid[1] * b.population) / total
-    else:
-        x, y = (a.centroid[0] + b.centroid[0]) / 2, (a.centroid[1] + b.centroid[1]) / 2
+    total = a.population + b.population  # > 0: only populated cells are clustered
+    x = (a.centroid[0] * a.population + b.centroid[0] * b.population) / total
+    y = (a.centroid[1] * a.population + b.centroid[1] * b.population) / total
     area = a.area_km2 + b.area_km2
     return Cluster(
         node_id=min(a.node_id, b.node_id),

@@ -177,12 +177,8 @@ def merge_preclusters(nodes: list[Cluster]) -> Cluster:
         return nodes[0]
     total = sum(n.population for n in nodes)
     area = sum(n.area_km2 for n in nodes)
-    if total > 0:
-        x = sum(n.centroid[0] * n.population for n in nodes) / total
-        y = sum(n.centroid[1] * n.population for n in nodes) / total
-    else:
-        x = sum(n.centroid[0] for n in nodes) / len(nodes)
-        y = sum(n.centroid[1] for n in nodes) / len(nodes)
+    x = sum(n.centroid[0] * n.population for n in nodes) / total  # total > 0: populated cells only
+    y = sum(n.centroid[1] * n.population for n in nodes) / total
     counts: dict[str, int] = {}
     for n in nodes:
         counts[n.land_use] = counts.get(n.land_use, 0) + 1

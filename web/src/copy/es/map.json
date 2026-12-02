@@ -1,1 +1,69 @@
-{}
+{
+  "title": "Mapa de accesibilidad hospitalaria",
+  "intro": "Accesibilidad a camas hospitalarias por sección censal en la Comunidad de Madrid.",
+  "methodNote": "Distancia en línea recta, área de influencia 3,6 km. No incluye hospitales fuera de la Comunidad de Madrid.",
+  "methodLink": "Más información",
+  "seeTable": "Ver como tabla",
+  "mapLabel": "Mapa de accesibilidad; arrastra o usa las flechas para desplazar, + y − para el zoom; para consultar zonas usa la búsqueda o la tabla",
+  "loading": "Cargando datos…",
+  "ready": "Mapa cargado",
+  "layers": {
+    "legend": "Capa",
+    "e2sfca": "Accesibilidad (E2SFCA)",
+    "two_sfca": "Camas por 1.000 hab. (2SFCA)",
+    "poblacion": "Población estimada (modelo)",
+    "zbs": "Zonas básicas de salud"
+  },
+  "legend": {
+    "title": "Leyenda",
+    "e2sfca": "Accesibilidad hospitalaria (E2SFCA)",
+    "two_sfca": "Camas por 1.000 habitantes (2SFCA)",
+    "unitE2sfca": "camas ponderadas por 1.000 habitantes",
+    "unitTwoSfca": "camas por 1.000 habitantes",
+    "low": "menor acceso",
+    "high": "mayor acceso",
+    "noData": "Sin datos",
+    "breaks": "Cortes: Fisher-Jenks, {k} clases · Distancia en línea recta, 3,6 km",
+    "population": "Población estimada (modelo)",
+    "populationUnit": "habitantes por celda de 250 m",
+    "populationNote": "Valores redondeados a 5. No se publican celdas con menos de 10 habitantes estimados.",
+    "hospitals": "Hospitales (camas instaladas)",
+    "hospitalSmall": "menos de 200 camas",
+    "hospitalMedium": "200 – 499 camas",
+    "hospitalLarge": "500 camas o más",
+    "hospitalNone": "Sin camas en el CNH (no entra en el indicador)",
+    "boundaries": "Límites",
+    "municipio": "Municipio",
+    "zbs": "Zona básica de salud",
+    "seccion": "Sección censal (desde zoom 11)"
+  },
+  "tooltip": {
+    "class": "clase {n} de {k}",
+    "beds": "{beds} camas",
+    "noBeds": "Sin camas en el CNH",
+    "band": "{band} habitantes (estimado)"
+  },
+  "search": {
+    "label": "Buscar municipio, sección censal o zona básica de salud",
+    "placeholder": "Municipio, sección o ZBS",
+    "results": "{n} resultados",
+    "noResults": "No hay resultados para «{q}». Prueba con el código INE.",
+    "loading": "Cargando el índice de búsqueda…",
+    "kinds": { "municipio": "Municipio", "seccion": "Sección censal", "zbs": "Zona básica de salud" }
+  },
+  "zoom": { "group": "Zoom del mapa", "in": "Acercar", "out": "Alejar", "reset": "Ver toda la región" },
+  "sheet": {
+    "expand": "Expandir panel",
+    "collapse": "Contraer panel",
+    "legendTab": "Leyenda",
+    "selectionTab": "Selección"
+  },
+  "error": {
+    "title": "No se ha podido cargar el mapa.",
+    "tiles": "No hay conexión con los datos del mapa.",
+    "webgl": "Este navegador no puede dibujar el mapa (WebGL no disponible).",
+    "help": "Puedes consultar los mismos datos en la tabla o en las fichas municipales.",
+    "retry": "Reintentar",
+    "factsheets": "Fichas municipales"
+  }
+}

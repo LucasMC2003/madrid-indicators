@@ -35,8 +35,6 @@ packages = ["src/engine"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# `engine` is installed; frozen legacy packages are imported by the golden masters (ADR-0001).
-pythonpath = ["legacy/src"]
 markers = [
     "data: needs the raw data directory (skipped when missing)",
     "slow: long-running performance tests",
@@ -54,7 +52,6 @@ dev = [
 [tool.ruff]
 line-length = 110
 target-version = "py312"
-extend-exclude = ["legacy"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "PTH"]

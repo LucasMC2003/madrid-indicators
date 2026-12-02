@@ -1,19 +1,29 @@
 # Onboarding Guide: Geospatial Indicator Engine (TFG)
 
-> **Update 2026-12-01 — after phase 3, stage 1 (ETL).** The sections below describe the legacy code as
-> found, now frozen in `legacy/` (ADR-0001). The new code is the package `src/engine`:
+> **Update 2026-12-02 — after phase 3, stage 2 (models and indicators).** The sections below
+> "Snapshot of the codebase" describe the legacy code as found on 2026-12-01; it was deleted from the tree
+> at the end of stage 2 (ADR-0001 exit criterion, recoverable with `git log -- legacy/`). The code is the
+> package `src/engine`:
 >
 > | Need | Where |
 > |---|---|
-> | Run the ETL | `uv run engine ingest --muni 28035 [--muni ...] \| --all`, then `uv run engine tables` |
-> | Canonical tables and contracts | `src/engine/schemas.py` (10 tables, ADR-0002), data in `../data/silver/` |
-> | Raw source adapters | `src/engine/sources/` (CAT, PARCELA, boundaries, census, facilities) |
-> | Pipeline, checks, manifest | `src/engine/pipeline.py`, `checks.py`, `manifest.py` (`../data/manifests/`) |
-> | Source quirks | `docs/DATA.md` |
-> | Plan and decisions | `plans/stage1-etl.md`, `docs/adr/` |
+> | Stage 1 ETL | `uv run engine ingest --muni 28035 [--muni ...] \| --all`, then `uv run engine tables` |
+> | Stage 2 models | `uv run engine model --muni 28035 [--model kmeans ...] [--fine dasymetric_landuse]` |
+> | Stage 2 evaluations | `uv run engine evaluate --muni 28035 [--evaluation model_benchmark ...]`; `uv run engine runs` |
+> | Canonical tables and contracts | `src/engine/schemas.py` (ADR-0002), data in `../data/silver/`, runs in `model_runs` (ADR-0007) |
+> | Raw source adapters | `src/engine/sources/` (CAT, PARCELA, boundaries, census, facilities, hospital capacity) |
+> | Population models | `src/engine/models/`: `dasymetric` (thesis land use + dwellings addition), `kmeans`, `schac2`, `centroids` |
+> | Indicators | `src/engine/indicators/`: `two_step_fca` (2SFCA, E2SFCA, metres: ADR-0008), `proximity` |
+> | Benchmarks | `src/engine/evaluation/`: `model_benchmark` (§4.3.5), `indicator_benchmark` (§3.7.2), `holdout` (addition) |
+> | Pipelines, checks, manifest | `pipeline.py` (stage 1), `model_pipeline.py` (stage 2), `checks.py`, `manifest.py` (`../data/manifests/`) |
+> | Model parameters | `configs/models/<name>.toml` (defaults + `[municipalities.<cmun>]` overrides) |
+> | Source quirks / result changes | `docs/DATA.md` / `docs/CHANGELOG.md` |
+> | Plans and decisions | `plans/stage1-etl.md`, `plans/stage2-models-indicators.md`, `docs/adr/` |
 >
-> Legacy models (dasymetric, K-means, SCHAC2, 2SFCA) are still imported from `legacy/src` by their tests
-> until stage 2 ports them.
+> Typical run for a municipality with hospitals nearby: `engine ingest` it and the municipalities its
+> indicator benchmark needs (the error of `engine evaluate` lists them), `engine model --model
+> dasymetric_landuse` for those neighbours, then `engine model` and `engine evaluate` for the target.
+> End-to-end test of the six thesis municipalities: `ENGINE_E2E=1 uv run pytest tests/integration/test_stage2_end_to_end.py`.
 
 > Snapshot of the codebase **as found on 2026-12-01**, before the restructuring.
 > Source of truth for the methodology: `../Memoria final/Development of life quality indicators on Madrid.pdf` (June 2025).

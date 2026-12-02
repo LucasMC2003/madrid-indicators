@@ -31,3 +31,8 @@ written from scratch. `legacy/` is deleted once the CLI reproduces a full munici
 - Temporary duplication of concepts between `legacy/` and `src/engine`.
 ### Risks
 - Legacy never gets deleted. Mitigation: deletion is the exit criterion of phase 4.
+
+## Outcome (2026-12-02)
+Exit criterion met at the end of phase 3, stage 2 (S11): `legacy/` deleted after every model, indicator and
+benchmark was ported to `src/engine` and pinned by engine tests (the `expected_legacy*` fixtures stay as
+golden masters). Legacy source: `git log -- legacy/`; its untracked results: `../legacy_results/`.

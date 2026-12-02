@@ -32,7 +32,8 @@ All geometry in EPSG:25830 (ETRS89 / UTM 30N).
 - Lint: `uv run ruff check .`
 - Pipeline: `uv run engine --help` (package `src/engine`): `ingest` (stage 1), `model`, `evaluate`, `runs` (stage 2).
 - End to end on real data: `ENGINE_E2E=1 uv run pytest tests/integration/test_stage2_end_to_end.py`.
-- Legacy code is frozen in `legacy/` (ADR-0001): reference only, its scripts are no longer runnable in place.
+- Legacy code was removed at the end of stage 2 (ADR-0001 exit criterion): read it with `git log -- legacy/`
+  (last commit with it: e0a082a); its untracked result folders were moved to `../legacy_results/`.
 
 ## Conventions
 - snake_case modules, PascalCase classes, `@dataclass` configs, Google-style docstrings, type hints.

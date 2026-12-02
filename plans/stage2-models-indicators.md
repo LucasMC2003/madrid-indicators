@@ -22,9 +22,9 @@
 | S8b indicator benchmark | done | `evaluation/indicator_benchmark.py` |
 | S9 pipeline and CLI | done | `model_pipeline.py`, `cli.py` (`engine model/evaluate/runs`) |
 | S10 end-to-end + review | done | `tests/integration/test_stage2_end_to_end.py`, review fixes 7a6dcf3, a10eeb2 |
-| **S11 retire legacy** | todo | `legacy/` |
+| S11 retire legacy | done | `legacy/` deleted (results moved to `../legacy_results/`) |
 
-350 tests pass (`OMP_NUM_THREADS=1 uv run pytest -q`); ruff clean.
+Stage 2 complete. 372 tests pass, 1 opt-in e2e skipped (`OMP_NUM_THREADS=1 uv run pytest -q`); ruff clean; coverage 97 %.
 
 ## Available API (read the module docstrings before use)
 - IO and runs: `io.write_table(df, spec, cmun=, run_id=)`, `read_table(spec, cmun=, run_id=)` (missing keys =
@@ -137,3 +137,8 @@ exit criterion met.
   replace the whole land-use table; `adaptive_kde` silently falls back to circular kernels when region
   ids do not match; `run_id` hashes a static `__version__`, so code changes reuse run ids; clearer
   errors for empty grid masks; duplicated `NODE_COLUMNS`; dead `ModelInputs.parcels`.
+- 2026-12-02 S11: `legacy/` deleted with the five legacy-importing test files and the npz generator;
+  `pythonpath` and ruff `extend-exclude` dropped. The seven git-ignored legacy result folders (50 MB,
+  not in git history) were moved, not deleted, to `../legacy_results/` with their relative paths.
+  Engine `apportion` cases were ported to `tests/unit/models/test_apportion.py` first (the legacy test
+  was its only coverage).

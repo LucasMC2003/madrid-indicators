@@ -134,3 +134,5 @@ Status: `TODO` = not written · `RED` = written and failing for the intended rea
   indicator benchmark needs (Madrid included), stage 1 + 2 in 85 s.
 - Python review (sub-agent): 0 CRITICAL, 1 HIGH (K-means silhouette of singletons, CHANGELOG #12,
   7a6dcf3), MEDIUM fixes in a10eeb2; remaining MEDIUM/LOW listed in the plan's decision log.
+- S11: `legacy/` removed (ADR-0001 exit criterion). RED: dropping `pythonpath = ["legacy/src"]` made exactly
+  the five legacy-importing test files fail collection; GREEN after deleting them.

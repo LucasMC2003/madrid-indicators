@@ -4,7 +4,7 @@ import type { Manifest } from "../src/types/generated/manifest";
 import { expect, expectAccessible, test } from "./fixtures";
 
 const manifest = JSON.parse(
-  readFileSync(path.join(__dirname, "..", "fixtures", "data", "fixture-28035-28007-v2", "manifest.json"), "utf8"),
+  readFileSync(path.join(__dirname, "..", "fixtures", "data", "fixture-28035-28007-v3", "manifest.json"), "utf8"),
 ) as Manifest;
 
 const PAGES = [

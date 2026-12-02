@@ -1,0 +1,93 @@
+facility_id,name,cmun,municipality,beds,ownership,hospital_class,n_services,lon,lat
+hospital:280724,HOSPITAL CENTRO SANITARIO DE VIDA Y ESPERANZA,28079,Madrid,475,public,Hospitales Generales,,-3.745275,40.388185
+hospital:28079:clinica-san-vicente,CLÍNICA SAN VICENTE,28079,Madrid,,,,,-3.717766,40.494828
+hospital:28079:hospital-de-emergencias-enfermera-isabel-zendal,HOSPITAL DE EMERGENCIAS ENFERMERA ISABEL ZENDAL,28079,Madrid,102,public,Otros Centros con Internamiento,,-3.606908,40.484058
+hospital:28079:hospital-fraternidad-muprespa-habana,HOSPITAL FRATERNIDAD-MUPRESPA HABANA,28079,Madrid,50,mutual,Hospitales especializados,,-3.681381,40.457111
+hospital:28123:hospital-universitario-rivas,HOSPITAL UNIVERSITARIO RIVAS,28123,Rivas-Vaciamadrid,51,private,Hospitales Generales,,-3.524662,40.343441
+hospital:28148:hospital-quironsalud-valle-del-henares,HOSPITAL QUIRONSALUD VALLE DEL HENARES,28148,Torrejón de Ardoz,79,private,Hospitales Generales,,-3.440711,40.466108
+hospital:CH0001,FREMAP HOSPITAL Y CENTRO DE REHABILITACIÓN DE MAJADAHONDA,28080,Majadahonda,116,mutual,Hospitales especializados,34,-3.851488,40.452632
+hospital:CH0004,CENTRO SAN JUAN DE DIOS,28040,Ciempozuelos,434,private,Otros Centros con Internamiento,24,-3.61435,40.160362
+hospital:CH0006,FUENSANTA S.L. (CLINICA FUENSANTA),28079,Madrid,20,private,Hospitales Generales,48,-3.640106,40.440131
+hospital:CH0008,"CLINICA LA LUZ, S.L.",28079,Madrid,152,private,Hospitales Generales,58,-3.713985,40.444221
+hospital:CH0009,HOSPITAL LA ZARZUELA,28079,Madrid,116,private,Hospitales Generales,72,-3.784609,40.462799
+hospital:CH0011,HOSPITAL UNIVERSITARIO FUNDACIÓN JIMENEZ DIAZ,28079,Madrid,651,private,Hospitales Generales,90,-3.718472,40.439256
+hospital:CH0012,HOSPITAL VITHAS NUESTRA SEŃORA DE AMÉRICA,28079,Madrid,100,private,Hospitales Generales,61,-3.651919,40.449731
+hospital:CH0013,HOSPITAL UNIVERSITARIO HM NUEVO BELÉN,28079,Madrid,60,private,Hospitales especializados,42,-3.657596,40.455078
+hospital:CH0017,HOSPITAL RUBER JUAN BRAVO 49,28079,Madrid,146,private,Hospitales Generales,53,-3.676347,40.432672
+hospital:CH0018,HOSPITAL RUBER JUAN BRAVO 39,28079,Madrid,81,private,Hospitales Generales,51,-3.677644,40.432665
+hospital:CH0019,CLINICA SANTA ELENA,28079,Madrid,70,private,Otros Centros con Internamiento,63,-3.717019,40.445742
+hospital:CH0020,HOSPITAL CARLOS III,28079,Madrid,90,public,Otros Centros con Internamiento,40,-3.696122,40.47523
+hospital:CH0023,HOSPITAL UNIVERSITARIO 12 DE OCTUBRE,28079,Madrid,1161,public,Hospitales Generales,87,-3.696836,40.376451
+hospital:CH0024,HOSPITAL BEATA MARIA ANA. HH. HOSPITALARIAS DEL SGDO. C. DE JESUS,28079,Madrid,163,private,Hospitales Generales,64,-3.668505,40.418123
+hospital:CH0025,HOSPITAL DE CANTOBLANCO,28079,Madrid,131,public,Otros Centros con Internamiento,19,-3.694728,40.537986
+hospital:CH0026,HOSPITAL CENTRAL DE LA CRUZ ROJA S. JOSE Y SANTA ADELA,28079,Madrid,156,public,Otros Centros con Internamiento,47,-3.707532,40.44735
+hospital:CH0027,HOSPITAL DE EL ESCORIAL,28131,San Lorenzo de El Escorial,92,public,Hospitales Generales,46,-4.118784,40.60633
+hospital:CH0028,HOSPITAL DE LA FUENFRIA,28038,Cercedilla,192,public,Hospitales de media y larga estancia,13,-4.074361,40.760843
+hospital:CH0029,HOSPITAL UNIVERSITARIO DE LA PRINCESA,28079,Madrid,524,public,Hospitales Generales,65,-3.675823,40.434486
+hospital:CH0030,HOSPITAL DE LA V.O.T. DE SAN FRANCISCO DE ASÍS,28079,Madrid,74,private,Otros Centros con Internamiento,43,-3.714002,40.409049
+hospital:CH0031,HOSPITAL DE MADRID,28079,Madrid,99,private,Hospitales Generales,49,-3.706952,40.431381
+hospital:CH0032,HOSPITAL UNIVERSITARIO DE MOSTOLES,28092,Móstoles,328,public,Hospitales Generales,58,-3.877584,40.315427
+hospital:CH0034,HOSPITAL GENERAL UNIVERSITARIO GREGORIO MARAŃON,28079,Madrid,1140,public,Hospitales Generales,88,-3.670015,40.419439
+hospital:CH0037,HOSPITAL INFANTIL UNIVERSITARIO NIŃO JESUS,28079,Madrid,170,public,Hospitales especializados,56,-3.676903,40.413975
+hospital:CH0038,FUNDACION INSTITUTO SAN JOSE,28079,Madrid,305,private,Hospitales de media y larga estancia,22,-3.772919,40.36276
+hospital:CH0039,HOSPITAL RUBER INTERNACIONAL,28079,Madrid,143,private,Hospitales Generales,69,-3.71524,40.490303
+hospital:CH0041,HOSPITAL UNIVERSITARIO LA PAZ,28079,Madrid,966,public,Hospitales Generales,86,-3.686902,40.480448
+hospital:CH0042,HOSPITAL MONOGRAFICO ASEPEYO,28049,Coslada,133,mutual,Hospitales especializados,37,-3.531482,40.436618
+hospital:CH0043,HOSPITAL GUADARRAMA,28068,Guadarrama,144,public,Hospitales de media y larga estancia,12,-4.086397,40.669772
+hospital:CH0044,HOSPITAL UNIVERSITARIO  PRINCIPE DE ASTURIAS,28005,Alcalá de Henares,507,public,Hospitales Generales,80,-3.348206,40.511027
+hospital:CH0045,HOSPITAL VIRGEN DE LA POVEDA,28171,Villa del Prado,202,public,Hospitales de media y larga estancia,17,-4.276384,40.247435
+hospital:CH0046,HOSPITAL DR. R. LAFORA,28079,Madrid,336,public,Hospitales de salud mental y tratamiento de toxicomanías,18,-3.692837,40.532105
+hospital:CH0047,HERMANAS HOSP. SGDO. CORAZON DE JESUS. COMPLEJO ASISTENCIAL BENITO MENNI,28040,Ciempozuelos,344,private,Hospitales de salud mental y tratamiento de toxicomanías,12,-3.618937,40.156067
+hospital:CH0049,HOSPITAL UNIVERSITARIO RAMON Y CAJAL,28079,Madrid,886,public,Hospitales Generales,82,-3.694534,40.487186
+hospital:CH0050,HOSPITAL SAN RAFAEL,28079,Madrid,184,private,Hospitales Generales,68,-3.681486,40.4523
+hospital:CH0051,HOSPITAL UNIVERSITARIO SANTA CRISTINA,28079,Madrid,156,public,Hospitales Generales,46,-3.67137,40.421818
+hospital:CH0052,HOSPITAL UNIVERSITARIO SEVERO OCHOA,28074,Leganés,386,public,Hospitales Generales,61,-3.769307,40.320604
+hospital:CH0053,HHOSPITAL CLINICO SAN CARLOS,28079,Madrid,861,public,Hospitales Generales,84,-3.719728,40.43987
+hospital:CH0054,HOSPITAL VIRGEN DE LA TORRE,28079,Madrid,91,public,Hospitales de media y larga estancia,13,-3.619001,40.381065
+hospital:CH0057,INSTITUTO DE INVES. NEUROPSIQUIATRICAS DR. L. IBOR,28079,Madrid,67,private,Hospitales de salud mental y tratamiento de toxicomanías,14,-3.724765,40.46864
+hospital:CH0059,INSTITUTO PROVINCIAL DE REHABILITACION,28079,Madrid,96,public,Hospitales especializados,30,-3.672697,40.433135
+hospital:CH0060,INSTITUTO PSIQUIÁTRICO SERV. DE SALUD MENTAL JOSE GERMAIN-1 LUNA,28074,Leganés,41,public,Hospitales de salud mental y tratamiento de toxicomanías,12,-3.767594,40.327309
+hospital:CH0061,CLINICA NUESTRA SEŃORA DE LA PAZ,28079,Madrid,99,private,Hospitales de salud mental y tratamiento de toxicomanías,10,-3.661932,40.457062
+hospital:CH0062,CLINICA SAN MIGUEL,28079,Madrid,145,private,Hospitales de salud mental y tratamiento de toxicomanías,7,-3.660453,40.460233
+hospital:CH0063,"SANATORIO ESQUERDO, S.A.",28079,Madrid,130,private,Hospitales de salud mental y tratamiento de toxicomanías,11,-3.759578,40.381894
+hospital:CH0064,CLINICA LA MILAGROSA,28079,Madrid,142,private,Hospitales Generales,66,-3.696211,40.437014
+hospital:CH0065,SANATORIO NEUROPSIQUIATRICO DOCTOR LEON,28079,Madrid,96,private,Hospitales de salud mental y tratamiento de toxicomanías,13,-3.677984,40.407834
+hospital:CH0067,HOSPITAL VIRGEN DE LA PALOMA S.A.,28079,Madrid,,,,,-3.716165,40.445207
+hospital:CH0068,SANATORIO NUESTRA SEŃORA DEL ROSARIO,28079,Madrid,99,private,Hospitales Generales,57,-3.680044,40.432146
+hospital:CH0069,HOSPITAL VIRGEN DEL MAR,28079,Madrid,73,private,Hospitales Generales,52,-3.678563,40.459506
+hospital:CH0070,HOSPITAL SAN FRANCISCO DE ASIS,28079,Madrid,168,private,Hospitales Generales,64,-3.683678,40.442899
+hospital:CH0071,HOSPITAL QUIRÓNSALUD SAN JOSÉ,28079,Madrid,84,private,Hospitales Generales,53,-3.674728,40.440519
+hospital:CH0072,CLINICA SEAR S.A.,28079,Madrid,297,private,Hospitales de media y larga estancia,20,-3.701427,40.539477
+hospital:CH0075,HOSPITAL UNIVERSITARIO DE GETAFE,28065,Getafe,543,public,Hospitales Generales,74,-3.741125,40.312679
+hospital:CH0076,CLINICA ISADORA,28079,Madrid,20,private,Otros Centros con Internamiento,22,-3.71641,40.457179
+hospital:CH0077,HOSPITAL MONCLOA,28079,Madrid,235,private,Hospitales Generales,71,-3.733945,40.433096
+hospital:CH0079,CLINICA CEMTRO,28079,Madrid,100,private,Hospitales Generales,42,-3.717308,40.493911
+hospital:CH0080,HOSPITAL UNIVERSITARIO FUNDACION ALCORCON,28007,Alcorcón,401,public,Hospitales Generales,70,-3.836472,40.349543
+hospital:CH0081,HOSPITAL UNIVERSITARIO MONTEPRINCIPE,28022,Boadilla del Monte,170,private,Hospitales Generales,71,-3.844289,40.414496
+hospital:CH0083,CENTRO ONCOLOGICO MD. ANDERSON INTERNACIONAL ESPAŃA,28079,Madrid,99,private,Hospitales especializados,64,-3.666595,40.470621
+hospital:CH0084,HOSPITAL QUIRONSALUD SUR,28007,Alcorcón,81,private,Hospitales Generales,57,-3.848847,40.34293
+hospital:CH0086,HOSPITAL UNIVERSITARIO FUENLABRADA,28058,Fuenlabrada,413,public,Hospitales Generales,69,-3.814477,40.285987
+hospital:CH0087,HOSPITAL UNIVERSITARIO TORRELODONES,28152,Torrelodones,86,private,Hospitales Generales,64,-3.925568,40.570808
+hospital:CH0088,HOSPITAL LOS MADROŃOS,28026,Brunete,53,private,Hospitales Generales,51,-3.998807,40.399237
+hospital:CH0089,HOSPITAL LA MORALEJA,28079,Madrid,121,private,Hospitales Generales,63,-3.662525,40.492248
+hospital:CH0091,HOSPITAL QUIRON MADRID,28115,Pozuelo de Alarcón,278,private,Hospitales Generales,83,-3.784646,40.403114
+hospital:CH0092,HOSPITAL PARDO DE ARAVACA,28079,Madrid,88,private,Hospitales Generales,77,-3.7835,40.46686
+hospital:CH0093,HOSPITAL UNIVERSITARIO MADRID SANCHINARRO,28079,Madrid,198,private,Hospitales Generales,68,-3.66643,40.489703
+hospital:CH0094,HOSPITAL CENTRO DE CUIDADOS LAGUNA,28079,Madrid,36,private,Hospitales de media y larga estancia,16,-3.746838,40.400644
+hospital:CH0095,HOSPITAL INFANTA ELENA,28161,Valdemoro,186,public,Hospitales Generales,70,-3.697687,40.198225
+hospital:CH0096,HOSPITAL UNIVERSITARIO HENARES,28049,Coslada,249,public,Hospitales Generales,56,-3.532931,40.41853
+hospital:CH0097,HOSPITAL UNIVERSITARIO INFANTA SOFIA,28134,San Sebastián de los Reyes,276,public,Hospitales Generales,61,-3.610469,40.557966
+hospital:CH0098,HOSPITAL UNIVERSITARIO INFANTA CRISTINA,28106,Parla,188,public,Hospitales Generales,54,-3.783098,40.218346
+hospital:CH0099,HOSPITAL UNIVERSITARIO DEL TAJO,28013,Aranjuez,102,public,Hospitales Generales,57,-3.611049,40.056689
+hospital:CH0100,HOSPITAL UNIVERSITARIO DEL SURESTE,28014,Arganda del Rey,132,public,Hospitales Generales,54,-3.456824,40.296871
+hospital:CH0101,HOSPITAL UNIVERSITARIO INFANTA LEONOR,28079,Madrid,269,public,Hospitales Generales,53,-3.617729,40.386279
+hospital:CH0102,HOSPITAL UNIVERSITARIO PUERTA DE HIERRO MAJADAHONDA,28080,Majadahonda,613,public,Hospitales Generales,80,-3.873852,40.450249
+hospital:CH0103,HOSPITAL CASTA GUADARRAMA,28068,Guadarrama,157,private,Hospitales de salud mental y tratamiento de toxicomanías,9,-4.10508,40.679152
+hospital:CH0104,HOSPITAL UNIVERSITARIO DE TORREJÓN,28148,Torrejón de Ardoz,250,public,Hospitales Generales,71,-3.436668,40.464682
+hospital:CH0105,HOSPITAL REY JUAN CARLOS,28092,Móstoles,362,public,Hospitales Generales,76,-3.870837,40.338929
+hospital:CH0106,HOSPITAL GENERAL DE VILLALBA,28047,Collado Villalba,217,public,Hospitales Generales,68,-4.001217,40.654254
+hospital:CH0107,HM UNIVERSITARIO PUERTA DEL SUR,28092,Móstoles,182,private,Hospitales Generales,77,-3.860364,40.314349
+hospital:CH0108,HOSPITAL CASAVERDE DE MADRID,28096,Navalcarnero,,,,,-4.006003,40.28639
+hospital:CH0109,HM VALLÉS,28005,Alcalá de Henares,20,private,Otros Centros con Internamiento,33,-3.367363,40.482959
+hospital:CH0110,CLINICA UNIVERSIDAD DE NAVARRA,28079,Madrid,72,private,Hospitales Generales,72,-3.624816,40.448079
+hospital:CH2669,INSTITUTO PSIQUIÁTRICO SERVICIOS DE SALUD MENTAL JOSÉ GERMAIN-2 ARAGÓN,28074,Leganés,134,public,Hospitales de salud mental y tratamiento de toxicomanías,,-3.774857,40.331432

@@ -1,0 +1,3 @@
+cmun,name,population_censo_2021,population_padron_2024,e2sfca,two_sfca,rank_region,share_supply_outside_municipality,n_sections,n_hospitals,neighbours,community_border,models_available
+28007,Alcorcón,171576,173625,10.427,11.682,1,0.668,119,2,,True,centroid;dasymetric_dwellings;kmeans;schac2;weighted_centroid
+28035,Carabaña,2169,2352,0.0,0.0,2,,1,0,,True,centroid;dasymetric_dwellings;kmeans;schac2;weighted_centroid

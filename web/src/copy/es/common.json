@@ -1,0 +1,48 @@
+{
+  "product": { "name": "Alcance", "tagline": "Accesibilidad hospitalaria en la Comunidad de Madrid" },
+  "skipLink": "Saltar al contenido",
+  "nav": {
+    "label": "Principal",
+    "map": "Mapa",
+    "data": "Datos",
+    "methodology": "Metodología",
+    "accessibility": "Accesibilidad",
+    "menu": "Menú"
+  },
+  "version": { "label": "Datos", "title": "Versión de datos publicada" },
+  "footer": {
+    "sources": "Fuentes",
+    "method": "Accesibilidad medida en distancia en línea recta (sin red viaria), área de influencia de 3,6 km. No incluye hospitales fuera de la Comunidad de Madrid.",
+    "statement": "Declaración de accesibilidad",
+    "methodologyLink": "Metodología y fuentes"
+  },
+  "selection": {
+    "regionLabel": "Zona seleccionada",
+    "empty": "Selecciona una zona en el mapa o búscala.",
+    "announce": "Seleccionada: {label}",
+    "cleared": "Selección borrada",
+    "close": "Cerrar",
+    "kinds": { "municipio": "Municipio", "seccion": "Sección censal", "zbs": "Zona básica de salud", "hospital": "Hospital" }
+  },
+  "states": {
+    "loading": "Cargando datos…",
+    "error": "No se han podido cargar los datos.",
+    "retry": "Reintentar",
+    "noData": "Sin datos",
+    "notComputed": "No calculado",
+    "seeTable": "Ver como tabla"
+  },
+  "glossary": {
+    "municipio": "municipio",
+    "seccion": "sección censal",
+    "zbs": "zona básica de salud (ZBS)",
+    "population": "población (Censo 2021)",
+    "populationEst": "población estimada (modelo)",
+    "e2sfca": "accesibilidad hospitalaria (E2SFCA)",
+    "twoSfca": "camas por 1.000 habitantes (2SFCA)",
+    "e2sfcaUnit": "camas ponderadas por 1.000 habitantes",
+    "straightLine": "distancia en línea recta",
+    "catchment": "área de influencia (3,6 km)"
+  },
+  "notFound": { "title": "Página no encontrada", "back": "Volver al mapa" }
+}

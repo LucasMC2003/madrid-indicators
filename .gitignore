@@ -25,7 +25,7 @@ coverage.xml
 # --- Data and outputs: never committed ---
 # Raw inputs live outside the repo (../data/raw, ENGINE_DATA_DIR).
 Raw-data
-data/
+/data/
 results/
 *.log
 # Legacy outputs written next to the source code

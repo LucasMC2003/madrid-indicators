@@ -162,7 +162,7 @@ code: S6).
 ## Out of scope (later blueprints)
 Stage 2: dasymetric (dwellings + parcel_sections), K-means, SCHAC2, 2SFCA ports; INE 2021 section crosswalk if
 needed; travel times (r5py); held-out validation; Dagster; DuckDB marts; building footprints (CONSTRU) only if
-the dasymetric model needs them. Stage 3: PostGIS, PMTiles, API, web.
+the dasymetric model needs them. Stage 3: see `plans/stage3-web.md` (static site + PMTiles; PostGIS/API deferred to stage 3b).
 
 ## Plan mutation log
 - 2026-12-01 — adversarial review (architect sub-agent, strongest model). Applied: C1 `parcel_sections` +

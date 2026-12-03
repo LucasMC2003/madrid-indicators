@@ -138,7 +138,7 @@ export function LevelTable({ level, state, setState, query, breaks }: Props) {
 
   if (data.status === "loading") {
     return (
-      // Reserves a screen of height: a page of rows is taller, so the footer never jumps when the CSV arrives (CLS).
+      // Reserves a screen of height, kept by the loaded table below, so the footer never moves when the CSV arrives.
       <p aria-busy="true" className="min-h-dvh py-6 text-muted-foreground">
         {states.loading}
       </p>
@@ -161,7 +161,9 @@ export function LevelTable({ level, state, setState, query, breaks }: Props) {
 
   const goTo = (target: number) => setPageState({ key: pageKey, page: target });
   return (
-    <div className="space-y-3">
+    // min-h-dvh like the loading state: a short table (a few municipalities, a narrow filter) must not pull the
+    // footer up when it replaces the placeholder (CLS; Lighthouse CI measured 0.36 on the fixture's /datos/).
+    <div className="min-h-dvh space-y-3">
       <p data-testid="row-count" aria-live="polite" role="status" className="text-sm">
         {statusText(level, { total: prepared.length, start: page.start, end: page.end }, sortColumn, state.dir)}
       </p>

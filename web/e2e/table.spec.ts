@@ -96,7 +96,10 @@ test("at 320 px the table scrolls inside its own region with a hint", async ({ p
   await expectAccessible(page);
 });
 
-test("the table loads without shifting the layout (CLS < 0.1)", async ({ page }) => {
+// Both a page of rows taller than the screen and the fixture's two municipalities, shorter than it (Lighthouse CI
+// measured 0.36 on /datos/ when the reserved screen of height collapsed to two rows).
+for (const url of ["/datos/?nivel=secciones", "/datos/"]) {
+test(`the table loads without shifting the layout: ${url}`, async ({ page }) => {
   await page.addInitScript(() => {
     (window as unknown as { __cls: number }).__cls = 0;
     new PerformanceObserver((list) => {
@@ -109,12 +112,14 @@ test("the table loads without shifting the layout (CLS < 0.1)", async ({ page })
     await new Promise((resolve) => setTimeout(resolve, 400));
     await route.continue();
   });
-  await page.goto("/datos/?nivel=secciones");
+  await page.goto(url);
   await expect(page.getByTestId("row-count")).toBeVisible();
   await page.waitForTimeout(300);
   const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
-  expect(cls).toBeLessThan(0.1);
+  // The footer must not move at all: the same shift scored 0.06 here and 0.36 under Lighthouse CI timing.
+  expect(cls).toBeLessThan(0.01);
 });
+}
 
 test("paging to the last page with the keyboard keeps focus on the pager (WCAG 2.4.3)", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard check on desktop");

@@ -87,7 +87,11 @@ export function AccessibilityStatement() {
         <p>{s.contact.intro}</p>
         <List items={s.contact.items} />
         <p>
-          <WithPlaceholders text={s.contact.channel} />
+          {s.contact.channel}{" "}
+          <a href={`mailto:${s.contact.email}`} className="text-primary underline underline-offset-2 hover:text-primary-hover">
+            {s.contact.email}
+          </a>
+          .
         </p>
         <p className="text-pretty">{s.contact.requests}</p>
       </ContentSection>

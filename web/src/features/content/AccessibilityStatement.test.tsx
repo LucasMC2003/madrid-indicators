@@ -39,11 +39,14 @@ describe("AccessibilityStatement", () => {
     expect(prep).toHaveTextContent(/manual/);
   });
 
-  it("names the author as responsible and keeps only the contact as a visible placeholder", () => {
+  it("names the author as responsible and gives the contact email (author decision 2026-12-03)", () => {
     const { container } = render(<AccessibilityStatement />);
     expect(container).toHaveTextContent("Lucas Monzón Castaño");
     expect(container).toHaveTextContent(/proyecto personal/);
-    expect(screen.getAllByText(/\[PENDIENTE: contacto del responsable\]/).length).toBeGreaterThan(0);
-    expect(container).not.toHaveTextContent(/PENDIENTE: organismo responsable|PENDIENTE: unidad responsable/);
+    expect(screen.getByRole("link", { name: "353291005+LucasMC2003@users.noreply.github.com" })).toHaveAttribute(
+      "href",
+      "mailto:353291005+LucasMC2003@users.noreply.github.com",
+    );
+    expect(container).not.toHaveTextContent(/PENDIENTE/);
   });
 });

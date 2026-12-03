@@ -189,3 +189,17 @@ T0a ─┬─> T1a ─> T1b ─┐
   approximation, no sampling.
   T0b rerun for 28079: models in 131 s. Re-export to `20261202-695578a26ee9-2` (new `-<n>` suffix for a
   same-day re-export): tables and sheets identical to the previous version; the search index adds hospitals.
+- 2026-12-03 — Author decisions relayed by the lead session: (1) accessibility contact email = the repository's
+  address (done, 13d8319); (2) Catastro access date still to be confirmed by the author (not filled); (3) Cloudflare
+  deployment paused: for now a personal, non-commercial app; T8 stays as prepared (CI + runbook), no further steps.
+- 2026-12-03 — CI review. Run #1 (d47c671) and the 17cd6ff run were cancelled by the next push
+  (`cancel-in-progress`). Runs #2-#4 (44c698a, 9aa3512, db34b50) failed in typecheck (`LayoutProps`/`PageProps` from
+  `.next/types`, missing in a clean checkout) and pytest (Rich styles the CLI help when `GITHUB_ACTIONS` is set);
+  both were fixed in a368484. Runs #5-#7 (a368484, 0516994, 6532460) passed web and engine. They failed Lighthouse
+  CLS 0.36 on `/datos/`: the fixture's 2-row table pulled the footer into the reserved screen of height. Fixed in
+  3ffcc57: the loaded table keeps the reserved height. The E2E guard now covers the default level, < 0.01.
+  First green run: 47131654328 (13d8319), with engine, web and lighthouse all passing.
+- 2026-12-03 — Author decision: "por el momento así está bien tan solo en local". The site stays local only; T8 is
+  frozen as prepared. Local use is documented in `web/README.md`: export, build with `DATA_DIR`, `DATA_VERSION`
+  and `BASEMAP_FILE`, then `pnpm serve`. Verified on version `20261202-695578a26ee9-2`: the map is ready with the
+  basemap and labels, a Madrid hospital is selected, and the Madrid fact sheet lists all six models.

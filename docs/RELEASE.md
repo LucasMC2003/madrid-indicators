@@ -1,5 +1,9 @@
 # Release runbook — "Alcance" (plan stage 3, T8)
 
+> **On hold (author decision 2026-12-03):** for now the site is a personal, non-commercial app used locally
+> only. No Cloudflare and no public deployment; T8 stays as prepared. Local use: `web/README.md`,
+> "Use it locally with the real data".
+
 Static site on **Cloudflare Pages**, data on **Cloudflare R2** behind a custom domain. Nothing here has been run:
 the author creates the accounts, sets every secret and runs the release. Agents never handle credentials.
 

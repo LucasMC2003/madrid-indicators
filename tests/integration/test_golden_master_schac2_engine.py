@@ -17,10 +17,16 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from engine.config import Settings
 from engine.models.base import ModelOutput, finalize_nodes
 from engine.models.schac2 import SCHAC2Model, SCHAC2Params
 
-FIXTURES = Path(__file__).parent.parent / "fixtures" / "carabana" / "schac2"
+FIXTURES = Settings().data_dir / "fixtures-private" / "carabana" / "schac2"
+
+pytestmark = [
+    pytest.mark.private,
+    pytest.mark.skipif(not FIXTURES.is_dir(), reason=f"private fixtures missing: {FIXTURES}"),
+]
 
 # Coordinates are in metres (EPSG:25830); 1e-6 relative tolerance is far below 1 m.
 RTOL = 1e-6

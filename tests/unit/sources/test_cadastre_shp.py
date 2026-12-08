@@ -1,6 +1,6 @@
 """Cadastral cartography (PARCELA) and parcel ↔ census section overlay (plan S4d).
 
-Fixture: three real Carabaña parcels whose CAT land areas are 4,097, 57 and 54 m².
+Fixture: three synthetic parcels in Carabaña (squares) whose CAT land areas are 4,097, 57 and 54 m².
 """
 
 from pathlib import Path

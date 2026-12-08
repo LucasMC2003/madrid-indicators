@@ -44,6 +44,16 @@ help pages link to it as the legal basis). This is our reading, not a statement 
 3. The credit names the DGC and the access date. **Pending:** the date on which the author downloaded the files
    (the file names carry the extraction date, 17-01-2025, which may differ from the access date).
 
+**The source repository** (public since 2026-12-09) follows the same rule. It contains no Catastro record,
+parcel geometry or parcel-level value:
+- `tests/fixtures/raw/28035U_sample.CAT` and the Carabaña `PARCELA` ZIP keep the CAT layout, areas, uses and years of
+  three parcels, but their cadastral references, addresses, property ids and coordinates are synthetic, and the
+  parcels are squares of the same area.
+- The Carabaña parcel-level fixtures (legacy dasymetric nodes and the K-means/SCHAC2 golden masters) live outside the
+  repository, in `<data>/fixtures-private/carabana`. Tests that need them are marked `private` and skipped when the
+  folder is missing.
+- The git history was rewritten on 2026-12-09 to remove the earlier real versions of those files.
+
 **Residual doubt:** whether population estimates per 250 m cell count as a "transformation" is our
 interpretation (they combine Catastro dwellings with INE census counts, are rounded and banded, and no Catastro
 attribute is recoverable). The author may confirm with the DGC using the draft below. It is optional under the

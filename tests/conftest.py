@@ -64,7 +64,10 @@ def _copy_shapefile(stem: Path, target: Path) -> None:
 
 # --- stage 2 shared fixtures (S0): every model step uses these, none redefines them ---------------
 
-CARABANA = FIXTURES.parent / "carabana"
+# Catastro-derived Carabaña fixtures (parcel-level nodes and golden masters) are not published: the
+# Catastro licence forbids disseminating parcel-level data (docs/LICENSING.md). They live outside the
+# repository in <data>/fixtures-private/carabana; tests that need them are skipped when it is missing.
+CARABANA = Settings().data_dir / "fixtures-private" / "carabana"
 
 
 def legacy_dasymetric_inputs() -> ModelInputs:
@@ -103,7 +106,9 @@ def legacy_dasymetric_inputs() -> ModelInputs:
 
 @pytest.fixture(scope="session")
 def carabana_inputs():
-    """Real Carabaña fine nodes (legacy dasymetric output, 1,508 nodes, 1,615 people)."""
+    """Real Carabaña fine nodes (legacy dasymetric output, 1,508 nodes, 1,615 people); private fixture."""
+    if not CARABANA.is_dir():
+        pytest.skip(f"private Carabaña fixtures not available at {CARABANA}")
     return legacy_dasymetric_inputs()
 
 

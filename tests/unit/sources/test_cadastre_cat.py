@@ -1,8 +1,10 @@
 """Catastro CAT adapter, written from the official spec (plan S3, ADR-0004).
 
 Expected values below were read directly from the fixed-width fixture lines
-(`tests/fixtures/raw/28035U_sample.CAT`, real Carabaña records) at the
-positions of `catastro_fin_cat_2006.pdf`, not from the code under test.
+(`tests/fixtures/raw/28035U_sample.CAT`) at the positions of `catastro_fin_cat_2006.pdf`,
+not from the code under test. The fixture keeps the layout, areas, uses and years of three Carabaña
+parcels, but its cadastral references, addresses, property ids and coordinates are synthetic: the
+Catastro licence does not allow publishing the original records (docs/LICENSING.md).
 """
 
 from pathlib import Path
@@ -42,7 +44,7 @@ def test_parcels_have_spec_fields(parsed) -> None:
 def test_parcel_count_and_refcat_format(parsed) -> None:
     parcels, _ = parsed
 
-    assert sorted(parcels["refcat"]) == ["9000001XX0000A", "9000003XX0000C", "9000002XX0000B"]
+    assert sorted(parcels["refcat"]) == ["9000001XX0000A", "9000002XX0000B", "9000003XX0000C"]
 
 
 def test_units_have_spec_fields(parsed) -> None:

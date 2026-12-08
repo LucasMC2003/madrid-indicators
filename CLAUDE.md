@@ -28,6 +28,9 @@ All geometry in EPSG:25830 (ETRS89 / UTM 30N).
 - Coverage: `uv run pytest --cov=src --cov-report=term-missing`
 - Layout: `tests/unit`, `tests/integration`, `tests/fixtures` (small real extracts only).
 - Real-data tests are marked `data` and skipped when `../data/raw` is missing.
+- Catastro-derived Carabaña fixtures (parcel-level, golden masters) are not published: they live in
+  `../data/fixtures-private/carabana`; tests that need them are marked `private` and skipped when missing.
+  Committed Catastro fixtures (`tests/fixtures/raw`) are synthetic (`docs/LICENSING.md`).
 - Never pipe pytest/ruff into `tail` before `git commit` without `set -o pipefail`.
 
 ## Build & Run

@@ -94,7 +94,9 @@ Status: `TODO` = not written · `RED` = written and failing for the intended rea
   September 2025 outputs (Python 3.9 / pandas 2.3) to a max abs diff of 1e-9 (byte-level CSV differences are float formatting only).
 - Command: `uv run pytest -q` → `5 passed in 2.56s`.
 - Sensitivity: rerunning K-means with `k=4, random_state=7` makes the centroid comparison fail (mutation detected).
-- Fixtures: `tests/fixtures/carabana/` (dasymetric input + expected K-means centroids/assignments + SCHAC2 nodes, ~550 KB).
+- Fixtures: `<data>/fixtures-private/carabana/` (dasymetric input + expected K-means centroids/assignments + SCHAC2 nodes, ~550 KB).
+  Kept outside the repository since 2026-12-09 (Catastro licence: no parcel-level data in public); the tests that
+  need them are marked `private` and skipped when the folder is missing.
 
 ### Phase 2 — verification (2026-12-01)
 - #8-#10 `tests/unit/test_evaluation_surfaces.py`: RED ImportError (`proximity_to_accessibility` missing) → GREEN 8 passed (06240e3).

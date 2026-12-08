@@ -92,7 +92,7 @@ Rec. 15: class 29-30, refcat 31-44, seq 45-48, year 372(4), use key 428(1), buil
 Do not port `legacy/src/data_processing/ingestion/cat_parser_official.py` (wrong offsets, ADR-0004).
 Tasks: contracts + `sources/cadastre_cat.py` → `cadastral_parcels`, `cadastral_units` (U and R), derived
 `parcel_attributes` (dwellings = units with use `V`).
-Tests: `tests/fixtures/raw/28035U_sample.CAT` (≈10 real lines), exact field values; full 28035U file →
+Tests: `tests/fixtures/raw/28035U_sample.CAT` (≈10 lines; real until 2026-12-09, now synthetic references, addresses and coordinates), exact field values; full 28035U file →
 1,735 parcels and 2,425 units (counts from the raw file, see above). Verify:
 `uv run pytest tests/unit/sources/test_cadastre_cat.py -q`.
 

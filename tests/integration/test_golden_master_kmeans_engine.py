@@ -6,16 +6,20 @@ pinned against ``expected_legacy_*`` by ``test_golden_master_kmeans.py`` and the
 in the fix commits and ``docs/CHANGELOG.md``.
 """
 
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 import pytest
 
+from engine.config import Settings
 from engine.models.base import finalize_nodes
 from engine.models.kmeans import KMeansModel, KMeansParams
 
-FIXTURES = Path(__file__).parent.parent / "fixtures" / "carabana" / "kmeans"
+FIXTURES = Settings().data_dir / "fixtures-private" / "carabana" / "kmeans"
+
+pytestmark = [
+    pytest.mark.private,
+    pytest.mark.skipif(not FIXTURES.is_dir(), reason=f"private fixtures missing: {FIXTURES}"),
+]
 RTOL = 1e-6
 LATEST = "v5_convergence"
 

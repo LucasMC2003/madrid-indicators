@@ -75,7 +75,7 @@ or the Registro Electrónico General addressed to the Dirección General del Cat
 >
 > Un saludo,
 > Lucas Monzón Castaño
-> [PENDIENTE: correo de contacto]
+> 353291005+LucasMC2003@users.noreply.github.com
 
 ## Other sources (checked by the T6 content step, 2026-12-02)
 | Source | Terms | Credit used |

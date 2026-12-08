@@ -94,7 +94,11 @@ Rollback: promote the previous Pages deployment; the previous data version stays
       optional DGC query sent by the author (draft in `docs/LICENSING.md`).
 - [x] T0c done: K-means/SCHAC2 cover Madrid (28079); region version `20261202-695578a26ee9-2` (2026-12-02).
 - [x] Contact email of the accessibility statement confirmed by the author (2026-12-03, the repository's
-      address; `web/src/copy/es/content.json`, `accessibility.sections.contact.email`).
+      address; `web/src/copy/es/content.json`, `accessibility.sections.contact.email`). Changed on 2026-12-09
+      to the GitHub noreply address before making the repository public (author decision).
+- [ ] A GitHub noreply address does not receive mail: before a public deployment, give the accessibility
+      statement a contact channel that answers (RD 1112/2018 art. 10.2.b), e.g. a dedicated mailbox or the
+      repository's issues.
 - [ ] INE, Comunidad de Madrid and CNH reuse terms re-checked on release day (`docs/LICENSING.md`).
 - [ ] CI green on the release commit (engine, web, Lighthouse).
 - [ ] Known accessibility limitations (plan decision log, T7) listed in the accessibility statement.

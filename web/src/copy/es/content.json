@@ -339,5 +339,224 @@
         ]
       }
     }
+  },
+  "help": {
+    "title": "Cómo usar Alcance",
+    "lead": "Una guía paso a paso para comparar zonas de la Comunidad de Madrid por su acceso a hospitales, por ejemplo antes de elegir dónde vivir o comprar una vivienda.",
+    "capturesNote": "Las capturas muestran la versión de datos 20261202-695578a26ee9-2. Los valores de tu pantalla pueden ser distintos si la web usa otra versión.",
+    "sections": {
+      "about": {
+        "id": "que-te-dice",
+        "title": "Qué te dice Alcance (y qué no)",
+        "paragraphs": [
+          "Alcance mide cuánta capacidad hospitalaria tiene al alcance cada zona, por cada 1.000 habitantes. Un valor más alto significa más camas de hospital cerca para cada vecino.",
+          "Es un dato para comparar zonas entre sí. No es un tiempo de viaje ni la distancia a tu hospital.",
+          "Es solo un criterio. Alcance no mide precios de la vivienda, transporte, colegios, comercios ni centros de salud de atención primaria."
+        ],
+        "limitsTitle": "Tres cosas que conviene saber desde el principio",
+        "limits": [
+          "Las distancias se miden en línea recta, sin tener en cuenta calles ni carreteras.",
+          "Solo cuentan los hospitales a menos de {d0} en línea recta.",
+          "No se incluyen hospitales de fuera de la Comunidad de Madrid."
+        ]
+      },
+      "search": {
+        "id": "buscar",
+        "title": "1. Busca tu zona",
+        "intro": "El mapa es la primera página de Alcance. Para ir a una zona concreta:",
+        "steps": [
+          "Escribe en el buscador el nombre de un municipio, un barrio (sección censal), una zona básica de salud o un hospital.",
+          "Elige un resultado de la lista con el ratón, o con las flechas del teclado y la tecla Intro.",
+          "El mapa se acerca a esa zona y el panel de la derecha muestra sus datos."
+        ],
+        "tip": "Si no encuentras un municipio por su nombre, prueba con su código INE; por ejemplo, 28065 es Getafe.",
+        "glossaryTitle": "Las tres escalas de zona",
+        "glossary": [
+          {
+            "term": "Municipio",
+            "definition": "el término municipal completo, como Getafe o Madrid."
+          },
+          {
+            "term": "Sección censal",
+            "definition": "un grupo de calles dentro de un municipio. Es la escala más detallada y la más útil para comparar barrios."
+          },
+          {
+            "term": "Zona básica de salud (ZBS)",
+            "definition": "el área que atiende un mismo centro de salud."
+          }
+        ],
+        "figure": {
+          "src": "/ayuda/01-buscar.png",
+          "width": 1280,
+          "height": 800,
+          "alt": "Mapa de Alcance con «Getafe» escrito en el buscador. Debajo se despliega la lista de resultados: el municipio de Getafe y varias de sus secciones censales.",
+          "caption": "El buscador muestra el municipio y sus secciones censales."
+        }
+      },
+      "map": {
+        "id": "leer-mapa",
+        "title": "2. Lee el mapa y la leyenda",
+        "intro": "Cada zona se colorea según su clase de accesibilidad. La leyenda, abajo a la izquierda del mapa, dice qué valores abarca cada color.",
+        "steps": [
+          "Amarillo claro: menor acceso a hospitales.",
+          "Azul muy oscuro: mayor acceso.",
+          "Rayado: zona sin datos."
+        ],
+        "classes": "Hay cinco clases. En los datos verás «clase 2 de 5»: la clase 1 es la de menor acceso y la 5, la de mayor.",
+        "layersTitle": "Qué enseña cada capa",
+        "layersIntro": "Arriba del mapa, en «Capa», eliges qué se colorea:",
+        "layers": [
+          {
+            "term": "Accesibilidad (E2SFCA)",
+            "definition": "el indicador principal. Da más peso a los hospitales más cercanos, a los generales y a los públicos."
+          },
+          {
+            "term": "Camas por 1.000 hab. (2SFCA)",
+            "definition": "un recuento más sencillo de las camas al alcance, sin esas ponderaciones."
+          },
+          {
+            "term": "Población estimada (modelo)",
+            "definition": "dónde vive la gente, en cuadrículas de 250 metros."
+          },
+          {
+            "term": "Zonas básicas de salud",
+            "definition": "una casilla que dibuja los límites de las ZBS encima de la capa elegida."
+          }
+        ],
+        "zoom": "Usa los botones + y − para acercar o alejar el mapa; el de la casa vuelve a la vista de toda la Comunidad. Las secciones censales aparecen al acercarte.",
+        "figure": {
+          "src": "/ayuda/03-mapa-leyenda.png",
+          "width": 1280,
+          "height": 800,
+          "alt": "Mapa de toda la Comunidad de Madrid coloreado por accesibilidad hospitalaria. La mayoría de municipios está en amarillo y la ciudad de Madrid en tonos más oscuros. A la izquierda, la leyenda con cinco clases de color.",
+          "caption": "Vista de toda la Comunidad con la capa de accesibilidad y su leyenda."
+        }
+      },
+      "panel": {
+        "id": "datos-zona",
+        "title": "3. Consulta los datos de una zona",
+        "intro": "Al elegir una zona, el panel de la derecha muestra sus datos. Estos son los que más te ayudarán a comparar:",
+        "fields": [
+          {
+            "term": "Accesibilidad hospitalaria (E2SFCA)",
+            "definition": "el valor del indicador. Compáralo con el de otras zonas: más alto es mejor."
+          },
+          {
+            "term": "Clase de accesibilidad",
+            "definition": "en cuál de las cinco franjas de la leyenda está la zona."
+          },
+          {
+            "term": "Puesto en la Comunidad",
+            "definition": "su posición entre todas las zonas de la misma escala. El 1.º es el de mayor acceso."
+          },
+          {
+            "term": "Puesto en el municipio",
+            "definition": "solo en secciones censales: cómo queda el barrio frente al resto de su municipio."
+          },
+          {
+            "term": "Hospital más cercano",
+            "definition": "solo en secciones censales: el nombre del hospital y su distancia en línea recta."
+          },
+          {
+            "term": "Oferta de otros municipios",
+            "definition": "qué parte del acceso aportan hospitales de otros municipios."
+          }
+        ],
+        "share": "La dirección de la página guarda la zona elegida. Puedes copiarla para volver más tarde o enviarla a otra persona.",
+        "figures": [
+          {
+            "src": "/ayuda/02-panel-municipio.png",
+            "width": 1280,
+            "height": 800,
+            "alt": "Getafe seleccionado. El panel de la derecha muestra accesibilidad hospitalaria 3,01, clase 2 de 5, puesto 21.º de 179 en la Comunidad y 183.870 habitantes.",
+            "caption": "Panel de un municipio."
+          },
+          {
+            "src": "/ayuda/04-panel-seccion.png",
+            "width": 1280,
+            "height": 800,
+            "alt": "Sección censal 2806501002 de Getafe seleccionada. El panel muestra accesibilidad 5,02, clase 2 de 5, puesto 36.º de 122 en el municipio y el Hospital Universitario de Getafe a 1,2 km.",
+            "caption": "Panel de una sección censal, con su puesto en el municipio y el hospital más cercano."
+          }
+        ]
+      },
+      "table": {
+        "id": "comparar-tabla",
+        "title": "4. Compara zonas en la tabla",
+        "intro": "La página «Datos» reúne todos los valores del mapa en tablas. Sirve para hacer una lista de las zonas con más acceso.",
+        "steps": [
+          "Abre «Datos» en el menú superior.",
+          "Elige la escala: Municipios, Secciones censales o Zonas básicas de salud.",
+          "Pulsa el título de la columna «Accesibilidad (E2SFCA)». La primera pulsación ordena de menor a mayor; la segunda, de mayor a menor.",
+          "Para buscar una zona concreta, escribe su nombre o su código en «Buscar por nombre o código».",
+          "Pulsa el nombre de un municipio para abrir su ficha."
+        ],
+        "csv": "El botón «Descargar CSV» guarda la tabla completa en un archivo que abre cualquier hoja de cálculo.",
+        "figure": {
+          "src": "/ayuda/05-tabla.png",
+          "width": 1280,
+          "height": 800,
+          "alt": "Tabla de municipios ordenada por accesibilidad de mayor a menor. Encabezan la lista Villa del Prado, Cercedilla y Ciempozuelos, todos en la clase 4 de 5.",
+          "caption": "Tabla de municipios ordenada por accesibilidad, de mayor a menor."
+        }
+      },
+      "factsheet": {
+        "id": "ficha",
+        "title": "5. Abre la ficha del municipio",
+        "intro": "Cada municipio tiene una ficha con todos sus datos. Se abre desde «Ver ficha» en el panel del mapa o desde la tabla. Incluye:",
+        "items": [
+          "Los indicadores principales y el puesto del municipio en la Comunidad.",
+          "Una comparación con los municipios vecinos.",
+          "Las secciones censales con menor acceso del municipio.",
+          "Los hospitales más cercanos, con sus camas, su titularidad y su distancia en línea recta.",
+          "Un aviso si el municipio está cerca del límite de la Comunidad."
+        ],
+        "print": "El botón «Imprimir / PDF» prepara la ficha para imprimirla o guardarla como PDF.",
+        "figures": [
+          {
+            "src": "/ayuda/06-ficha.png",
+            "width": 1280,
+            "height": 800,
+            "alt": "Ficha de Getafe: botones Ver en el mapa, Descargar CSV e Imprimir / PDF, y cuatro tarjetas con accesibilidad 3,01, camas por 1.000 habitantes 2,42, población 183.870 y oferta de otros municipios 13 %.",
+            "caption": "Cabecera de la ficha con los indicadores principales."
+          },
+          {
+            "src": "/ayuda/07-vecinos.png",
+            "width": 992,
+            "height": 869,
+            "alt": "Gráfico de barras con la accesibilidad de Getafe (3,01) y sus vecinos: Leganés 3,73, Fuenlabrada 2,81, Madrid 2,18, Rivas-Vaciamadrid 0,71, Pinto 0,05 y San Martín de la Vega 0,00.",
+            "caption": "Comparación con los municipios vecinos, en gráfico y en tabla."
+          }
+        ]
+      },
+      "example": {
+        "id": "ejemplo",
+        "title": "6. Ejemplo: elegir entre Getafe y Leganés",
+        "intro": "Imagina que buscas vivienda en el sur de Madrid y dudas entre Getafe y Leganés. Así puedes compararlos:",
+        "steps": [
+          "En el mapa, busca «Getafe». Anota su accesibilidad, su clase y su puesto en la Comunidad.",
+          "Pulsa «Ver ficha de Getafe» y baja a «Comparación con municipios vecinos». Leganés aparece ahí, junto al resto de vecinos.",
+          "En la ficha, revisa «Secciones censales»: verás los barrios de Getafe con menor acceso.",
+          "Vuelve al mapa y acércate a la calle que te interesa. Pulsa su sección censal y compara su valor con el del municipio.",
+          "Repite los pasos con Leganés y compara las dos secciones que te interesen."
+        ],
+        "reading": "Con los datos de las capturas, Getafe tiene 3,01 y Leganés 3,73. Los dos están en la clase 2 de 5, pero Leganés queda más arriba en la Comunidad. Dentro de Getafe, algunas secciones superan la media del municipio: la 2806501002 tiene 5,02.",
+        "conclusion": "Por eso conviene bajar hasta la sección censal: dos barrios del mismo municipio pueden tener un acceso muy distinto."
+      },
+      "caveats": {
+        "id": "antes-de-decidir",
+        "title": "Antes de decidir",
+        "intro": "Ten en cuenta estos límites al interpretar los datos:",
+        "items": [
+          "Cerca del límite de la Comunidad, el acceso puede estar infravalorado, porque no se cuentan los hospitales de las provincias vecinas. La ficha del municipio lo avisa.",
+          "La línea recta no ve ríos, vías de tren ni autopistas, que pueden alargar el trayecto real.",
+          "La población de cada zona es una estimación. La ficha incluye un apartado que muestra cuánto cambia el indicador con otros modelos de población.",
+          "Los datos tienen una fecha de referencia. La página «Metodología» indica las fechas y las fuentes."
+        ],
+        "closingBefore": "Alcance te ayuda con un criterio: el acceso a hospitales. Combínalo con los demás que te importen. Si quieres saber cómo se calcula, consulta ",
+        "closingLink": "Metodología y fuentes",
+        "closingAfter": "."
+      }
+    }
   }
 }

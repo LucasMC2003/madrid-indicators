@@ -10,6 +10,7 @@ const manifest = JSON.parse(
 const PAGES = [
   { route: "/metodologia/", h1: "Metodología y fuentes" },
   { route: "/accesibilidad/", h1: "Declaración de accesibilidad" },
+  { route: "/ayuda/", h1: "Cómo usar Alcance" },
 ] as const;
 
 for (const { route, h1 } of PAGES) {
@@ -71,4 +72,14 @@ test("accessibility statement names the author, gives the contact email and the 
   const nonAccessible = page.getByTestId("non-accessible");
   await expect(nonAccessible.getByRole("link", { name: /tabla de datos/ })).toHaveAttribute("href", "/datos/");
   await expectAccessible(page);
+});
+
+test("help page screenshots load", async ({ page }) => {
+  await page.goto("/ayuda/");
+  const images = page.locator("main article img");
+  await expect(images.first()).toBeVisible();
+  for (const image of await images.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  }
 });

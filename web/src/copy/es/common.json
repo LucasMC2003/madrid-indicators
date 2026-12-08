@@ -7,6 +7,7 @@
     "data": "Datos",
     "methodology": "Metodología",
     "accessibility": "Accesibilidad",
+    "help": "Ayuda",
     "menu": "Menú"
   },
   "version": { "label": "Datos", "title": "Versión de datos publicada" },

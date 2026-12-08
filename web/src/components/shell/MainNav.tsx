@@ -8,6 +8,7 @@ const copy = { common: commonCopy };
 const ITEMS = [
   { href: "/", label: copy.common.nav.map },
   { href: "/datos/", label: copy.common.nav.data },
+  { href: "/ayuda/", label: copy.common.nav.help },
   { href: "/metodologia/", label: copy.common.nav.methodology },
   { href: "/accesibilidad/", label: copy.common.nav.accessibility },
 ] as const;

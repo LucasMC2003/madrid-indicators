@@ -1,6 +1,6 @@
 import { expect, expectAccessible, FIXTURE, test } from "./fixtures";
 
-const ROUTES = ["/", "/datos/", "/metodologia/", "/accesibilidad/", `/municipio/${FIXTURE.withHospitals.cmun}/`];
+const ROUTES = ["/", "/datos/", "/metodologia/", "/accesibilidad/", "/ayuda/", `/municipio/${FIXTURE.withHospitals.cmun}/`];
 
 for (const route of ROUTES) {
   test(`shell on ${route}: Spanish, version stamp, attributions, accessible`, async ({ page }) => {

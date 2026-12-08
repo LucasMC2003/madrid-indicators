@@ -88,7 +88,10 @@ export function AccessibilityStatement() {
         <List items={s.contact.items} />
         <p>
           {s.contact.channel}{" "}
-          <a href={`mailto:${s.contact.email}`} className="text-primary underline underline-offset-2 hover:text-primary-hover">
+          <a
+            href={`mailto:${s.contact.email}`}
+            className="text-primary underline underline-offset-2 [overflow-wrap:anywhere] hover:text-primary-hover"
+          >
             {s.contact.email}
           </a>
           .
